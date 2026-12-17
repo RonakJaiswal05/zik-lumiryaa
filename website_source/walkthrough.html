@@ -150,7 +150,7 @@ $('tabs').addEventListener('keydown', e => {
 $('toShelf').addEventListener('click', () => { try { frame.contentWindow.postMessage({ lum: 'go', s: 7 }, '*'); } catch (e) {} });
 let goShelf = 0;
 $('play').addEventListener('click', () => {
-  goShelf = Date.now();
+  if (cur.id !== 'p1') goShelf = Date.now();
   if (cur.id !== 'p1') try { frame.contentWindow.postMessage({ lum: 'go', s: 7 }, '*'); } catch (e) {}
   const t = cur.play[1]; at = t - 6000; base = Date.now();
   if (cur.id === 'p4') { at = B.p4 - 6000; }

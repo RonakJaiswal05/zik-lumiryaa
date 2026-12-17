@@ -52,13 +52,14 @@ html.pl-p1 .pl-teaser{display:block}
 html.pl-p1,html.pl-p1 body{overflow:hidden!important}
 .pl-teaser.out{opacity:0;transition:opacity .9s ease-out}
 .pl-film{position:absolute;inset:0;display:grid;place-items:center}
-.pl-scene{position:relative;width:max(100vw,calc(100svh * 1.5));aspect-ratio:3/2;background:url(../img/shelf.webp) center/cover;filter:brightness(.7)}
+.pl-scene{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100vw,min(calc(100svh * 1.5),115vw));aspect-ratio:3/2;background:url(../img/shelf.webp) center/cover;filter:brightness(.7)}
 .pl-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 52%,transparent 40%,rgba(36,6,6,.85))}
 .pl-scene img{position:absolute;bottom:27.6%;height:var(--h);width:auto;max-width:none;translate:-50% 0}
 @media (prefers-reduced-motion:no-preference){
   .pl-scene{animation:plPush 20s ease-in-out infinite alternate}
   .pl-light{animation:plDrift 14s ease-in-out infinite alternate}
 }
+@media (max-aspect-ratio:3/2){.pl-scene{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}}
 @keyframes plPush{from{scale:1}to{scale:1.06}}
 @keyframes plDrift{from{translate:-6% 0}to{translate:10% 0}}
 .pl-light{position:absolute;inset:0;background:radial-gradient(34% 40% at 32% 42%,rgba(255,196,120,.28),transparent 70%);mix-blend-mode:screen;pointer-events:none}
@@ -121,7 +122,7 @@ html.show-ph .pl-ph{display:inline-flex}
   .pl-foot .pl-when b{font-size:20px}
   .pl-tcount b{font-size:40px}
   .pl-tcount div{padding-left:10px}
-  .pl-scene{width:max(100vw,calc(100svh * .62));aspect-ratio:auto;height:100svh;background-size:auto 100%}
+  .pl-scene{width:130vw}
 }
 @media (prefers-reduced-motion:reduce){
   .sp.pl-reveal .pl-col{animation:plFade .3s ease-out both}

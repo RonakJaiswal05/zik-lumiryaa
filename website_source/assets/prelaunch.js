@@ -128,8 +128,8 @@
       if (phase === 'p4') { restore(h); $$('li', col).forEach(function(li){ restore(li); li.classList.remove('pl-hide'); }); return; }
       setHTML(h, 'The ritual');
       $$('li', col).forEach(function(li){
-        var a = $('a,button', li), ref = a ? (a.getAttribute('href') || '') + (a.getAttribute('data-open') || '') : '';
-        var k = ORDER.filter(function(x){ return ref.indexOf('p=' + x) > -1 || ref === x; })[0];
+        var ref = orig(li, 'html');
+        var k = ORDER.filter(function(x){ return ref.indexOf('p=' + x + '"') > -1 || ref.indexOf('data-open="' + x + '"') > -1; })[0];
         if (!k) { li.classList.add('pl-hide'); return; }
         li.classList.remove('pl-hide');
         if (lit(k)) restore(li); else setHTML(li, '<span>' + P[k].verb + ', ' + short(k) + '</span>');
@@ -165,7 +165,7 @@
   /* teaser */
   var teaser = document.createElement('div');
   teaser.className = 'pl-teaser'; teaser.setAttribute('role', 'region'); teaser.setAttribute('aria-label', 'Lumiryaa opens at midnight on 1 January');
-  var POS = matchMedia('(max-width:760px)').matches ? { cleanser: [22.5, 44], serum: [40.5, 44], spf: [58.5, 44], night: [77, 21] } : { cleanser: [20, 34], serum: [40, 34], spf: [60, 34], night: [80, 22] };
+  var POS = matchMedia('(max-width:760px)').matches ? { cleanser: [22.5, 44], serum: [40.5, 44], spf: [58.5, 44], night: [75, 21] } : { cleanser: [20, 34], serum: [40, 34], spf: [60, 34], night: [80, 22] };
   teaser.innerHTML = '<div class="pl-film"><div class="pl-scene">' + ORDER.map(function(k){ return '<img src="img/pl_sil_' + k + '.webp" alt="" style="left:' + POS[k][0] + '%;--h:' + POS[k][1] + '%">'; }).join('') + '</div><div class="pl-light"></div><canvas class="pl-dust" id="plDust" aria-hidden="true"></canvas></div>' +
     '<div class="pl-ttop"><img src="img/lockup-ivory.webp" alt="Lumiryaa"><p>Opens at midnight,<br>1 January</p></div>' +
     '<span class="pl-ph">Placeholder: the teaser film</span>' +
