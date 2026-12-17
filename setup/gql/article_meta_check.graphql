@@ -1,0 +1,9 @@
+query ArticleMetaCheck {
+  articles(first: 10, query: "blog_title:Journal") {
+    nodes {
+      handle
+      readTime: metafield(namespace: "lumiryaa", key: "read_time") { value type }
+      product: metafield(namespace: "lumiryaa", key: "product") { value type }
+    }
+  }
+}

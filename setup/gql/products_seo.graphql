@@ -1,0 +1,11 @@
+query ProductsSeo {
+  products(first: 10) {
+    nodes {
+      handle title productType vendor
+      description(truncateAt: 160)
+      seo { title description }
+      media(first: 6) { nodes { alt } }
+    }
+  }
+  collections(first: 10) { nodes { handle title description(truncateAt: 120) seo { title description } } }
+}

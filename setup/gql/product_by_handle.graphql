@@ -1,0 +1,7 @@
+query ProductByHandle($identifier: ProductIdentifierInput!) {
+  productByIdentifier(identifier: $identifier) {
+    id handle
+    media(first: 20) { nodes { id alt mediaContentType status } }
+    variants(first: 1) { nodes { id price compareAtPrice sku } }
+  }
+}

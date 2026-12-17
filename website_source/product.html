@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumiryaa</title>
+<meta name="description" content="Lumiryaa skincare">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="product">
+<div id="hdr"></div>
+<main>
+  <div class="wrap"><p class="crumbs" style="padding-top:24px" data-crumbs></p></div>
+  <div class="wrap pdp" data-pdp></div>
+  <div data-below></div>
+</main>
+<div class="sticky-buy" data-sticky aria-hidden="true"></div>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, P = L.PRODUCTS, $ = L.$, $$ = L.$$;
+  var id = new URLSearchParams(location.search).get('p') || 'serum';
+  if (!P[id] && id !== 'ritual') id = 'serum';
+  if (id === 'ritual') document.body.dataset.page = 'ritual';
+  var isSet = id === 'ritual', p = isSet ? null : P[id];
+  var name = isSet ? 'The Ritual' : p.name;
+  document.title = name + ' | Lumiryaa';
+  $('[data-crumbs]').innerHTML = '<a href="index.html">Home</a> / <a href="shop.html">Shop</a> / ' + L.esc(isSet ? 'The Ritual' : p.short);
+  var qty = 1;
+
+  /* ---------- gallery ---------- */
+  var media = isSet
+    ? [['img', 'img/ritual_set.webp', 'All four'], ['img', 'img/ritual_wide.webp', 'Set']].concat(L.ORDER.map(function(k){ return ['img', 'img/ps_' + k + '_front.webp', P[k].short]; }))
+    : [['spin', p.spin, '3D'], ['img', 'img/ps_' + id + '_front.webp', 'Front'], ['img', 'img/ps_' + id + '_q.webp', 'Angle'], ['img', 'img/ps_' + id + '_back.webp', 'Back of pack'], ['img', 'img/ps_' + id + '_high.webp', 'Above'], ['vid', p.world.video, 'Film']];
+  function galHTML(){
+    var th = media.map(function(m, i){
+      var inner = m[0] === 'img' ? '<img src="' + m[1] + '" alt="">' : m[0] === 'spin' ? '<span class="t3d">3D</span>' : '<span class="tv">Film</span>';
+      return '<button type="button" data-gi="' + i + '" aria-label="Show ' + m[2] + '" aria-current="' + (i === 0) + '">' + inner + '</button>';
+    }).join('');
+    var st = media.map(function(m, i){
+      var on = i === 0 ? ' on' : '';
+      if (m[0] === 'img') return '<img class="' + on + '" src="' + m[1] + '" alt="' + L.esc(name + ', ' + m[2]) + '"' + (i > 1 ? ' loading="lazy"' : '') + '>';
+      if (m[0] === 'spin') return '<canvas class="' + on + '" tabindex="0" aria-label="3D view of ' + L.esc(name) + '. Drag or use the arrow keys to turn it."></canvas>';
+      return '<video class="' + on + '" data-v="' + m[1] + '" muted loop playsinline preload="none" poster="img/' + m[1] + '.webp" aria-hidden="true"></video>';
+    }).join('') + (isSet ? '' : '<span class="hint" data-hint>Drag to turn it</span>');
+    return '<div class="gal"><div class="thumbs">' + th + '</div><div class="stage" data-stage>' + st + '</div></div>';
+  }
+
+  /* ---------- buy column ---------- */
+  function infoHTML(){
+    if (isSet) {
+      return '<div class="info"><p class="eyebrow">Four steps, one ritual</p><h1>The Ritual</h1>' +
+        '<p class="act">Cleanse, treat, protect, repair. <b>Save ' + L.money(L.RITUAL.full - L.RITUAL.price) + '</b></p>' +
+        '<div class="price-row"><span class="p">' + L.money(L.RITUAL.price) + '</span><s class="s">' + L.money(L.RITUAL.full) + '</s><span class="s">Prices include GST</span></div>' +
+        '<p class="desc">All four Lumiryaa steps, each pairing one Ayurvedic ingredient with one clinical active. Used in order, each step prepares skin for the next.</p>' +
+        '<div class="ritual-list">' + L.ORDER.map(function(k){ var q = P[k]; return '<a href="' + L.url(k) + '"><img src="img/ps_' + k + '_front.webp" alt=""><div><b style="font-weight:500">' + L.esc(q.short) + '</b><br><span>Step ' + q.step + ', ' + q.verb.toLowerCase() + '. ' + L.esc(q.actives) + '</span></div><span>' + L.money(q.price) + '</span></a>'; }).join('') + '</div>' +
+        '<div class="buy"><div class="qty lg" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="One less">' + L.I.minus + '</button><output data-qv>1</output><button type="button" data-q="1" aria-label="One more">' + L.I.plus + '</button></div><button class="btn" type="button" data-buy>Add the ritual, ' + L.money(L.RITUAL.price) + '</button></div>' +
+        '<div class="badges"><span>Dermatologically tested</span><span>Doses printed on every pack</span><span>Cash on delivery available</span><span>Free delivery on this set</span></div>' +
+        '<div>' + acc('How to use the ritual', '<ul>' + L.ORDER.map(function(k){ var q = P[k]; return '<li><b>' + q.step + '. ' + q.verb + ' with ' + L.esc(q.short) + '.</b> ' + L.esc(q.directions) + '</li>'; }).join('') + '</ul>', true) +
+        acc('What is inside', '<ul>' + L.ORDER.map(function(k){ var q = P[k]; return '<li><b>' + L.esc(q.name) + '</b>, ' + q.size + '. ' + L.esc(q.actives) + '.</li>'; }).join('') + '</ul>') +
+        acc('Precautions', '<p>' + L.esc(P.night.precaution) + '</p><p style="margin-top:10px">Use Radiance Veil every morning; the serum and night cream contain brightening and renewing actives.</p>') + '</div></div>';
+    }
+    return '<div class="info"><p class="eyebrow">Step ' + p.step + ', ' + p.verb.toLowerCase() + '<span style="color:var(--muted);font-weight:400">' + L.esc(p.kind) + '</span></p>' +
+      '<h1>' + L.esc(p.name) + '</h1><p class="act"><b>' + L.esc(p.actives) + '</b><br>' + L.esc(p.withs) + '</p>' +
+      '<div class="price-row"><span class="p">' + L.money(p.price) + '</span><span class="s">' + p.size + '. Prices include GST</span></div>' +
+      '<p class="desc">' + L.esc(p.line) + '</p><div class="bens">' + p.benefits.map(function(b){ return '<span>' + b + '</span>'; }).join('') + '</div>' +
+      '<div class="buy"><div class="qty lg" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="One less">' + L.I.minus + '</button><output data-qv>1</output><button type="button" data-q="1" aria-label="One more">' + L.I.plus + '</button></div><button class="btn" type="button" data-buy>Add to bag, ' + L.money(p.price) + '</button></div>' +
+      '<div class="setbox"><img src="img/ritual_set.webp" alt=""><div><b>Get all four steps</b><span>The Ritual for ' + L.money(L.RITUAL.price) + ' instead of ' + L.money(L.RITUAL.full) + '</span></div><a class="btn ghost sm" href="product.html?p=ritual">See the ritual</a></div>' +
+      '<div class="badges">' + p.badges.map(function(b){ return '<span>' + b + '</span>'; }).join('') + '</div>' + (p.badgeNote ? '<p class="fine" style="margin-top:-10px">' + p.badgeNote + '</p>' : '') +
+      '<div class="deliv"><span>Free delivery on orders above ' + L.money(L.CONFIG.freeShipFrom) + '. Cash on delivery available.</span><span>Unopened products can be returned within ' + L.CONFIG.returnsDays + ' days. <a class="lnk" href="help.html#returns">Returns</a></span></div>' +
+      '<div>' + acc('Formulated for', '<p>' + L.esc(p.formulated) + '</p>', true) +
+      acc('What it does', '<ul>' + p.does.map(function(d){ return '<li><b>' + d[0] + '</b>: ' + d[1] + '</li>'; }).join('') + '</ul>') +
+      acc('How to use', '<p>' + L.esc(p.directions) + '</p>') +
+      acc('Full ingredients', '<p class="inci">' + L.esc(p.inci) + '</p><button class="lnk lbl" type="button" data-back style="border:0;background:none;padding:0;cursor:pointer">See the back of the pack</button>') +
+      acc('Precautions and storage', '<p>' + L.esc(p.precaution) + '</p><p style="margin-top:10px">' + L.esc(p.storage) + '</p>') + '</div></div>';
+  }
+  function acc(t, body, on){ return '<div class="acc' + (on ? ' on' : '') + '"><button type="button" aria-expanded="' + (on ? 'true' : 'false') + '">' + t + '</button><div>' + body + '</div></div>'; }
+
+  $('[data-pdp]').innerHTML = galHTML() + infoHTML();
+
+  /* ---------- below the fold ---------- */
+  var below = '';
+  if (!isSet) {
+    below += '<section class="band" style="background:' + p.world.bg + '" aria-labelledby="h-band"><img class="wp" src="img/' + p.world.video + '.webp" alt="" loading="lazy"><video data-v="' + p.world.video + '" muted loop playsinline preload="none" poster="img/' + p.world.video + '.webp" aria-hidden="true"></video>' +
+      '<div class="band-in"><div><p class="eyebrow" style="color:' + p.world.accent + '">From leaf to lab</p><h2 id="h-band">' + p.pair.a[0] + ' ' + p.pair.a[1] + ' meets ' + p.pair.b[0] + ' ' + p.pair.b[1] + '</h2></div>' +
+      '<ul>' + p.does.slice(0, 4).map(function(d){ return '<li><b>' + d[0] + '</b>' + d[1] + '</li>'; }).join('') + '</ul></div></section>';
+  } else {
+    below += '<section class="sec lab"><div class="wrap"><div class="sec-h"><div><p class="eyebrow" style="color:var(--brass)">Inside the ritual</p><h2>Four worlds, four textures</h2></div></div><div class="pairs">' +
+      L.ORDER.map(function(k){ var q = P[k]; return '<a class="pair" href="' + L.url(k) + '"><div class="pair-m"><img src="img/' + q.world.tx + '.webp" alt="" loading="lazy"></div><div class="pair-eq"><div><span>Step ' + q.step + '</span><b>' + L.esc(q.short) + '</b><em>' + L.esc(q.line) + '</em></div></div><div class="pair-to"><span>' + L.esc(q.actives) + '</span><span>' + L.money(q.price) + '</span></div></a>'; }).join('') + '</div></div></section>';
+  }
+  below += '<section class="sec"><div class="wrap"><div class="sec-h"><div><p class="eyebrow">The ritual</p><h2>' + (isSet ? 'Or start with one step' : 'Where it sits in the ritual') + '</h2></div><button class="btn ghost" type="button" data-addritual>All four for ' + L.money(L.RITUAL.price) + '</button></div>' +
+    '<div class="how">' + L.ORDER.map(function(k){ return L.cardHTML(k, {btn:true, cur:k === id}); }).join('') + '</div></div></section>';
+  if (!isSet) below += '<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-h"><h2>Questions</h2></div><div class="qa">' + p.faq.map(function(q){ return acc(q[0], '<p>' + L.esc(q[1]) + '</p>'); }).join('') + '</div></div></section>';
+  $('[data-below]').innerHTML = below;
+  L.videos(document);
+
+  /* ---------- gallery behaviour ---------- */
+  var stage = $('[data-stage]'), items = Array.prototype.slice.call(stage.children).filter(function(e){ return !e.matches('.hint'); }), spun = null, hint = $('[data-hint]');
+  function show(i){
+    $$('.thumbs button').forEach(function(b, j){ b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+    items.forEach(function(e, j){ e.classList.toggle('on', j === i); if (e.tagName === 'VIDEO') { if (j === i) { if (!e.getAttribute('src')) e.src = 'vid/' + e.dataset.v + (innerWidth < 760 ? '_m' : '') + '.mp4'; e.play().catch(function(){}); } else e.pause(); } });
+    if (hint) hint.style.display = media[i][0] === 'spin' ? '' : 'none';
+  }
+  $('.thumbs').addEventListener('click', function(e){ var b = e.target.closest('[data-gi]'); if (b) show(+b.dataset.gi); });
+  if (!isSet) { spun = L.spin(stage.querySelector('canvas'), p.spin); }
+  // swipe between images on touch screens
+  var sx = null;
+  stage.addEventListener('touchstart', function(e){ if (e.target.tagName !== 'CANVAS') sx = e.touches[0].clientX; }, {passive:true});
+  stage.addEventListener('touchend', function(e){ if (sx === null) return; var dx = e.changedTouches[0].clientX - sx, cur = items.findIndex(function(x){ return x.classList.contains('on'); }); if (Math.abs(dx) > 40) show(Math.max(0, Math.min(items.length - 1, cur + (dx < 0 ? 1 : -1)))); sx = null; });
+  var back = $('[data-back]'); if (back) back.addEventListener('click', function(){ show(3); window.scrollTo({top:0, behavior:'smooth'}); });
+
+  /* ---------- quantity and add ---------- */
+  function setQ(n){ qty = Math.max(1, Math.min(10, n)); $('[data-qv]').textContent = qty; }
+  $('.buy').addEventListener('click', function(e){ var b = e.target.closest('[data-q]'); if (b) setQ(qty + +b.dataset.q); });
+  function buy(btn){ L.addFlow(id, qty, btn); }
+  $('[data-buy]').addEventListener('click', function(){ buy(this); });
+
+  /* ---------- sticky buy bar on phones ---------- */
+  var sb = $('[data-sticky]'), price = isSet ? L.RITUAL.price : p.price;
+  sb.innerHTML = '<img src="' + (isSet ? 'img/ritual_set.webp' : 'img/ps_' + id + '_front.webp') + '" alt=""><span><b>' + L.esc(isSet ? 'The Ritual' : p.short) + '</b>' + L.money(price) + '</span><button class="btn sm" type="button">Add to bag</button>';
+  sb.querySelector('button').addEventListener('click', function(){ buy(this); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ var on = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; sb.classList.toggle('on', on); sb.setAttribute('aria-hidden', on ? 'false' : 'true'); }).observe($('[data-buy]'));
+})();
+</script>
+</body>
+</html>

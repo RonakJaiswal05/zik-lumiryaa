@@ -1,0 +1,6 @@
+mutation PolicyUpdate($shopPolicy: ShopPolicyInput!) {
+  shopPolicyUpdate(shopPolicy: $shopPolicy) {
+    shopPolicy { id type }
+    userErrors { field message code }
+  }
+}

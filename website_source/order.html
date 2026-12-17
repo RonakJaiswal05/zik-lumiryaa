@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order placed | Lumiryaa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="order">
+<div id="hdr"></div>
+<main class="wrap"><div class="done" data-done></div></main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, $ = L.$;
+  var no = new URLSearchParams(location.search).get('no'), o = L.store.get('lum_orders', []).filter(function(x){ return x.no === no; })[0];
+  if (!o) { $('[data-done]').innerHTML = '<h1>Order not found</h1><p style="margin:16px 0 24px;color:var(--muted)">We could not find that order in this browser.</p><a class="btn" href="shop.html">Shop the range</a>'; return; }
+  var pay = {upi:'UPI', card:'Card', netbanking:'Net banking', cod:'Cash on delivery'}[o.pay];
+  $('[data-done]').innerHTML = '<p class="deva" style="color:var(--red);margin-bottom:14px">॥ ज्ञान विज्ञान निखारः ॥</p><h1>Thank you, ' + L.esc(o.to.name.split(' ')[0]) + '.</h1>' +
+    '<p style="font-size:18px;color:var(--muted);margin-top:14px">Your order is placed. We will send updates to ' + L.esc(o.to.email) + ' and +91 ' + L.esc(o.to.phone) + '.</p>' +
+    '<div class="ord"><div><b>Order</b>' + o.no + '</div><div><b>Payment</b>' + pay + '</div><div><b>Delivery</b>' + (o.ship === 'express' ? 'Express' : 'Standard') + '</div><div><b>Total</b>' + L.money(o.total) + '</div></div>' +
+    '<div class="lns" style="padding:0;border-top:1px solid var(--line)">' + o.lines.map(function(l){ return L.lineHTML(l, true); }).join('') + '</div>' +
+    '<p style="margin-top:20px;font-size:15px">Delivering to ' + L.esc([o.to.addr1, o.to.addr2, o.to.city, o.to.state, o.to.pin].filter(Boolean).join(', ')) + '</p>' +
+    '<p class="note" style="margin-top:20px">Preview store: this order is saved only in this browser. Live orders, payment and shipping start when the store is connected.</p>' +
+    '<div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap"><a class="btn" href="shop.html">Keep shopping</a><a class="btn ghost" href="account.html">Your orders</a></div>';
+})();
+</script>
+</body>
+</html>

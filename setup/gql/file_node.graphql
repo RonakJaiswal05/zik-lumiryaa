@@ -1,0 +1,3 @@
+query FileNode($id: ID!) {
+  node(id: $id) { ... on MediaImage { id fileStatus image { url altText } } }
+}

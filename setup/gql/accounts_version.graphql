@@ -1,0 +1,3 @@
+query AccountsVersion {
+  shop { customerAccountsV2 { customerAccountsVersion loginRequiredAtCheckout } }
+}

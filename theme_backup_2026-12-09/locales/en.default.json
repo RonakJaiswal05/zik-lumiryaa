@@ -1,0 +1,42 @@
+{
+  "general": {
+    "skip": "Skip to content",
+    "password_page": {
+      "title": "Opening soon",
+      "lead": "Four products, one ritual. Join the waitlist for first access.",
+      "login": "Enter with password",
+      "password": "Password",
+      "enter": "Enter",
+      "owner": "Are you the store owner?",
+      "admin_link": "Log in here"
+    }
+  },
+  "products": {
+    "add": "Add to bag",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable"
+  },
+  "cart": {
+    "title": "Your bag",
+    "empty": "Your bag is empty.",
+    "checkout": "Checkout",
+    "subtotal": "Subtotal",
+    "taxes": "Delivery and taxes are worked out at checkout. Prices include GST."
+  },
+  "customer": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "account": "Account"
+  },
+  "gift_cards": {
+    "title": "Your Lumiryaa gift card",
+    "code": "Gift card code",
+    "balance": "Balance",
+    "expired": "This gift card has expired",
+    "disabled": "This gift card is disabled",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "shop": "Shop the range",
+    "print": "Print"
+  }
+}

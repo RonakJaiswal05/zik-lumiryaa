@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumiryaa homepage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=Marcellus&amp;display=swap">
+<style>
+@font-face{font-family:"Deva";src:url(fonts/deva.woff2) format("woff2");font-display:swap}
+:root{
+  /* the paper that tears, the red rooms behind it */
+  --paper:#EFEBE3;
+  --ink:#0B0706;
+  --red:#A62825;
+  --deep:#5E1A1F;
+  --deeper:#3B1114;
+  --brass:#C9A46A;
+  --sun:#FFD9A0;
+  --cream:#F1EBDF;
+  --muted:#B9AE9E;
+  --ink-text:#3A1512;
+  --display:"Rupee","Marcellus",Georgia,serif;
+  --body:"Rupee","Aspekta",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.75,.15,1);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--body);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+p{margin:0}
+button{font-family:var(--body)}
+.deva{font-family:"Deva",var(--body)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;border:0;background:var(--red);color:#FFF7EC;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;width:max-content;transition:background .25s ease,transform .3s var(--ease)}
+.btn:hover{background:#8E1F1D;transform:translateY(-1px)}
+.btn.brass{background:var(--brass);color:var(--deeper)}
+.btn.brass:hover{background:#D8B57B}
+.link{background:none;border:0;color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px 0}
+.placeholder{color:#9E9384;font-style:italic}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;height:80px;padding:0 clamp(16px,4vw,56px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:50;color:var(--ink-text);transition:color .45s ease,background-color .45s ease,transform .55s var(--ease)}
+.nav[data-tone="dark"]{color:var(--cream)}
+.nav.solid{background:rgba(11,7,6,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--cream)}
+.nav.away{transform:translateY(-100%)}
+.logo{position:relative;display:block;width:max-content;height:34px}
+.logo img{height:34px;width:auto;transition:opacity .45s ease}
+.logo .iv{position:absolute;left:0;top:0;opacity:0}
+.nav[data-tone="dark"] .logo .rd,.nav.solid .logo .rd{opacity:0}
+.nav[data-tone="dark"] .logo .iv,.nav.solid .logo .iv{opacity:1}
+.nav-links{display:flex;gap:clamp(18px,3vw,40px);font-size:14px}
+.nav-links a,.nav-links button{background:none;border:0;color:inherit;font-size:14px;cursor:pointer;text-decoration:none;padding:6px 0}
+.nav .r{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.nicon{width:40px;height:40px;display:inline-grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer;border-radius:50%}
+.nmenu{display:none!important}
+.nicon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.bag{margin-left:8px}
+.bag{font-size:14px;background:none;border:0;color:inherit;cursor:pointer;padding:8px 0}
+
+/* ---------- the film: one screen, one scroll per step ---------- */
+#film{position:relative;height:100vh}
+.stage{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .5s ease}
+#cv.soft{filter:blur(16px) brightness(.5) saturate(1.15)}
+#pcv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
+.topfade{position:absolute;inset:0 0 auto 0;height:170px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(230,217,198,.96) 0%,rgba(230,217,198,.78) 45%,rgba(230,217,198,0) 100%)}
+.scrim{position:absolute;inset:auto 0 0 0;height:52%;z-index:2;background:linear-gradient(to top,rgba(8,5,4,.82),rgba(8,5,4,0));pointer-events:none;opacity:0;transition:opacity .8s ease}
+.scrim.on{opacity:1}
+.topshade{position:absolute;inset:0 0 auto 0;height:200px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(8,5,4,.55),rgba(8,5,4,.22) 55%,rgba(8,5,4,0));opacity:0;transition:opacity .8s ease}
+.topshade.on{opacity:1}
+/* the worlds are one constant clinical backdrop: porcelain light, ink type */
+body.lightworld .prod .count{color:#6B554C}
+body.lightworld .p-copy .step{color:#A4161F}
+body.lightworld .p-copy h2{color:#2A1512}
+body.lightworld .benefits{color:#6B554C}
+body.lightworld .p-buy .full,body.lightworld .price{color:#2A1512}
+body.lightworld .p-buy p{color:#6B554C}
+body.lightworld .p-buy .link{color:#2A1512}
+body.lightworld .chip{background:rgba(255,255,255,.62);border-color:rgba(60,30,25,.12);color:#2A1512}
+body.lightworld .chip b{color:#A4161F}
+body.lightworld .drag-hint{color:#6B554C}
+.load{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:8;pointer-events:none;transition:opacity .8s ease}
+.load i{display:block;height:100%;width:100%;background:var(--red);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s linear}
+
+.ov{position:absolute;z-index:4;opacity:0;pointer-events:none;transform:translate3d(0,14px,0);transition:opacity .45s ease,transform .8s var(--ease)}
+.ov.on{opacity:1;pointer-events:auto;transform:none;transition:opacity .7s ease .05s,transform .9s var(--ease)}
+.wipe{clip-path:inset(0 100% 0 0);transition:clip-path .5s ease}
+.ov.on .wipe{clip-path:inset(0 0 0 0);transition:clip-path 1.1s var(--ease) .1s}
+
+.dna{position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity .6s ease}
+.dna .ink{position:absolute;display:block;will-change:transform,opacity,filter}
+.dna img{display:block;height:100%;width:auto;opacity:.94;filter:url(#inkpress) drop-shadow(-.6px -.6px 0 rgba(255,251,243,.95)) drop-shadow(.8px .9px 0 rgba(96,14,18,.42)) drop-shadow(1.5px 2.5px 2px rgba(70,30,18,.16));clip-path:inset(0 0 100% 0);transition:clip-path 2.6s cubic-bezier(.4,.1,.2,1) .5s}
+.dna .helix{right:8.2vw;top:9vh;height:36vh}
+.dna .crocus{left:5vw;top:35vh;height:30vh}
+.dna .crocus img{transition-delay:1.1s}
+.dna.drawn img{clip-path:inset(0 0 0 0)}
+.dna svg.defs{position:absolute;width:0;height:0}
+.word{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.word h1{font-size:clamp(64px,13.5vw,196px);line-height:1;color:var(--red);display:flex;letter-spacing:-.01em;
+  text-shadow:-1px -1px 0 rgba(255,251,243,.95),-2px -2px 1px rgba(255,248,236,.55),1px 1px 0 rgba(96,14,18,.65),2px 2px 1px rgba(80,12,16,.4),3px 5px 7px rgba(70,30,18,.3),0 10px 22px rgba(70,30,18,.14)}
+.word span{display:inline-block;will-change:transform,opacity,filter}
+.cue{left:0;right:0;bottom:36px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:#6F5A52}
+.cue i{display:block;width:1px;height:36px;background:var(--red);transform-origin:top;animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0)}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.peek{right:clamp(24px,6vw,104px);bottom:clamp(110px,18vh,190px);max-width:400px;display:flex;flex-direction:column;gap:16px}
+.peek p{font-size:17px;line-height:1.55;color:var(--ink-text)}
+.peek h2{font-size:clamp(34px,3.4vw,50px);color:var(--ink-text);line-height:1.05;padding-right:6px}
+.thesis{right:clamp(48px,6vw,96px);bottom:clamp(150px,23vh,230px);max-width:560px;display:flex;flex-direction:column;gap:16px}
+.thesis h2{font-size:clamp(36px,3.9vw,58px);line-height:1.04;color:var(--cream);padding-right:8px}
+.thesis p{font-size:17px;color:var(--muted)}
+
+.prod{inset:0;transform:none}
+.prod.on{transform:none;pointer-events:none}
+.prod.on .p-buy,.prod.on .p-copy{pointer-events:auto}
+.prod .count{position:absolute;left:clamp(16px,4vw,56px);top:104px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.p-copy{position:absolute;left:clamp(16px,4vw,56px);bottom:clamp(36px,7vh,64px);display:flex;flex-direction:column;gap:12px;max-width:min(560px,40vw)}
+.p-copy .step{font-size:14px;color:var(--brass)}
+.p-copy h2{font-size:clamp(52px,6.6vw,104px);line-height:.95;color:#F6F1E6;padding-right:8px}
+.benefits{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;letter-spacing:.04em;color:var(--muted)}
+.p-buy{position:absolute;right:clamp(16px,4vw,56px);bottom:clamp(36px,7vh,64px);width:min(320px,26vw);display:flex;flex-direction:column;gap:10px}
+.p-buy .full{font-family:var(--display);font-size:20px;color:#F6F1E6}
+.p-buy p{font-size:14px;line-height:1.55;color:var(--muted)}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.price{font-family:var(--display);font-size:26px;color:#F6F1E6;font-variant-numeric:tabular-nums}
+.chips{position:absolute;right:clamp(16px,4vw,56px);top:22vh;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.chip{display:flex;align-items:baseline;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(14,9,7,.62);border:1px solid rgba(241,235,223,.18);font-size:14px;color:var(--cream);opacity:0;transform:translate3d(16px,0,0);transition:opacity .4s ease,transform .6s var(--ease)}
+.chip b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--brass);font-variant-numeric:tabular-nums}
+.ov.on .chip{opacity:1;transform:none;transition:opacity .7s ease,transform 1s var(--ease)}
+.ov.on .chip:nth-child(1){transition-delay:.35s}
+.ov.on .chip:nth-child(2){transition-delay:.55s}
+.ov.on .chip:nth-child(3){transition-delay:.75s}
+.drag-hint{display:none;position:absolute;left:50%;bottom:clamp(24px,4vh,40px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.drag-hint i{display:block;width:36px;height:1px;background:currentColor;position:relative}
+.drag-hint i::before,.drag-hint i::after{content:"";position:absolute;top:-3px;width:7px;height:7px;border-top:1px solid currentColor}
+.drag-hint i::before{left:0;border-left:1px solid currentColor;transform:rotate(-45deg)}
+.drag-hint i::after{right:0;border-right:1px solid currentColor;transform:rotate(45deg)}
+
+/* turn the product: the world softens and the product comes forward */
+.grab{position:absolute;left:0;top:0;width:0;height:0;z-index:4;cursor:grab;display:none;touch-action:none}
+.grab.on{display:block}
+.grab.held{cursor:grabbing}
+.grab.still{cursor:pointer}
+.turn{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s ease;perspective:1400px;display:flex;align-items:center;justify-content:center}
+.turn.on{opacity:1}
+.turn-obj{position:relative;height:66vh;transform-style:preserve-3d;will-change:transform}
+.turn-obj img{height:100%;width:auto;max-width:none;filter:drop-shadow(0 40px 46px rgba(0,0,0,.6))}
+.turn-obj.jar{height:auto;width:min(40vw,560px)}
+.turn-obj.jar img{width:100%;height:auto}
+.sheen{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.34) 48%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;pointer-events:none}
+
+/* the ritual shelf */
+.shelf{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity 1.1s ease;background:#3B1114}
+.shelf.show{opacity:1;pointer-events:auto}
+.shelf-scene{position:absolute;left:0;top:0}
+.shelf-bg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.sp{position:absolute;bottom:27.6%;height:var(--h);transform:translate3d(-50%,40px,0);opacity:0;background:none;border:0;padding:0;cursor:zoom-in;transition:opacity .6s ease,transform 1s var(--ease)}
+.shelf.show .sp{opacity:1;transform:translate3d(-50%,0,0);transition-delay:calc(.35s + var(--i) * .12s)}
+.sp img{height:100%;width:auto;max-width:none;filter:drop-shadow(10px 18px 14px rgba(30,5,5,.5));transition:transform .7s var(--ease),filter .7s ease}
+.sp:hover img,.sp:focus-visible img{transform:translateY(-12px) scale(1.05);filter:drop-shadow(14px 30px 22px rgba(30,5,5,.55))}
+.sp-lab{position:absolute;left:50%;top:calc(100% + 5.6vh);transform:translateX(-50%);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--cream)}
+.sp-lab b{font-family:var(--display);font-weight:400;font-size:18px;color:#F6F1E6}
+.sp-lab span{color:#E7CFB0;font-variant-numeric:tabular-nums}
+.shelf-head{position:absolute;left:clamp(24px,7vw,120px);top:clamp(96px,13vh,130px);display:flex;flex-direction:column;gap:8px;opacity:0;transform:translate3d(0,14px,0);transition:opacity .8s ease,transform 1s var(--ease)}
+.shelf.show .shelf-head{opacity:1;transform:none;transition-delay:.25s}
+.shelf-head h2{font-size:clamp(36px,3.6vw,56px);line-height:1;color:#F6F1E6}
+.shelf-head p{font-size:15px;color:#E7CFB0}
+.shelf-foot{position:absolute;left:clamp(24px,7vw,120px);right:clamp(24px,7vw,120px);bottom:clamp(20px,4vh,40px);display:flex;align-items:center;justify-content:space-between;gap:20px;opacity:0;transition:opacity .8s ease .9s}
+.shelf.show .shelf-foot{opacity:1}
+.shelf-foot .t{display:flex;align-items:baseline;gap:14px}
+.shelf-foot .t b{font-family:var(--display);font-weight:400;font-size:26px;color:#F6F1E6}
+.shelf-foot .t span{font-size:14px;color:#E7CFB0}
+.shelf-foot .r{display:flex;align-items:center;gap:20px}
+.shelf-foot .amt{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.shelf-foot .amt b{font-family:var(--display);font-weight:400;font-size:26px;color:#F6F1E6}
+.shelf-foot .amt s{font-size:13px;color:#D9BFA0}
+
+/* step marks on the right edge */
+.steps{position:absolute;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;gap:12px;align-items:flex-end;transition:opacity .5s ease}
+.steps button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px 0;cursor:pointer;color:inherit}
+.steps i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35;transition:opacity .4s,transform .4s var(--ease)}
+.steps span{font-size:12px;opacity:0;transform:translateX(6px);transition:opacity .4s,transform .4s var(--ease);white-space:nowrap}
+.steps button.on i{opacity:1;transform:scale(1.5)}
+.steps button.on span,.steps button:hover span{opacity:.9;transform:none}
+.steps{color:var(--cream)}
+.steps.paper{color:var(--ink-text)}
+.skip{right:clamp(48px,6vw,96px);bottom:30px;background:none;border:0;font-size:13px;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;transform:none}
+.skip.paper{color:var(--ink-text)}
+
+/* ---------- from leaf to lab ---------- */
+.lab{position:relative;height:400vh}
+.lstage{position:sticky;top:0;height:100vh;overflow:hidden;background:#2B0A08}
+#lcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(36,9,7,.8) 0%,rgba(36,9,7,0) 36%),linear-gradient(to bottom,rgba(36,9,7,.6) 0%,rgba(36,9,7,0) 30%)}
+.lhead{position:absolute;left:clamp(24px,4vw,56px);top:clamp(100px,13vh,132px);display:flex;flex-direction:column;gap:8px;max-width:38ch}
+.lhead h2{font-size:clamp(32px,3.2vw,48px);color:#F6F1E6;line-height:1}
+.lhead p{font-size:15px;color:#CFC5B6;line-height:1.5}
+.lpair{position:absolute;inset:0;pointer-events:none}
+.lsrc,.ldst{position:absolute;bottom:clamp(120px,22vh,220px);display:flex;flex-direction:column;gap:6px;opacity:0;transform:translate3d(0,12px,0);transition:opacity .6s ease,transform .9s var(--ease)}
+.lsrc{left:clamp(24px,4vw,56px)}
+.ldst{right:clamp(24px,4vw,56px);align-items:flex-end;text-align:right}
+.lsrc span,.ldst span{font-size:13px;color:var(--brass)}
+.lsrc b,.ldst b{font-family:var(--display);font-weight:400;font-size:clamp(34px,3.4vw,54px);color:#F6F1E6;line-height:1;font-variant-numeric:tabular-nums}
+.lsrc.on,.ldst.on{opacity:1;transform:none}
+.lsrc.on.dim{opacity:.5}
+.ldst b{clip-path:inset(0 100% 0 0);transition:clip-path 1.1s var(--ease)}
+.ldst.on b{clip-path:inset(0 0 0 0)}
+.lprod{position:absolute;left:50%;bottom:clamp(40px,8vh,80px);transform:translate3d(-50%,12px,0);opacity:0;pointer-events:none;background:rgba(11,7,6,.62);border:1px solid rgba(241,235,223,.28);color:var(--cream);border-radius:999px;padding:12px 22px;font-size:14px;cursor:pointer;transition:opacity .6s ease,transform .9s var(--ease),background .3s}
+.lprod.on{opacity:1;transform:translate3d(-50%,0,0);pointer-events:auto}
+.lprod{display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 12px}
+.lprod img{height:40px;width:auto;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.lprod img.wide{height:26px}
+.lprod:hover{background:rgba(241,235,223,.12)}
+.lsteps{position:absolute;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
+.lsteps i{display:block;width:6px;height:6px;border-radius:50%;background:var(--cream);opacity:.3;transition:opacity .4s,transform .4s var(--ease)}
+.lsteps i.on{opacity:1;transform:scale(1.5)}
+
+.voices{position:relative;padding:clamp(80px,14vh,140px) clamp(16px,6vw,96px);background:radial-gradient(120% 90% at 80% 20%,#5E1A1F 0%,#3B1114 45%,#1A0607 100%);overflow:hidden}
+.vwrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);align-items:center}
+.vcopy{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.vcopy .deva{color:var(--brass);font-size:16px}
+.vcopy h2{font-size:clamp(40px,4.6vw,72px);line-height:1;color:#F6F1E6;font-style:italic}
+.vcopy p{font-size:17px;line-height:1.65;color:#E0C9B8;max-width:40ch}
+.vstack{position:relative;height:min(62vh,560px)}
+.vcard{position:absolute;margin:0;width:min(38%,240px);aspect-ratio:3/4;background:#F4ECE0;padding:10px 10px 44px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:rotate(var(--r));transition:transform .8s var(--ease)}
+.vcard:nth-child(1){left:0;top:12%}
+.vcard:nth-child(2){left:31%;top:0;z-index:2}
+.vcard:nth-child(3){left:62%;top:16%}
+.vcard img{width:100%;height:100%;object-fit:cover}
+.vcard figcaption{position:absolute;left:12px;right:12px;bottom:12px;font-family:var(--display);font-size:16px;color:#3A1512;text-align:center}
+.voices:hover .vcard:nth-child(1){transform:rotate(-7deg) translateY(-6px)}
+.voices:hover .vcard:nth-child(3){transform:rotate(0deg) translateY(-6px)}
+
+/* ---------- three generations: red, sideways, right to left ---------- */
+#legacy{position:relative;height:500vh}
+.hstage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(120% 95% at 28% 18%,#8E2226 0%,#5E1A1F 52%,#3B1114 100%)}
+.winlight{position:absolute;inset:-25%;pointer-events:none;opacity:.42;transform:rotate(-14deg) skewX(-10deg);animation:sun 22s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform;
+  background:
+  linear-gradient(90deg,transparent 0 28.8%,rgba(40,8,6,.55) 30.6% 31.9%,transparent 33.7% 45.8%,rgba(40,8,6,.55) 47.6% 48.9%,transparent 50.7% 62.8%,rgba(40,8,6,.55) 64.6% 65.9%,transparent 67.7%),
+  linear-gradient(0deg,transparent 0 42.8%,rgba(40,8,6,.5) 44.6% 46.4%,transparent 48.2%),
+  linear-gradient(90deg,rgba(40,8,6,.7) 0 24.8%,transparent 27.2% 68.8%,rgba(40,8,6,.7) 71.2%)}
+#legacy.live .winlight{animation-play-state:running}
+.sunglow{position:absolute;left:-10vw;top:-30vh;width:80vw;height:90vh;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,140,.15),transparent);pointer-events:none}
+@keyframes sun{from{transform:rotate(-14deg) skewX(-10deg) translateX(-3%)}to{transform:rotate(-12deg) skewX(-8deg) translateX(3%)}}
+.htrack{position:relative;display:flex;height:100%;will-change:transform}
+.hpanel{position:relative;flex:0 0 100vw;height:100%;overflow:hidden}
+.hpanel.intro{flex-basis:60vw;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 6vw}
+.intro .deva{font-size:19px;color:var(--sun)}
+.intro h2{font-size:clamp(56px,7.2vw,120px);line-height:.95;color:#F6F1E6}
+.intro p{font-size:18px;line-height:1.55;color:#EBD3C2;max-width:30ch}
+.gnum{position:absolute;left:5vw;top:8vh;font-family:var(--display);font-size:40vh;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,217,160,.35);pointer-events:none;will-change:transform}
+.gport{position:absolute;right:9vw;top:12vh;height:74vh;width:auto;aspect-ratio:4/5;object-fit:cover;box-shadow:0 40px 80px rgba(20,3,5,.55);will-change:transform}
+.gframe{position:absolute;right:calc(9vw - 16px);top:calc(12vh + 16px);height:74vh;aspect-ratio:4/5;border:1px solid rgba(255,217,160,.45);pointer-events:none;will-change:transform}
+.gtext{position:absolute;left:8vw;bottom:14vh;width:min(460px,36vw);display:flex;flex-direction:column;gap:10px;will-change:transform}
+.gtext .era{font-size:14px;color:var(--sun)}
+.gtext h3{font-size:clamp(40px,4.4vw,68px);line-height:1;color:#F6F1E6}
+.gtext .obj{font-size:18px;color:#EBD3C2}
+.gtext .story{font-size:15px;line-height:1.6;margin-top:6px;color:#D9B8A6}
+.gtext .story.ph,.ph{color:rgba(255,217,160,.75);font-style:italic}
+.ph-tag{font-size:12px!important;letter-spacing:.06em;color:rgba(255,217,160,.75)!important}
+.hpanel.result,.hpanel.film{flex-basis:80vw;display:flex;align-items:center;padding:0 8vw}
+.rwrap{max-width:620px;display:flex;flex-direction:column;gap:22px}
+.rwrap .era,.ft .era{font-size:14px;color:var(--sun)}
+.rwrap h3,.ft h3{font-size:clamp(34px,3.4vw,54px);line-height:1.06;color:#F6F1E6}
+.rlist{list-style:none;padding:0;display:flex;flex-direction:column;gap:16px;counter-reset:r}
+.rlist li{display:grid;grid-template-columns:130px 1fr;gap:18px;padding-top:16px;border-top:1px solid rgba(255,217,160,.25)}
+.rlist b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--sun)}
+.rlist span{font-size:16px;line-height:1.55;color:#EBD3C2}
+.fwrap{display:flex;align-items:center;gap:4vw}
+.fframe{width:min(46vw,760px);aspect-ratio:16/9;border:1px solid rgba(255,217,160,.35);background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(0,0,0,.18));display:flex;align-items:center;justify-content:center}
+.fplay{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,217,160,.6);position:relative}
+.fplay::after{content:"";position:absolute;left:30px;top:24px;border-left:20px solid rgba(255,217,160,.85);border-top:13px solid transparent;border-bottom:13px solid transparent}
+.ft{max-width:360px;display:flex;flex-direction:column;gap:12px}
+.ft p{font-size:15px;line-height:1.6}
+.gen .placeholder{color:#D9B8A6}
+/* ---------- legacy: the family album ---------- */
+.hstage{background:#4A1215 url(img/legacy_bg.webp) center/cover no-repeat}
+.hstage::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(58,12,12,.55),rgba(46,9,10,.25) 40%,rgba(40,8,9,.8));pointer-events:none}
+.hline{position:absolute;left:30vw;right:6vw;top:86vh;height:1px;background:linear-gradient(90deg,rgba(240,201,138,0),rgba(240,201,138,.55) 6%,rgba(240,201,138,.55) 94%,rgba(240,201,138,0));pointer-events:none}
+.hpanel.intro{flex-basis:72vw;gap:22px}
+.intro .gloss{font-size:14px;color:var(--sun);letter-spacing:.04em;margin:0}
+.intro h2{font-size:clamp(54px,6.4vw,108px)}
+.mantra{list-style:none;padding:0;margin:6px 0 0;display:flex;gap:clamp(18px,3vw,48px)}
+.mantra li{display:flex;flex-direction:column;gap:2px;padding-top:14px;border-top:1px solid rgba(240,201,138,.4);min-width:140px}
+.mantra i{font-style:normal;font-family:"Deva",serif;font-size:clamp(26px,2.4vw,38px);color:#F6E3C3;line-height:1.2}
+.mantra span{font-size:14px;color:var(--sun)}
+.mantra em{font-style:normal;font-size:13px;color:#D9B8A6}
+.ilede{font-size:17px!important;max-width:44ch!important}
+.hcue{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--sun)}
+.hcue::after{content:"";width:72px;height:1px;background:currentColor;animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:scaleX(.4);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}}
+.gnum{left:auto;right:4vw;top:auto;bottom:6vh;font-family:"Deva",serif;font-size:30vh;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,217,160,.28);white-space:nowrap}
+.gprint{position:absolute;right:12vw;top:11vh;margin:0;padding:14px 14px 0;background:#F4EBDD;box-shadow:0 2px 0 rgba(0,0,0,.05),0 40px 80px rgba(20,3,5,.55);transform-origin:50% 0;will-change:transform}
+.gprint img{display:block;height:58vh;width:auto;aspect-ratio:4/5;object-fit:cover;filter:sepia(.12) contrast(1.02)}
+.gprint figcaption{font-family:var(--display);font-style:italic;font-size:17px;color:#5A2A22;padding:12px 2px 14px}
+.gprint::before,.gprint::after{content:"";position:absolute;top:-10px;width:70px;height:22px;background:rgba(240,220,180,.55);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.gprint::before{left:-14px;transform:rotate(-32deg)}
+.gprint::after{right:-14px;transform:rotate(32deg)}
+.g1 .gprint{rotate:-2.2deg} .g2 .gprint{rotate:1.6deg} .g3 .gprint{rotate:-1.2deg}
+.g3 .gprint img{aspect-ratio:4/5}
+.gtext{left:9vw;bottom:auto;top:16vh;width:min(520px,38vw);gap:12px}
+.gera{display:flex;align-items:center;gap:12px;margin:0;font-size:13px;color:var(--sun)}
+.gera i{font-style:normal;font-family:"Deva",serif;font-size:20px;color:#F6E3C3}
+.gera span+i::before,.gera i+span::before{content:"";display:inline-block;width:22px;height:1px;background:rgba(240,201,138,.5);vertical-align:middle;margin-right:12px}
+.gtext h3{font-size:clamp(46px,5vw,84px)}
+.gobj{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;color:#EBD3C2}
+.gobj svg,.rcols svg{width:26px;height:26px;fill:none;stroke:var(--sun);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.gtext .story{font-size:16px;line-height:1.65;color:#E2C6B5;margin:0}
+.gq{margin:10px 0 0;padding:18px 0 0;border-top:1px solid rgba(240,201,138,.3);font-family:var(--display);font-size:clamp(22px,1.9vw,30px);line-height:1.25;color:#F6F1E6}
+.gq::before{content:"\201C";display:block;font-size:56px;line-height:.6;color:var(--sun);margin-bottom:6px}
+.gnode{position:absolute;left:9vw;top:86vh;transform:translateY(-50%);display:flex;align-items:center;gap:10px}
+.gnode b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(240,201,138,.7);background:#5A1618;font:500 12px var(--body);color:var(--sun)}
+.rwrap{max-width:none;width:100%}
+.rwrap h3{font-size:clamp(38px,3.8vw,64px);max-width:20ch}
+.rcols{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.rcols li{display:flex;flex-direction:column;gap:8px;padding-top:18px;border-top:1px solid rgba(240,201,138,.35)}
+.rcols i{font-style:normal;font-family:"Deva",serif;font-size:34px;color:#F6E3C3}
+.rcols b{font-family:var(--display);font-weight:400;font-size:24px;color:var(--sun)}
+.rcols span{font-size:16px;line-height:1.55;color:#E2C6B5}
+.fframe{position:relative;overflow:hidden;border:0;background:#2A0A0B}
+.fframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) sepia(.2)}
+.fplay{z-index:1;background:rgba(40,8,9,.35);backdrop-filter:blur(4px)}
+.fsoon{position:absolute;left:18px;bottom:16px;font-size:12px;color:#F6E3C3;background:rgba(40,8,9,.55);padding:6px 12px;border-radius:20px}
+.notep .gprint{position:relative;right:auto;top:auto;rotate:-1.5deg}
+.notep .gprint.wide img{height:56vh;aspect-ratio:4/3}
+.notep .sig{display:flex;flex-direction:column;font-family:var(--display);font-style:italic;font-size:28px;color:#F6E3C3}
+.notep .sig span{font:13px var(--body);font-style:normal;color:var(--sun);margin-top:4px}
+
+.hpanel.notep{display:flex;align-items:center;gap:5vw;padding:0 8vw}
+.notep img{height:64vh;width:auto;aspect-ratio:4/3;object-fit:cover;box-shadow:0 40px 80px rgba(20,3,5,.55);will-change:transform}
+.notep .t{display:flex;flex-direction:column;gap:16px;max-width:460px;will-change:transform}
+.hpanel.intro .gloss{font-size:15px;color:var(--sun);letter-spacing:.02em}
+.notep em{font-family:var(--display);font-style:italic;font-size:20px;color:#F6F1E6}
+.notep h3{font-size:clamp(34px,3.2vw,48px);line-height:1.08;color:#F6F1E6}
+.notep p{font-size:17px;line-height:1.7;color:#EBD3C2}
+.notep .placeholder{color:#D9B8A6}
+.notep .sig{font-family:var(--display);font-size:20px;color:var(--sun)}
+.hbar{position:absolute;left:6vw;right:6vw;bottom:5vh;height:1px;background:rgba(255,217,160,.18)}
+.hbar i{display:block;height:100%;background:var(--sun);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- skin, up close (wider frames) ---------- */
+#skin{position:relative;height:300vh}
+.sstage{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,64px);padding:96px clamp(16px,5vw,80px) 48px;background:var(--ink)}
+.sframe{position:relative;width:100%;aspect-ratio:16/9;max-height:76vh;overflow:hidden;border-radius:4px}
+.slayer{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.slayer img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.sedge{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--brass);box-shadow:0 0 22px rgba(201,164,106,.7);opacity:0;z-index:3}
+.scol{display:flex;flex-direction:column;gap:clamp(24px,5vh,48px)}
+.scol h2{font-size:clamp(40px,4vw,62px);line-height:1;color:#F6F1E6}
+.sitems{display:flex;flex-direction:column;gap:clamp(16px,3vh,28px)}
+.sitem{position:relative;padding-left:24px;opacity:.3;transition:opacity .6s ease}
+.sitem.on{opacity:1}
+.sitem::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:rgba(241,235,223,.18)}
+.sitem i{position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--brass);transform-origin:top;transform:scaleY(0)}
+.sitem h3{font-size:28px;color:#F6F1E6;margin-bottom:6px}
+.sitem p{font-size:15px;line-height:1.6;color:var(--muted);max-width:36ch}
+
+/* ---------- waitlist: the sealed envelope ---------- */
+.wait{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;padding:clamp(72px,12vh,128px) clamp(16px,6vw,96px);background:var(--ink)}
+.env{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px}
+.env img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease),filter 1s ease}
+.env .ring{position:absolute;left:50%;top:54%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;border:2px solid rgba(255,217,160,.9);opacity:0;pointer-events:none}
+.env .letter{position:absolute;left:22%;right:22%;bottom:-70%;height:62%;background:#F3EEE1;color:var(--ink-text);border-radius:3px;box-shadow:0 -20px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;transition:bottom 1.2s var(--ease) .5s}
+.env .letter .deva{color:var(--red);font-size:16px}
+.env .letter b{font-family:var(--display);font-weight:400;font-size:clamp(22px,2vw,30px);color:var(--red)}
+.env .letter p{font-size:14px;line-height:1.5}
+.env.open img{transform:scale(1.04) translateY(4%);filter:brightness(.6)}
+.env.open .ring{animation:ring 1s ease-out forwards}
+.env.open .letter{bottom:18%}
+@keyframes ring{0%{opacity:.95;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
+.wait h2{font-size:clamp(36px,4vw,56px);line-height:1.05;color:#F6F1E6;margin-bottom:12px}
+.wait .lead{font-size:17px;line-height:1.6;color:var(--muted);margin-bottom:28px;max-width:40ch}
+.form{display:flex;flex-direction:column;gap:14px;max-width:420px}
+.form label{font-size:14px;color:var(--muted)}
+.form input{height:50px;border-radius:999px;border:1px solid rgba(241,235,223,.25);background:#140D0A;color:var(--cream);padding:0 20px;font-size:16px;font-family:var(--body)}
+.form .msg{font-size:14px;color:var(--brass);min-height:20px}
+.form small{font-size:12px;color:#8E8273}
+
+/* ---------- footer: black, with the name set large ---------- */
+.foot{position:relative;overflow:hidden;background:linear-gradient(180deg,#0B0706 0%,#060403 55%,#000 100%);color:var(--cream);padding:clamp(72px,11vh,110px) clamp(16px,6vw,96px) 0;border-top:1px solid rgba(241,235,223,.08)}
+.ft-top{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);position:relative;z-index:1}
+.ft-brand{display:flex;flex-direction:column;gap:16px}
+.ft-brand img{height:42px;width:auto;align-self:flex-start}
+.ft-brand p{font-size:15px;line-height:1.6;color:var(--muted);max-width:32ch}
+.socials{display:flex;gap:10px;margin-top:4px}
+.socials a{width:42px;height:42px;border-radius:50%;border:1px solid rgba(241,235,223,.22);display:flex;align-items:center;justify-content:center;transition:background .3s,border-color .3s}
+.socials a:hover{background:rgba(241,235,223,.08);border-color:rgba(241,235,223,.45)}
+.socials svg{width:18px;height:18px;fill:none;stroke:var(--cream);stroke-width:1.6}
+.ft-col h4{font-size:13px;font-weight:500;color:var(--brass);margin:0 0 14px}
+.ft-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ft-col a,.ft-col button{font-size:15px;color:#E6DED1;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;text-align:left;transition:color .25s}
+.ft-col a:hover,.ft-col button:hover{color:var(--sun)}
+.ft-word{position:relative;margin-top:clamp(40px,8vh,90px);display:flex;justify-content:center}
+.ft-word img{width:100%;height:auto;opacity:.16;-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%);mask-image:linear-gradient(180deg,#000 30%,transparent 100%);transform:translateY(12%)}
+.ft-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;gap:16px;padding:18px 0 26px;border-top:1px solid rgba(241,235,223,.08);font-size:13px;color:#8E8273}
+
+/* ---------- product zoom ---------- */
+.pz{position:fixed;inset:0;z-index:90;visibility:hidden}
+.pz.show{visibility:visible}
+.pz-bg{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;background:var(--ink);cursor:zoom-out}
+.pz-bg img{position:absolute;inset:-5%;width:110%;height:110%;max-width:none;object-fit:cover;filter:blur(28px) brightness(.5) saturate(1.1)}
+.pz-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 28% 50%,rgba(11,7,6,.05),rgba(11,7,6,.78) 72%)}
+.pz.open .pz-bg{opacity:1}
+.pz-stage{position:absolute;left:0;top:0;bottom:0;width:54vw;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pz-stage img{height:74vh;width:auto;max-width:none;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6));will-change:transform}
+.pz-stage img.jar{height:auto;width:min(42vw,640px)}
+.pz-info{position:absolute;right:clamp(24px,6vw,110px);top:50%;width:min(460px,38vw);transform:translate(48px,-50%);opacity:0;transition:opacity .5s ease,transform .8s var(--ease);display:flex;flex-direction:column;gap:18px}
+.pz.open .pz-info{opacity:1;transform:translate(0,-50%);transition-delay:.18s}
+.pz-step{font-size:14px;color:var(--brass)}
+.pz-info h2{font-size:clamp(38px,3.6vw,56px);line-height:1.02;color:#F6F1E6}
+.pz-size{font-size:15px;color:var(--muted)}
+.pz-acts{display:flex;flex-direction:column;border-top:1px solid rgba(241,235,223,.14)}
+.pz-acts div{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid rgba(241,235,223,.14)}
+.pz-acts b{font-family:var(--display);font-weight:400;font-size:34px;color:var(--brass);min-width:112px;font-variant-numeric:tabular-nums}
+.pz-acts span{font-size:16px;color:var(--cream)}
+.pz-extra{font-size:15px;line-height:1.6;color:#D8CFC0}
+.pz-ben{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.pz-buy{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:6px}
+.pz-buy .price{font-size:32px}
+.pz-close{position:absolute;top:22px;right:clamp(16px,4vw,56px);z-index:2;background:none;border:1px solid rgba(241,235,223,.3);color:var(--cream);border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer;opacity:0;transition:opacity .4s ease}
+.pz.open .pz-close{opacity:1}
+
+
+
+@media (max-width:820px){
+  .nav{grid-template-columns:1fr auto}
+  .nav-links{display:none}
+  .peek{left:24px;right:24px;bottom:96px}
+  .p-copy{max-width:none;right:24px;bottom:170px}
+  .p-buy{width:auto;left:24px;right:24px;bottom:20px}
+  .chips{top:auto;bottom:46vh}
+  .steps,.drag-hint{display:none}
+  .nmenu{display:inline-grid!important}
+  .nav .r a.nicon{display:none}
+  .nav .logo img{height:26px}
+  .dna .helix{right:5vw;top:13vh;height:24vh}
+  .shelf-bg{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
+  .sp[data-open="cleanser"],.sp[data-open="serum"],.sp[data-open="spf"]{--h:44%!important}
+  .sp[data-open="night"]{--h:21%!important;left:77%!important}
+  .sp[data-open="serum"]{left:40.5%!important}
+  .sp[data-open="spf"]{left:58.5%!important}
+  .sp[data-open="cleanser"]{left:22.5%!important}
+  .sp-lab{top:calc(100% + 10px)}
+  .sp-lab b{font-size:15px}
+  .sp-lab span{font-size:12px}
+  .shelf-head{left:24px;right:24px;top:96px}
+  .shelf-head h2{font-size:36px}
+  .shelf-foot{left:20px;right:20px;bottom:24px;flex-direction:column;align-items:stretch;gap:14px}
+  .shelf-foot .t{justify-content:space-between}
+  .shelf-foot .r{justify-content:space-between}
+  .shelf-foot .add{flex:1;max-width:220px;justify-content:center}
+  .dna .crocus{left:4vw;top:auto;bottom:22vh;height:20vh}
+  #stage.inworld #cv{transform:translateY(-7vh) scale(1.08)}
+  #cv{transition:filter .5s ease,transform .9s var(--ease)}
+  .p-copy h2{font-size:clamp(40px,11vw,60px)}
+  .p-copy{bottom:150px}
+  .p-buy .full,.p-buy p{display:none}
+  .prod .count{top:84px}
+  .thesis{left:24px;right:24px;bottom:110px}
+  .vwrap{grid-template-columns:1fr}
+  .vstack{height:78vw}
+  .vcard{width:42%}
+  #legacy,#skin{height:auto}
+  .lab{height:400vh;height:400svh}
+  .lstage{height:100vh;height:100svh;background:linear-gradient(to bottom,#4A140F 0%,#4A140F 56%,#3B100C 100%)}
+  #lcv{inset:0 0 auto 0;height:58%}
+  .lshade{inset:0 0 auto 0;height:58%;background:linear-gradient(to bottom,rgba(36,9,7,.7) 0%,rgba(36,9,7,0) 34%),linear-gradient(to top,#4A140F 0%,rgba(74,20,15,0) 26%)}
+  .lhead{left:20px;right:20px;top:74px;max-width:none;gap:6px}
+  .lhead h2{font-size:30px}
+  .lhead p{font-size:13px;max-width:30ch}
+  .lsrc,.ldst{left:20px;right:20px;bottom:auto;align-items:flex-start;text-align:left}
+  .lsrc{top:calc(58% + 6px)}
+  .ldst{top:calc(58% + 78px)}
+  .lsrc b,.ldst b{font-size:32px}
+  .lsrc.on.dim{opacity:.62}
+  .lprod,.lprod.on{left:20px;right:auto;bottom:auto;top:calc(58% + 152px);transform:none;font-size:13px;padding:6px 18px 6px 10px}
+  .lprod:not(.on){transform:translate3d(0,10px,0)}
+  .lprod img{height:34px}
+  .lsteps{top:auto;bottom:30px;left:20px;right:auto;transform:none;flex-direction:row;gap:10px}
+  .hstage,.sstage{position:relative;height:auto}
+  .htrack{flex-direction:column;transform:none!important}
+  .hpanel,.hpanel.intro{flex-basis:auto;min-height:90vh}
+  .gnum{font-size:24vh}
+  .gport,.gframe{right:24px;top:40px;height:46vh}
+  .gtext{left:24px;right:24px;width:auto;bottom:40px}
+  .hpanel.notep{flex-direction:column;align-items:flex-start;padding:40px 24px}
+  .notep img{height:auto;width:100%}
+  .hline,.gnode{display:none}
+  .gprint{position:relative;right:auto;top:auto;margin:0 auto 44px;max-width:84%}
+  .gtext .gera{flex-wrap:wrap}
+  .hpanel .gprint,.hpanel .gtext,.hpanel .gnum,.notep .t{transform:none!important;translate:none!important}
+  .hpanel.gen .gtext{padding:0 24px;box-sizing:border-box;right:auto;left:auto}
+  .gprint.gport{height:auto;aspect-ratio:auto;right:auto;top:auto}
+  .gprint figcaption{font-size:15px}
+  .lsrc b,.ldst b{font-size:27px!important;white-space:normal}
+  .gprint img{height:auto;width:100%}
+  .gnum{font-size:16vh;right:12px;bottom:auto;top:20px}
+  .gtext{position:relative;left:auto;top:auto;width:auto;padding:0 24px}
+  .hpanel.gen{padding:48px 0 56px;display:flex;flex-direction:column}
+  .mantra{flex-wrap:wrap;gap:16px}
+  .mantra li{min-width:90px}
+  .rcols{grid-template-columns:minmax(0,1fr)}
+  .hpanel.result,.hpanel.film{padding:56px 24px}
+  .fwrap{flex-direction:column;align-items:flex-start;gap:22px}
+  .fframe{width:100%}
+  .notep .gprint{max-width:100%}
+  .notep .gprint.wide img{height:auto}
+  .hbar{display:none}
+  .sstage{grid-template-columns:1fr;padding:96px 24px 40px}
+  .slayer{position:relative;aspect-ratio:16/9}
+  .sframe{aspect-ratio:auto}
+  .wait{grid-template-columns:1fr}
+  .ft-top{grid-template-columns:1fr 1fr}
+  .pz-stage{width:100vw;height:46vh;bottom:auto}
+  .pz-stage img{height:40vh}
+  .pz-info{left:24px;right:24px;width:auto;top:auto;bottom:24px;transform:translate(0,40px)}
+  .pz.open .pz-info{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .winlight,.cue i{animation:none}
+}
+#stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .8s ease;background:linear-gradient(to top,rgba(26,5,4,.72) 0%,rgba(26,5,4,0) 42%),linear-gradient(to bottom,rgba(26,5,4,.45) 0%,rgba(26,5,4,0) 18%)}
+#stage.inworld::after{opacity:1}
+.drag-hint{display:none!important}
+</style>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+</head>
+<body>
+<header class="nav" id="nav" data-tone="paper">
+  <a class="logo" href="#top" id="logo" aria-label="Lumiryaa, back to the start">
+    <img class="rd" src="img/lockup-red.webp" alt="Lumiryaa">
+    <img class="iv" src="img/lockup-ivory.webp" alt="">
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="shop.html">Shop</a>
+    <button type="button" data-go="7">The ritual</button>
+    <a href="#ingredients">Ingredients</a>
+    <a href="#legacy">Our story</a>
+    <a href="journal.html">Journal</a>
+  </nav>
+  <div class="r"><button class="nicon nmenu" type="button" data-menu aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button><button class="nicon" type="button" data-search aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><a class="nicon" href="account.html" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></a><button class="bag" type="button" id="bag" data-bag aria-haspopup="dialog">Bag (0)</button></div>
+</header>
+
+<main id="top">
+  <!-- The film: one screen. Each scroll plays the next shot. -->
+  <section id="film" aria-label="Skinimalism, the four products and the ritual">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <canvas id="pcv" aria-hidden="true"></canvas>
+      <div class="topfade" id="topfade"></div>
+      <div class="scrim" id="scrim"></div>
+      <div class="topshade" id="topshade"></div>
+
+      <div class="dna" id="dna" aria-hidden="true"><svg class="defs" aria-hidden="true"><filter id="inkpress" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.4" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></svg><span class="ink helix" id="dnaR"><img src="img/helix.svg" alt=""></span><span class="ink crocus" id="dnaL"><img src="img/crocus.svg" alt=""></span></div>
+      <div class="word"><h1 aria-label="Skinimalism."><span id="wl" aria-hidden="true">Skinim</span><span id="wr" aria-hidden="true">alism.</span></h1></div>
+      <div class="cue ov" data-s="0"><span>Scroll to tear it open</span><i></i></div>
+
+      <div class="peek ov" data-s="1">
+        <h2 class="wipe">Four products. Nothing extra.</h2>
+        <p>Cleanse, treat, protect, repair. Each one pairs an Ayurvedic ingredient with a clinical one, at a dose printed on the pack.</p>
+        <button class="btn" type="button" data-go="7">Shop the ritual</button>
+      </div>
+
+      <div class="thesis ov" data-s="2">
+        <h2 class="wipe">Knowledge became science. Science became care.</h2>
+        <p>Care became Lumiryaa. Keep scrolling to meet the four.</p>
+      </div>
+
+      <div class="prod ov" data-s="3" role="group" aria-labelledby="h-cleanser">
+        <span class="count">1 of 4</span>
+        <div class="chips"><span class="chip"><b>2%</b>Neem</span><span class="chip"><b>5%</b>Niacinamide</span><span class="chip">Probiotics, ceramide complex, salicylic acid</span></div>
+        <div class="p-copy"><span class="step">Step 1: Cleanse</span><h2 class="wipe" id="h-cleanser">Velvet Melt</h2><div class="benefits"><span>Purifies</span><span>Balances</span><span>Protects</span></div></div>
+        <div class="p-buy"><span class="full">Velvet Melt Cleanser</span><p>Gel cleanser, 50 g.</p><div class="price-row"><span class="price">₹599</span><button class="btn add" type="button" data-add="cleanser">Add to bag</button></div><button class="link" type="button" data-open="cleanser">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+      <div class="prod ov" data-s="4" role="group" aria-labelledby="h-serum">
+        <span class="count">2 of 4</span>
+        <div class="chips"><span class="chip"><b>4%</b>Kumkumadi</span><span class="chip"><b>1%</b>Cica exosomes</span><span class="chip">One drop at a time</span></div>
+        <div class="p-copy"><span class="step">Step 2: Treat</span><h2 class="wipe" id="h-serum">Velvet Radiance</h2><div class="benefits"><span>Fades spots</span><span>Evens tone</span><span>Radiates</span></div></div>
+        <div class="p-buy"><span class="full">Velvet Radiance Serum</span><p>Dropper serum, 30 ml.</p><div class="price-row"><span class="price">₹999</span><button class="btn add" type="button" data-add="serum">Add to bag</button></div><button class="link" type="button" data-open="serum">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+      <div class="prod ov" data-s="5" role="group" aria-labelledby="h-sun">
+        <span class="count">3 of 4</span>
+        <div class="chips"><span class="chip"><b>SPF 50</b>PA+++</span><span class="chip"><b>5%</b>Niacinamide</span><span class="chip"><b>2%</b>Amla</span></div>
+        <div class="p-copy"><span class="step">Step 3: Protect</span><h2 class="wipe" id="h-sun">Radiance Veil</h2><div class="benefits"><span>Shields</span><span>Hydrates</span><span>Illuminates</span></div></div>
+        <div class="p-buy"><span class="full">Radiance Veil Moisturiser + Sunscreen</span><p>Broad-spectrum UVA/UVB, with hibiscus and beta glucan. 50 g.</p><div class="price-row"><span class="price">₹799</span><button class="btn add" type="button" data-add="spf">Add to bag</button></div><button class="link" type="button" data-open="spf">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+      <div class="prod ov" data-s="6" role="group" aria-labelledby="h-night">
+        <span class="count">4 of 4</span>
+        <div class="chips"><span class="chip"><b>2%</b>Saffron</span><span class="chip"><b>0.3%</b>Retinol</span><span class="chip">Suitable for most skin types</span></div>
+        <div class="p-copy"><span class="step">Step 4: Repair</span><h2 class="wipe" id="h-night">Repair &amp; Reset</h2><div class="benefits"><span>0.3% Retinol</span><span>2% Saffron</span><span>50 g</span></div></div>
+        <div class="p-buy"><span class="full">Repair &amp; Reset Night Cream</span><p>Rich cream in a 50 g jar.</p><div class="price-row"><span class="price">₹1,499</span><button class="btn add" type="button" data-add="night">Add to bag</button></div><button class="link" type="button" data-open="night">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+
+      <div class="turn" id="turn" aria-hidden="true"><div class="turn-obj" id="turnObj"><img id="turnImg" alt=""><i class="sheen" id="sheen"></i></div></div>
+      <div class="grab" id="grab" aria-hidden="true"></div>
+
+      <div class="shelf" id="shelf" aria-label="The ritual shelf">
+        <div class="shelf-scene" id="shelfScene">
+          <img class="shelf-bg" src="img/shelf.webp" alt="">
+          <button class="sp" type="button" data-open="cleanser" style="left:20%;--h:34%;--i:0" aria-label="Velvet Melt Cleanser, ₹599"><img src="img/pp_cleanser.webp" alt=""><span class="sp-lab"><b>Cleanse</b><span>₹599</span></span></button>
+          <button class="sp" type="button" data-open="serum" style="left:40%;--h:34%;--i:1" aria-label="Velvet Radiance Serum, ₹999"><img src="img/pp_serum.webp" alt=""><span class="sp-lab"><b>Treat</b><span>₹999</span></span></button>
+          <button class="sp" type="button" data-open="spf" style="left:60%;--h:34%;--i:2" aria-label="Radiance Veil Moisturiser + Sunscreen, ₹799"><img src="img/pp_sunscreen.webp" alt=""><span class="sp-lab"><b>Protect</b><span>₹799</span></span></button>
+          <button class="sp" type="button" data-open="night" style="left:80%;--h:22%;--i:3" aria-label="Repair &amp; Reset Night Cream, ₹1,499"><img src="img/pp_night.webp" alt=""><span class="sp-lab"><b>Repair</b><span>₹1,499</span></span></button>
+        </div>
+        <div class="shelf-head"><h2>The ritual</h2><p>Four steps, used in this order. Select a product to see what is inside.</p></div>
+        <div class="shelf-foot">
+          <div class="t"><b>The full ritual</b><span>All four together</span></div>
+          <div class="r"><div class="amt"><b>₹3,649</b><s>₹3,896 separately</s></div><button class="btn brass add" type="button" data-add="ritual">Add the ritual</button></div>
+        </div>
+      </div>
+
+      <nav class="steps paper" id="steps" aria-label="Chapters of the opening">
+        <button type="button" data-go="0"><span>Skinimalism</span><i></i></button>
+        <button type="button" data-go="1"><span>Four products</span><i></i></button>
+        <button type="button" data-go="2"><span>Measured doses</span><i></i></button>
+        <button type="button" data-go="3"><span>Velvet Melt</span><i></i></button>
+        <button type="button" data-go="4"><span>Velvet Radiance</span><i></i></button>
+        <button type="button" data-go="5"><span>Radiance Veil</span><i></i></button>
+        <button type="button" data-go="6"><span>Repair &amp; Reset</span><i></i></button>
+        <button type="button" data-go="7"><span>The ritual</span><i></i></button>
+      </nav>
+      <button class="skip ov paper" data-s="0 1 2" type="button" data-go="7" id="skip">Skip to the ritual</button>
+      <div class="load" id="load" aria-hidden="true"><i id="loadbar"></i></div>
+    </div>
+  </section>
+
+  <!-- From leaf to lab: each Ayurvedic source turns into its clinical partner, one scroll per pair -->
+  <section class="lab" id="ingredients" aria-labelledby="h-lab">
+    <div class="lstage" id="lstage">
+      <canvas id="lcv" aria-hidden="true"></canvas>
+      <div class="lshade" aria-hidden="true"></div>
+      <div class="lhead"><h2 id="h-lab">From leaf to lab</h2><p>Every Ayurvedic ingredient has a clinical partner, at a dose printed on the pack.</p></div>
+      <div class="lpair" data-k="0">
+        <div class="lsrc"><span>Ayurveda</span><b>2% Neem</b></div>
+        <div class="ldst"><span>Clinical</span><b>5% Niacinamide</b></div>
+        <button class="lprod" type="button" data-open="cleanser"><img src="img/pp_cleanser.webp" alt="">Together in Velvet Melt Cleanser</button>
+      </div>
+      <div class="lpair" data-k="1">
+        <div class="lsrc"><span>Ayurveda</span><b>4% Kumkumadi</b></div>
+        <div class="ldst"><span>Clinical</span><b>1% Cica exosomes</b></div>
+        <button class="lprod" type="button" data-open="serum"><img src="img/pp_serum.webp" alt="">Together in Velvet Radiance Serum</button>
+      </div>
+      <div class="lpair" data-k="2">
+        <div class="lsrc"><span>Ayurveda</span><b>Hibiscus</b></div>
+        <div class="ldst"><span>Clinical</span><b>SPF 50 PA+++</b></div>
+        <button class="lprod" type="button" data-open="spf"><img src="img/pp_sunscreen.webp" alt="">Together in Radiance Veil</button>
+      </div>
+      <div class="lpair" data-k="3">
+        <div class="lsrc"><span>Ayurveda</span><b>2% Saffron</b></div>
+        <div class="ldst"><span>Clinical</span><b>0.3% Retinol</b></div>
+        <button class="lprod" type="button" data-open="night"><img src="img/pp_night_b.webp" alt="" class="wide">Together in Repair &amp; Reset</button>
+      </div>
+      <div class="lsteps" id="lsteps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="voices" aria-labelledby="h-voices">
+    <div class="vwrap">
+      <div class="vcopy">
+        <span class="deva">॥ ज्ञान विज्ञान निखारः ॥</span>
+        <h2 id="h-voices">For skin that tells your story.</h2>
+        <p>Unfiltered reviews from our first customers will live here: real skin, real words, nothing retouched. The first ones arrive with the first ritual boxes.</p>
+        <a class="btn" href="#waitlist">Be in the first batch</a>
+      </div>
+      <div class="vstack" aria-hidden="true">
+        <figure class="vcard" style="--r:-5deg"><img src="img/tx_cleanser.webp" alt="" loading="lazy"><figcaption>Your story, after launch</figcaption></figure>
+        <figure class="vcard" style="--r:3deg"><img src="img/tx_serum.webp" alt="" loading="lazy"><figcaption>Day 7, in your words</figcaption></figure>
+        <figure class="vcard" style="--r:-2deg"><img src="img/tx_night.webp" alt="" loading="lazy"><figcaption>Day 28, unfiltered</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three generations: red room, moving right to left -->
+  <section id="legacy" aria-labelledby="h-gens">
+    <div class="hstage">
+      <div class="winlight" aria-hidden="true"></div><div class="sunglow" aria-hidden="true"></div>
+      <div class="htrack" id="htrack">
+        <span class="hline" aria-hidden="true"></span>
+        <div class="hpanel intro">
+          <p class="gloss">The family behind every pack</p>
+          <h2 id="h-gens">Three generations<br>of care</h2>
+          <ol class="mantra">
+            <li><i>ज्ञानं</i><span>Knowledge</span><em>Our grandfather</em></li>
+            <li><i>विज्ञानं</i><span>Science</span><em>Our father</em></li>
+            <li><i>निखारः</i><span>Radiance</span><em>Abhinn &amp; Vedant</em></li>
+          </ol>
+          <p class="ilede">Our name is a promise passed down. Each generation added one word to it, and the reason we print every dose on the front.</p>
+          <span class="hcue">Scroll through the family album</span>
+        </div>
+        <article class="hpanel gen g1">
+          <span class="gnum" aria-hidden="true">ज्ञानं</span>
+          <figure class="gprint gport"><img src="img/print_grandfather.webp" alt="The founders' grandfather" loading="lazy"><figcaption>Our grandfather</figcaption></figure>
+          <div class="gtext">
+            <p class="gera"><span>Generation I</span><i>ज्ञानं</i><span>Knowledge</span></p>
+            <h3>Our grandfather</h3>
+            <p class="gobj"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4h16a2 2 0 0 1 2 2v22H9a2 2 0 0 1-2-2z"/><path d="M7 24a2 2 0 0 1 2-2h16"/><path d="M12 9h8M12 13h8M12 17h5"/></svg>The law ledger</p>
+            <p class="story">He gave his working life to drug and cosmetic law. To him a claim on a pack was a promise, and a promise had to be kept.</p>
+            <p class="story">Everything we print still has to pass his test.</p>
+            <blockquote class="gq">If it cannot be proved, it is not said.</blockquote>
+          </div>
+          <span class="gnode" aria-hidden="true"><b>I</b></span>
+        </article>
+        <article class="hpanel gen g2">
+          <span class="gnum" aria-hidden="true">विज्ञानं</span>
+          <figure class="gprint gport"><img src="img/print_father.webp" alt="The founders' father" loading="lazy"><figcaption>Our father</figcaption></figure>
+          <div class="gtext">
+            <p class="gera"><span>Generation II</span><i>विज्ञानं</i><span>Science</span></p>
+            <h3>Our father</h3>
+            <p class="gobj"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4v8a6 6 0 0 0 12 0V4"/><path d="M15 18v3a5 5 0 0 0 10 0v-2"/><circle cx="25" cy="16" r="3"/></svg>The dermatologist's desk</p>
+            <p class="story">Decades as a dermatologist and cosmetologist, listening to skin: what it needs, what it does not, and the dose at which an ingredient begins to matter.</p>
+            <p class="story">When nothing on the shelf was right for a patient, he made it himself.</p>
+            <blockquote class="gq">His clinic decides what goes into every formula, and how much.</blockquote>
+          </div>
+          <span class="gnode" aria-hidden="true"><b>II</b></span>
+        </article>
+        <article class="hpanel gen g3">
+          <span class="gnum" aria-hidden="true">निखारः</span>
+          <figure class="gprint gport"><img src="img/print_founders.webp" alt="Abhinn and Vedant" loading="lazy"><figcaption>Abhinn &amp; Vedant</figcaption></figure>
+          <div class="gtext">
+            <p class="gera"><span>Generation III</span><i>निखारः</i><span>Radiance</span></p>
+            <h3>Abhinn &amp; Vedant</h3>
+            <p class="gobj"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h14l4 4v20H8z"/><path d="M12 4v24"/><path d="M16 12h6M16 16h6"/><path d="M17 21l2 3 4-6"/></svg>The formulation notebook</p>
+            <p class="story">We grew up between two kinds of care: the remedies our family trusted, and the science on our father's desk.</p>
+            <p class="story">Lumiryaa is how we keep both. One Ayurvedic ingredient and one clinical active in every step.</p>
+            <blockquote class="gq">A dose you can read on the front of every pack.</blockquote>
+          </div>
+          <span class="gnode" aria-hidden="true"><b>III</b></span>
+        </article>
+        <article class="hpanel result">
+          <div class="rwrap">
+            <p class="gera"><span>What they decided</span></p>
+            <h3>The skincare three generations built, so you never have to guess again.</h3>
+            <ol class="rcols">
+              <li><i>ज्ञानं</i><b>The law</b><span>Every claim on the pack can be proved.</span></li>
+              <li><i>विज्ञानं</i><b>The clinic</b><span>Every formula is set at a dose a dermatologist stands behind.</span></li>
+              <li><i>निखारः</i><b>The notebook</b><span>Ayurveda and modern skin science in one ritual: cleanse, treat, protect, repair.</span></li>
+            </ol>
+          </div>
+        </article>
+        <article class="hpanel film">
+          <div class="fwrap">
+            <div class="fframe" role="img" aria-label="Brand film, to be filmed at the shoot"><img src="img/print_family.webp" alt="" loading="lazy"><span class="fplay" aria-hidden="true"></span><span class="fsoon">Filmed at the shoot</span></div>
+            <div class="ft"><p class="gera"><span>Brand film</span></p><h3>Three generations, one ritual</h3><p>The family in their own voices: the ledger, the clinic and the notebook.</p></div>
+          </div>
+        </article>
+        <article class="hpanel notep">
+          <figure class="gprint wide"><img src="img/print_family.webp" alt="The family together" loading="lazy"><figcaption>The family, today</figcaption></figure>
+          <div class="t"><p class="ph-tag">Draft until the founders send their own note</p><h3>This moment is yours.</h3>
+            <p>Skincare should not feel like a second job. We built Lumiryaa so it would not: four products, decided for you, each pairing time-honoured Ayurveda with modern skin science at doses we print on the front.</p>
+            <p>Our grandfather taught us that a promise on a pack is a promise you keep. Our father taught us to listen to skin before we treat it. We are still learning from both.</p>
+            <p><em>Make it a ritual. For skin that tells your story.</em></p>
+            <p class="sig">Abhinn &amp; Vedant<span>Co-founders</span></p></div>
+        </article>
+      </div>
+      <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
+    </div>
+  </section>
+
+  <!-- Skin, up close -->
+  <section id="skin" aria-labelledby="h-skin">
+    <div class="sstage">
+      <div class="sframe">
+        <div class="slayer"><img src="img/skin_1.webp" alt="Close-up of an eye and cheek in warm light"></div>
+        <div class="slayer"><img src="img/skin_3.webp" alt="A fingertip holding a single golden drop of serum near the cheek"></div>
+        <div class="slayer"><img src="img/skin_2.webp" alt="Close-up of fingertips resting on a jawline"></div>
+        <div class="sedge" id="sedge"></div>
+      </div>
+      <div class="scol">
+        <h2 id="h-skin">Skin, up close</h2>
+        <div class="sitems">
+          <div class="sitem"><i></i><h3>Texture</h3><p>Pores and fine lines catch the light. Skinimalism leaves them be.</p><button class="link" type="button" data-open="cleanser">Begin with Velvet Melt</button></div>
+          <div class="sitem"><i></i><h3>Glow</h3><p>One drop of Velvet Radiance, with 4% Kumkumadi.</p><button class="link" type="button" data-open="serum">See the serum</button></div>
+          <div class="sitem"><i></i><h3>Touch</h3><p>Pressed in with the fingertips, not layered on. Four steps, nothing extra.</p><button class="link" type="button" data-open="spf">See Radiance Veil</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Waitlist -->
+  <section class="wait" id="waitlist" aria-labelledby="h-wait">
+    <div class="env" id="env">
+      <img src="img/envelope_b.webp" alt="A sealed envelope with a red wax seal stamped with the Lumiryaa monogram">
+      <span class="ring" aria-hidden="true"></span>
+      <div class="letter" aria-hidden="true"><span class="deva">॥ ज्ञान विज्ञान निखारः ॥</span><b>You are on the list.</b><p>First access and priority shipping when we launch.</p></div>
+    </div>
+    <div>
+      <h2 id="h-wait">Something new is sealed.</h2>
+      <p class="lead">Join the waitlist for first access and priority shipping at launch.</p>
+      <form class="form" id="early" novalidate>
+        <label for="contact">Email or WhatsApp number</label>
+        <input id="contact" name="contact" type="text" autocomplete="email" placeholder="you@example.com or +91 98…">
+        <button class="btn" type="submit">Join the waitlist</button>
+        <p class="msg" id="msg" role="status"></p>
+        <small>Preview: sign-ups are not stored until the store's mailing list is connected.</small>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <img src="img/lockup-ivory.webp" alt="Lumiryaa">
+      <p>Rooted in wisdom. Made to shine. Four products, one ritual, every dose on the front.</p>
+      <div class="socials">
+        <a href="#" aria-label="Lumiryaa on Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
+        <a href="#" aria-label="Lumiryaa on Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a>
+        <a href="#" aria-label="Lumiryaa on YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
+        <a href="#" aria-label="Lumiryaa on LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
+      </div>
+    </div>
+    <div class="ft-col"><h4>Shop</h4><ul>
+      <li><a href="product.html?p=cleanser">Velvet Melt Cleanser</a></li>
+      <li><a href="product.html?p=serum">Velvet Radiance Serum</a></li>
+      <li><button type="button" data-open="spf">Radiance Veil</button></li>
+      <li><a href="product.html?p=night">Repair &amp; Reset</a></li>
+      <li><a href="product.html?p=ritual">The full ritual</a></li><li><a href="shop.html">Shop all</a></li>
+    </ul></div>
+    <div class="ft-col"><h4>Explore</h4><ul>
+      <li><a href="story.html">Our story</a></li>
+      <li><a href="founders.html">Founders</a></li>
+      <li><a href="journal.html">Journal</a></li>
+      <li><a href="ingredients.html">Ingredients</a></li>
+      <li><a href="#skin">Skin, up close</a></li>
+      <li><a href="#waitlist">Waitlist</a></li>
+    </ul></div>
+    <div class="ft-col"><h4>Help</h4><ul>
+      <li><a href="shipping-policy.html">Shipping &amp; returns</a></li>
+      <li><a href="terms.html">Terms &amp; conditions</a></li>
+      <li><a href="privacy.html">Privacy policy</a></li>
+      <li><a href="refund-policy.html">Refund policy</a></li>
+      <li><a href="contact.html">Contact us</a></li>
+      <li><a href="help.html">Help and FAQ</a></li>
+    </ul></div>
+  </div>
+  <div class="ft-word" aria-hidden="true"><img src="img/wordmark-ivory.webp" alt=""></div>
+  <div class="ft-bottom"><span>© 2026 TASV Cosmeceuticals Pvt. Ltd.</span><span class="deva">॥ ज्ञान विज्ञान निखारः ॥</span></div>
+</footer>
+
+
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var SEQ = {"opening":{"n":189,"order":[0,7,94,188,16,32,48,64,80,96,112,128,144,160,176,8,24,40,56,72,88,104,120,136,152,168,184,4,12,20,28,36,44,52,60,68,76,84,92,100,108,116,124,132,140,148,156,164,172,180,2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,78,82,86,90,98,102,106,110,114,118,122,126,130,134,138,142,146,150,154,158,162,166,170,174,178,182,186,1,3,5,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103,105,107,109,111,113,115,117,119,121,123,125,127,129,131,133,135,137,139,141,143,145,147,149,151,153,155,157,159,161,163,165,167,169,171,173,175,177,179,181,183,185,187],"off":[0,32474,62842,129840,163608,194938,236002,275226,329434,392470,445380,488590,534950,572960,614304,651820,682016,716004,755858,798306,856896,920718,972018,1015234,1058550,1096882,1136588,1171742,1204024,1230104,1263774,1300792,1343822,1383434,1423776,1468376,1527628,1589840,1653538,1719544,1772894,1820332,1862020,1909396,1956078,1996444,2034618,2073182,2113174,2151496,2188636,2221746,2253558,2283410,2312338,2345812,2380170,2416462,2455308,2498484,2537742,2579684,2617270,2656762,2698508,2743854,2791294,2849926,2909168,2970440,3033912,3098122,3161896,3228488,3281896,3332552,3379782,3423258,3464750,3506028,3547792,3593996,3640630,3685462,3727294,3764152,3802528,3839542,3877766,3919214,3958996,3997760,4037544,4075860,4113588,4149566,4183626,4216426,4249022,4280740,4310196,4337580,4364370,4393082,4426006,4460518,4492304,4526666,4562340,4598748,4636578,4676968,4718962,4762238,4803944,4843014,4883578,4924048,4961950,4999652,5039154,5078884,5119976,5161626,5205100,5249148,5295074,5341468,5398848,5455788,5513906,5572200,5632064,5693180,5756190,5819184,5882914,5946354,6010118,6073294,6137164,6202698,6268562,6321428,6375196,6428008,6480226,6529498,6578372,6624790,6669194,6711914,6754132,6795082,6836030,6877868,6919798,6962518,7009092,7053980,7100196,7147906,7193240,7237530,7279558,7320044,7358482,7395144,7433314,7472588,7510148,7547978,7585738,7624042,7662676,7704494,7744970,7785434,7824380,7863922,7904014,7943790,7982906,8021356,8059554,8097680,8134740,8170776,8205934,8240418],"peek":94,"start":7,"poster":"img/poster_open3.webp"},"cleanser":{"loop":1,"video":"vid/w_cleanser.mp4","video_m":"vid/w_cleanser_m.mp4","poster":"img/w_cleanser.webp","n":1,"order":[0],"off":[0,0]},"serum":{"loop":1,"video":"vid/w_serum.mp4","video_m":"vid/w_serum_m.mp4","poster":"img/w_serum.webp","n":1,"order":[0],"off":[0,0]},"sunscreen":{"loop":1,"video":"vid/w_spf.mp4","video_m":"vid/w_spf_m.mp4","poster":"img/w_spf.webp","n":1,"order":[0],"off":[0,0]},"nightcream":{"loop":1,"video":"vid/w_night.mp4","video_m":"vid/w_night_m.mp4","poster":"img/w_night.webp","n":1,"order":[0],"off":[0,0]},"lab1":{"n":78,"order":[77,0,16,32,48,64,8,24,40,56,72,4,12,20,28,36,44,52,60,68,76,2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75],"off":[0,119934,227290,335344,450214,571364,690902,797838,908128,1027562,1150372,1269448,1376458,1483810,1592498,1704520,1821012,1941352,2064152,2187308,2306630,2426556,2533336,2640916,2748006,2855748,2964120,3073520,3184526,3297396,3414196,3533264,3653302,3774692,3896860,4019806,4142264,4264720,4384430,4503858,4623582,4730208,4837652,4944682,5051462,5157712,5264284,5371348,5478252,5586346,5694814,5803686,5912968,6022688,6133616,6245740,6358878,6474260,6590758,6708366,6827080,6946762,7066470,7187076,7307254,7428566,7550916,7673342,7795728,7917954,8041146,8164134,8287330,8407064,8526778,8646246,8765442,8884942,9004712],"poster":"img/lab1_poster.webp","hd":1,"moff":[0,52790,97450,142642,191814,244316,297118,341864,388560,439760,493258,545854,590796,636258,682528,730164,780390,832718,886222,940018,992840,1045640,1090396,1135254,1180864,1226586,1272542,1319006,1366162,1414520,1464410,1515488,1567528,1619948,1673232,1726890,1780600,1834262,1886980,1939672,1992474,2037278,2082128,2126886,2171526,2216114,2260756,2305680,2351142,2396796,2442604,2488864,2535348,2582326,2629680,2677652,2726210,2775650,2825686,2876276,2927274,2978678,3030798,3083110,3135418,3188276,3241484,3295016,3348468,3402194,3455974,3509856,3563436,3616264,3669036,3721630,3774186,3826992,3879634]},"lab2":{"n":78,"order":[77,0,16,32,48,64,8,24,40,56,72,4,12,20,28,36,44,52,60,68,76,2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75],"off":[0,92178,187492,286812,380086,469974,560914,657612,757756,847022,937458,1029416,1124918,1222698,1323334,1421342,1510698,1600560,1691048,1782116,1873784,1965858,2061200,2157520,2254798,2353366,2453980,2554704,2655788,2751992,2841446,2931080,3020666,3110530,3200706,3291402,3382254,3473098,3564688,3656784,3748692,3843988,3939196,4034872,4130996,4227854,4325106,4423136,4521340,4620530,4720428,4820962,4921150,5021110,5120816,5217218,5311632,5400842,5489836,5579138,5668180,5757444,5846748,5936362,6026018,6115874,6205910,6296314,6386938,6477648,6568676,6659788,6750902,6842380,6933784,7025420,7116990,7208796,7300626],"poster":"img/lab2_poster.webp","hd":1,"moff":[0,39474,80106,122986,163452,201746,240900,281962,325718,363866,402882,442266,482904,524502,567610,609978,648088,686224,725006,763984,803198,842762,883128,924122,965720,1007848,1050892,1094692,1138316,1180038,1218202,1256434,1294476,1333120,1371638,1410546,1449534,1488514,1527788,1567336,1607000,1647358,1687916,1728680,1769614,1810922,1852458,1894260,1936538,1979442,2022670,2066058,2109578,2152550,2195702,2237838,2278930,2317110,2355146,2393280,2431346,2469326,2507342,2545654,2583882,2622256,2660696,2699562,2738584,2777338,2816360,2855622,2894848,2933902,2973136,3012484,3051774,3091220,3130788]},"lab3":{"n":78,"order":[77,0,16,32,48,64,8,24,40,56,72,4,12,20,28,36,44,52,60,68,76,2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75],"off":[0,86374,179980,268142,349546,438014,528752,617934,701282,792372,880038,967098,1057142,1144486,1230848,1310964,1399466,1485414,1572706,1660040,1746970,1833360,1924444,2015040,2104494,2192710,2277834,2362820,2445122,2524850,2607884,2699286,2788726,2873092,2961752,3049612,3136102,3224100,3312294,3399316,3485824,3576566,3666396,3758566,3848424,3936804,4025356,4114692,4201416,4288954,4373484,4458716,4539944,4622728,4704082,4784872,4865308,4946540,5033504,5123280,5215182,5304948,5392970,5477778,5561768,5654596,5735596,5823308,5910660,5997488,6085038,6172360,6263214,6354138,6440882,6527398,6613812,6700634,6787264],"poster":"img/lab3_poster.webp","hd":1,"moff":[0,36006,75678,113432,148012,185414,222918,262018,296978,337152,373728,410296,449668,487880,524814,558866,597654,635742,672362,708922,745288,781318,820776,860248,899170,937714,975134,1011070,1045360,1079252,1115112,1155438,1195140,1231956,1269148,1305908,1342696,1379614,1416790,1453206,1489544,1528966,1568418,1607974,1647348,1686342,1724970,1763238,1801238,1838594,1875328,1911488,1946568,1981150,2015242,2049332,2083360,2118336,2156120,2195828,2236518,2276440,2315458,2352686,2389178,2427702,2463018,2499940,2536566,2573514,2610474,2646908,2684162,2721886,2758054,2794270,2830376,2866692,2902796]},"lab4":{"n":78,"order":[77,0,16,32,48,64,8,24,40,56,72,4,12,20,28,36,44,52,60,68,76,2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75],"off":[0,86408,191026,296630,393104,479010,565556,672292,777934,873126,959812,1045970,1152066,1258446,1366940,1465476,1562226,1648542,1735106,1821610,1908268,1994554,2099418,2205838,2314206,2420668,2529932,2636388,2737298,2834722,2930808,3026722,3117944,3203790,3290458,3377302,3463758,3550254,3636444,3722294,3808598,3914054,4018752,4124098,4229850,4336572,4443896,4549004,4656210,4763420,4872536,4980384,5084124,5186326,5285544,5382870,5478958,5575028,5671324,5768988,5863202,5953798,6042178,6128244,6213704,6299754,6386248,6472988,6559514,6646040,6732722,6819042,6905508,6991710,7078252,7164328,7250316,7336568,7422460],"poster":"img/lab4_poster.webp","hd":1,"moff":[0,35770,80556,126632,169790,205294,240930,286444,332834,373468,409586,445170,490506,536490,584438,628484,671084,706540,742264,777434,812826,848328,893700,939400,985316,1031422,1079006,1125690,1170892,1214010,1256522,1297754,1336480,1371632,1407208,1442902,1478770,1513966,1549518,1584896,1620424,1665560,1710820,1756366,1801764,1847898,1893810,1939138,1985200,2031846,2079912,2127688,2174094,2220032,2264786,2308226,2350808,2393266,2435420,2477562,2517840,2555910,2592924,2628282,2663434,2698856,2734430,2770034,2805422,2840994,2876838,2912394,2947816,2983344,3018974,3054446,3090102,3125706,3161302]}};
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = window.matchMedia('(max-width: 820px)');
+  function clamp(x, a, b){ a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return x < a ? a : x > b ? b : x; }
+  function ramp(p, a, b){ return clamp((p - a) / (b - a)); }
+  function ease(t){ return t * t * (3 - 2 * t); }
+  function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
+  // monotone cubic through keypoints, flat at both ends: a smooth speed ramp for the opening film
+  function ramp3(xs, ys){
+    var n = xs.length, d = [], m = [], i;
+    for (i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = 0; m[n - 1] = 0;
+    for (i = 1; i < n - 1; i++) {
+      if (d[i - 1] * d[i] <= 0) { m[i] = 0; continue; }
+      var h0 = xs[i] - xs[i - 1], h1 = xs[i + 1] - xs[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+      m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+    }
+    return function(x){
+      x = clamp(x, xs[0], xs[n - 1]);
+      for (var k = 0; k < n - 2 && x > xs[k + 1]; k++);
+      var h = xs[k + 1] - xs[k], t = (x - xs[k]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * h * m[k] + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * h * m[k + 1];
+    };
+  }
+  function easeInOut(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function $(id){ return document.getElementById(id); }
+  function css(el, prop, val){ var k = '_c_' + prop; if (el[k] !== val) { el[k] = val; el.style[prop] = val; } }
+  function all(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ================= frames ================= */
+  var scenes = [
+    {id:'opening', file:'seq/opening3.frames.webp', poster:(SEQ.opening && SEQ.opening.poster) || 'img/poster_tear_1.webp'},
+    {id:'cleanser', file:'seq/cleanser.world.webp', poster:'img/poster_cleanser_1.webp'},
+    {id:'serum', file:'seq/serum.world.webp', poster:'img/poster_serum_1.webp'},
+    {id:'sunscreen', file:'seq/sunscreen.world.webp', poster:'img/poster_sunscreen_1.webp'},
+    {id:'nightcream', file:'seq/nightcream.world.webp', poster:'img/poster_nightcream_1.webp'}
+  ];
+  // a world with a loop is one seamless 360-degree turn of the product; its frames wrap around
+  scenes.forEach(function(s){ var d = SEQ[s.id]; if (d && d.loop) { s.file = 'seq/' + s.id + '.loop.webp'; if (d.poster) s.poster = d.poster; if (d.video) s.vsrc = (window.innerWidth < 760 && d.video_m) ? d.video_m : d.video; s.still = !!d.still; } });
+  var LAB_IDS = ['lab1','lab2','lab3','lab4'], ORB_IDS = ['orb1','orb2','orb3','orb4'];
+  var SMALL = window.innerWidth < 760;
+  LAB_IDS.concat(ORB_IDS).forEach(function(id){ var d = SEQ[id]; if (!d) return; var f = 'seq/' + id + (d.hd ? '.hd.webp' : '.webp'); if (SMALL && d.moff) { d.off = d.moff; f = 'seq/' + id + '.m.webp'; } scenes.push({id:id, file:f, poster:d.poster || null}); });
+  // each world's product is its own layer: a transparent turntable that only turns when it is held
+  var PROD_IDS = ['p_cleanser','p_serum','p_sunscreen','p_nightcream'];
+  var PROD_PZ = {3:'cleanser', 4:'serum', 5:'sunscreen', 6:'night'};
+  var PROD_K = {p_cleanser:0.6, p_serum:0.54, p_sunscreen:0.6, p_nightcream:0.36};   // pack height, as a share of the screen
+  var PROD_DIR = {p_cleanser:1, p_serum:1, p_sunscreen:1, p_nightcream:1};          // drag right turns the front to the right
+  // each world's light falls on its product: a faint wash of the world's colour over the cut-out
+  var PROD_TINT = {};
+  PROD_IDS.forEach(function(id){ if (SEQ[id]) scenes.push({id:id, file:SEQ[id].file || ('seq/' + id + '.webp'), poster:'img/' + id + '_front.webp'}); });
+  function sceneIndex(id){ for (var i = 0; i < scenes.length; i++) if (scenes[i].id === id) return i; return -1; }
+  var totalBytes = 0, dirty = true;
+  scenes.forEach(function(s){
+    var d = SEQ[s.id];
+    s.n = d.n; s.off = d.off; s.total = d.off[d.off.length - 1];
+    s.pos = new Int32Array(d.n); d.order.forEach(function(fr, k){ s.pos[fr] = k; });
+    s.buf = null; s.received = 0;
+    if (s.poster) { s.img = new Image(); s.img.onload = function(){ dirty = true; }; s.img.src = s.poster; } else s.img = null;
+    s.center = d.center || 0; s.loop = !!d.loop; s.lab = s.id.indexOf('lab') === 0;
+    s.alpha = !!d.alpha; s.w = d.w; s.h = d.h; s.bbox = d.bbox; s.fps = d.fps || 14; s.shadow = !!d.shadow;
+    if (s.vsrc) {   // a world's background is a seamless video loop
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+      v.addEventListener('loadeddata', function(){ dirty = true; });
+      v.src = s.vsrc; s.video = v;
+    }
+    totalBytes += s.total;
+  });
+  var PEEK = SEQ.opening.peek || 210, OPEN_START = SEQ.opening.start || 0, OPEN_END = scenes[0].n - 1, W_START = 12, W_STOP = 132;
+
+  var loadEl = $('load'), bar = $('loadbar'), gotBytes = 0;
+  var barShown = -1;
+  function push(s, chunk){
+    var room = Math.min(chunk.length, s.total - s.received);
+    if (room > 0) { s.buf.set(chunk.subarray(0, room), s.received); s.received += room; gotBytes += room; }
+    var pct = Math.round(1000 * gotBytes / totalBytes) / 1000;
+    if (pct !== barShown) { barShown = pct; bar.style.transform = 'scaleX(' + pct + ')'; }
+  }
+  var ORDER = [0];
+  [1, 2, 3, 4].forEach(function(w, k){ var pi = sceneIndex(PROD_IDS[k]); if (pi >= 0) ORDER.push(pi); ORDER.push(w); });
+  scenes.forEach(function(s, i){ if (ORDER.indexOf(i) < 0) ORDER.push(i); });
+  function load(i){
+    if (i >= ORDER.length) { loadEl.style.opacity = '0'; return; }
+    var s = scenes[ORDER[i]];
+    if (s.video || s.still) { load(i + 1); return; }
+    fetch(s.file).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      s.buf = new Uint8Array(s.total);
+      if (r.body && r.body.getReader) {
+        var rd = r.body.getReader();
+        return (function pump(){ return rd.read().then(function(x){ if (x.done) return; push(s, x.value); return pump(); }); })();
+      }
+      return r.arrayBuffer().then(function(ab){ push(s, new Uint8Array(ab)); });
+    }).catch(function(){ s.failed = true; }).then(function(){ load(i + 1); });
+  }
+  load(0);
+  function avail(s, fr){ return s.buf !== null && s.off[s.pos[fr] + 1] <= s.received; }
+  function nearestAvail(s, fr){
+    if (avail(s, fr)) return fr;
+    for (var d = 1; d < s.n; d++) {
+      if (fr - d >= 0 && avail(s, fr - d)) return fr - d;
+      if (fr + d < s.n && avail(s, fr + d)) return fr + d;
+    }
+    return -1;
+  }
+  var cache = new Map(), pending = new Set(), inflight = 0, MAX = 64, INFLIGHT = 6, DEC = {film:1920, lab:SMALL ? 1280 : 1920};
+  var STATS = /[?&]stats/.test(location.search) ? (window.__lumStats = {exact:0, near:0, none:0}) : null;
+  function key(si, fr){ return si * 10000 + fr; }
+  function touch(si, fr){ var k = key(si, fr), b = cache.get(k); if (b) { cache.delete(k); cache.set(k, b); } return b; }
+  function request(si, fr){
+    var s = scenes[si]; fr = Math.round(fr);
+    if (s.loop) fr = ((fr % s.n) + s.n) % s.n; else if (fr < 0 || fr >= s.n) return;
+    fr = nearestAvail(s, fr); if (fr < 0) return;
+    var k = key(si, fr);
+    if (cache.has(k)) { touch(si, fr); return; }      // still wanted: keep it from being the next one dropped
+    if (pending.has(k) || inflight >= INFLIGHT) return;
+    var a = s.off[s.pos[fr]], b = s.off[s.pos[fr] + 1];
+    pending.add(k); inflight++;
+    var dw = s.lab ? DEC.lab : DEC.film;
+    var opts = s.alpha ? {premultiplyAlpha:'premultiply'} : {resizeWidth:dw, resizeHeight:Math.round(dw * 9 / 16), resizeQuality:'high'};
+    createImageBitmap(new Blob([s.buf.subarray(a, b)], {type:'image/webp'}), opts).then(function(bmp){
+      cache.set(k, bmp);
+      while (cache.size > MAX) { var old = cache.keys().next().value; var ob = cache.get(old); cache.delete(old); if (ob.close) ob.close(); }
+      dirty = true;
+    }).catch(function(){}).then(function(){ pending.delete(k); inflight--; });
+  }
+  function want(si, from, to, every){
+    var dir = to >= from ? 1 : -1, step = dir * Math.max(1, Math.round(every || 1));
+    for (var f = Math.round(from); dir > 0 ? f <= to : f >= to; f += step) request(si, f);
+  }
+  // during playback: decode only the frames that will actually be shown, nearest first, about 400 ms ahead
+  function ahead(si, f, df){
+    var r = Math.abs(df), dir = df < 0 ? -1 : 1;
+    want(si, f, f + dir * Math.max(14, r * 26), Math.max(1, Math.floor(r)));
+  }
+  function nearestBmp(si, fr){
+    var b = touch(si, fr); if (b) return b;
+    for (var d = 1; d < 40; d++) { b = cache.get(key(si, fr - d)) || cache.get(key(si, fr + d)); if (b) return b; }
+    return null;
+  }
+
+  var stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d', {alpha:false});
+  var lcv = $('lcv'), lctx = lcv.getContext('2d', {alpha:false});
+  var C = {cv:cv, ctx:ctx};   // the canvas being drawn on
+  function cover(img, scale){
+    var iw = img.videoWidth || img.width || img.naturalWidth, ih = img.videoHeight || img.height || img.naturalHeight;
+    var cw = C.cv.width, ch = C.cv.height, r = Math.max(cw / iw, ch / ih) * scale;
+    var w = iw * r, h = ih * r;
+    C.ctx.drawImage(img, (cw - w) / 2, (ch - h) * 0.42, w, h);
+  }
+  function drawScene(si, f, alpha, scale){
+    var s = scenes[si], L = s.n, wrap = s.loop;
+    if (s.video) {
+      var src = s.video.readyState >= 2 ? s.video : (s.img && s.img.complete && s.img.naturalWidth ? s.img : null);
+      if (src) { C.ctx.globalAlpha = alpha; cover(src, scale); }
+      return;
+    }
+    f = wrap ? ((f % L) + L) % L : clamp(f, 0, L - 1);
+    var i0 = Math.floor(f), lo = -1, hi = -1, dl = 0, dh = 0, k, j;
+    for (k = 0; k <= 12; k++) { j = i0 - k; if (wrap) j = (j + L) % L; else if (j < 0) break; if (cache.has(key(si, j))) { lo = j; dl = k; break; } }
+    for (k = (f > i0 ? 1 : 0); k <= 13; k++) { j = i0 + k; if (wrap) j = j % L; else if (j >= L) break; if (cache.has(key(si, j))) { hi = j; dh = k; break; } }
+    if (STATS) STATS[lo === i0 ? 'exact' : (lo >= 0 || hi >= 0) ? 'near' : 'none']++;
+    if (lo < 0 && hi < 0) {
+      var nb = nearestBmp(si, i0) || (s.img && s.img.complete && s.img.naturalWidth ? s.img : null);
+      if (nb) { C.ctx.globalAlpha = alpha; cover(nb, scale); }
+      return;
+    }
+    if (lo < 0 || hi < 0 || hi === lo) { var only = touch(si, lo >= 0 ? lo : hi); C.ctx.globalAlpha = alpha; cover(only, scale); return; }
+    var b0 = touch(si, lo), b1 = touch(si, hi), t = (f - (i0 - dl)) / (dl + dh);
+    C.ctx.globalAlpha = alpha; cover(b0, scale);
+    if (t > 0.02) { C.ctx.globalAlpha = alpha * t; cover(b1, scale); }
+  }
+
+  /* ================= the film: eight states, one scroll each ================= */
+  var LAST = 7;
+  var F = {state:0, tr:null, endAt:0, since:[0,0,0,0,0,0,0,0]};
+  function worldOf(st){ return st - 2; }           // states 3..6 are scenes 1..4
+  var WL = {phase:[0,0,0,0,0,0,0,0]};
+  function isLoopState(st){ return st >= 3 && st <= 6 && scenes[worldOf(st)].loop; }
+  function vAuto(st){ return scenes[worldOf(st)].fps / 1000; }          // the world plays at its own pace, frames per ms
+  function enterWorld(st){
+    if (st >= 3 && st <= 6) {
+      WL.phase[st] = 0; P.phase[st] = 0; P.vel[st] = 0;
+      var v = scenes[worldOf(st)].video; if (v && v.paused) { try { v.currentTime = 0; } catch (err) {} }
+    }
+  }
+  function worldVideo(st, on){
+    var v = st >= 3 && st <= 6 ? scenes[worldOf(st)].video : null; if (!v) return;
+    if (on && v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); }
+    else if (!on && !v.paused) v.pause();
+  }
+  function pauseWorlds(){ for (var st = 3; st <= 6; st++) worldVideo(st, false); }
+  function stepWorlds(dt){
+    for (var st = 3; st <= 6; st++) {
+      var shown = F.state === st || (F.tr && (F.tr.a === st || F.tr.b === st));
+      worldVideo(st, shown);
+      if (!shown) continue;
+      if (isLoopState(st)) WL.phase[st] += vAuto(st) * dt;
+      stepProduct(st, dt);
+    }
+  }
+  function restFrame(st, now){
+    if (st === 0) return {s:0, f:0, z:1};
+    if (st === 1) return {s:0, f:PEEK, z:1 + 0.012 * ease(clamp((now - F.since[1]) / 4000))};
+    if (st === 2) return {s:0, f:OPEN_END, z:1 + 0.03 * ease(clamp((now - F.since[2]) / 8000))};   // she has settled: hold her, push in slowly
+    if (st >= 3 && st <= 6) return isLoopState(st) ? {s:worldOf(st), f:WL.phase[st], z:1} : {s:worldOf(st), f:W_STOP + 9 * Math.sin((now - F.since[st]) / 1000 * 0.55), z:1};
+    return restFrame(6, now);
+  }
+  function drawRest(st, alpha, scale, now){ var r = restFrame(st, now); drawScene(r.s, r.f, alpha, scale * r.z); }
+  function wantRest(st, now){
+    var r = restFrame(st, now);
+    if (isLoopState(st)) want(r.s, r.f - 1, r.f + 14);
+    else if (st >= 3 && st <= 6) want(r.s, W_STOP - 9, W_STOP + 9); else want(r.s, r.f - 3, r.f + 3);
+  }
+  function plan(a, b){
+    if (a === 0 && b === 1) return {type:'play', f0:OPEN_START, f1:PEEK, dur:3500};
+    if (a === 1 && b === 0) return {type:'play', f0:PEEK, f1:0, dur:1600};
+    if (a === 1 && b === 2) {
+      // hands pull (0-1.6 s of film) briskly, the wall falls (1.6-3.8 s) slowly, she settles (3.8 s on) quicker
+      var fps = (OPEN_END - PEEK) / 7.9;
+      return {type:'play', f0:PEEK, f1:OPEN_END, dur:3600, warp:ramp3([0, 0.24, 0.66, 1], [PEEK, PEEK + 1.6 * fps, PEEK + 3.8 * fps, OPEN_END])};
+    }
+    if (a === 2 && b === 1) return {type:'play', f0:OPEN_END, f1:PEEK, dur:1500};
+    if (b === LAST) return {type:'shelfIn', dur:1500};
+    if (a === LAST) return {type:'shelfOut', dur:1000};
+    if (b === a + 1 && b >= 3) return {type:'world', dur:2400};
+    return {type:'cross', dur:1000};
+  }
+
+  var ovs = all('.stage .ov').map(function(el){ return {el:el, s:el.getAttribute('data-s').split(' ').map(Number)}; });
+  function overlays(st){ ovs.forEach(function(o){ o.el.classList.toggle('on', st !== null && o.s.indexOf(st) > -1); }); }
+  var shelf = $('shelf'), scrim = $('scrim'), topshade = $('topshade'), steps = $('steps'), skip = $('skip');
+  var stepBtns = all('#steps button');
+  function markSteps(st){ stepBtns.forEach(function(b, i){ b.classList.toggle('on', i === st); }); }
+
+  function go(b){
+    b = clamp(b, 0, LAST);
+    if (F.tr || b === F.state) return false;
+    var a = F.state, tr = plan(a, b);
+    if (reduce) tr.dur = Math.min(tr.dur, 500);
+    tr.a = a; tr.b = b; tr.t0 = performance.now();
+    if (b !== a) enterWorld(b);
+    F.tr = tr; F.state = b; F.since[b] = tr.t0;
+    overlays(null);
+    if (tr.type === 'shelfIn') shelf.classList.add('show');
+    if (tr.type === 'shelfOut') shelf.classList.remove('show');
+    shelf.setAttribute('aria-hidden', b === LAST ? 'false' : 'true');
+    markSteps(b);
+    endTurn(true);
+    if (P.held) { P.held = false; grab.classList.remove('held'); }
+    return true;
+  }
+  window.lumiryaaGo = go;
+
+  var wl = $('wl'), wr = $('wr'), topfade = $('topfade');
+  var lastSplit = -1;
+  function wordSplit(x){
+    if (Math.abs(x - lastSplit) < 0.0004) return; lastSplit = x;
+    x = easeOut(x);
+    wl.style.transform = 'translate3d(' + (-x * 40) + 'vw,0,0) rotate(' + (-x * 9) + 'deg)';
+    wr.style.transform = 'translate3d(' + (x * 40) + 'vw,0,0) rotate(' + (x * 9) + 'deg)';
+    wl.style.filter = wr.style.filter = x > 0.01 ? 'blur(' + (x * 6).toFixed(1) + 'px)' : '';
+    wl.style.opacity = wr.style.opacity = (1 - ramp(x, 0.35, 1)).toFixed(3);
+    var dL = document.getElementById('dnaL'), dR = document.getElementById('dnaR');
+    if (dL && dR) {
+      dL.style.transform = x > 0 ? 'translate3d(' + (-x * 34) + 'vw,' + (x * 6) + 'vh,0) rotate(' + (-x * 12) + 'deg)' : '';
+      dR.style.transform = x > 0 ? 'translate3d(' + (x * 34) + 'vw,' + (-x * 4) + 'vh,0) rotate(' + (x * 10) + 'deg)' : '';
+      dL.style.opacity = dR.style.opacity = (1 - ramp(x, 0.3, 0.9)).toFixed(3);
+    }
+  }
+  var paperness = 1;
+
+  function dEaseInOut(t){ return t < .5 ? 12 * t * t : 12 * (1 - t) * (1 - t); }
+  var FR = 16.7;   // one rendered frame, in ms
+  var filmKey = '';
+  var filmLast = 0;
+  function renderFilm(now){
+    var fdt = Math.min(64, now - (filmLast || now)); filmLast = now;
+    stepWorlds(fdt);
+    var tr = F.tr, split = F.state === 0 ? 0 : 1;
+    paperness = F.state <= 1 ? 1 : 0;
+    // nothing moves at the opening or once the peek has settled: leave the canvas as it is
+    var still = !tr && !T.on && (F.state === 0 || (F.state === 1 && now - F.since[1] > 4100) || F.state === LAST);
+    var key2 = still ? 's' + F.state : '';
+    if (still && key2 === filmKey && !dirty) { wantRest(F.state, now); prefetchFilm(); filmUI(tr, split, now); return; }
+    filmKey = key2;
+    ctx.globalAlpha = 1; ctx.fillStyle = '#0B0706'; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (!tr) {
+      if (!(T.on && T.orb >= 0 && T.fade >= 1)) drawRest(F.state, 1, 1, now);   // the turning product covers the world completely
+      wantRest(F.state, now);
+      if (T.on && T.orb >= 0) {
+        if (!T.fadeOut) T.fade = Math.min(1, T.fade + 0.14 * T.k);
+        var so = scenes[T.orb], fo = so.center + T.pos;
+        drawScene(T.orb, fo, T.fade, 1); want(T.orb, fo - 10, fo + 10);
+      }
+      prefetchFilm();
+    } else {
+      var u = clamp((now - tr.t0) / tr.dur), du = FR / tr.dur;
+      if (tr.type === 'play') {
+        var e = 0.45 * u + 0.55 * easeInOut(u), f = tr.warp ? tr.warp(u) : tr.f0 + (tr.f1 - tr.f0) * e;
+        drawScene(0, f, 1, 1);
+        ahead(0, f, tr.warp ? tr.warp(Math.min(1, u + du)) - f : (tr.f1 - tr.f0) * (0.45 + 0.55 * dEaseInOut(u)) * du);
+        if (tr.a === 0 && tr.b === 1) split = ramp(u, 0.08, 0.42);
+        if (tr.a === 1 && tr.b === 0) split = 1 - ramp(u, 0.55, 0.95);
+        if (tr.a === 1 && tr.b === 2) paperness = 1 - ramp(u, 0.15, 0.55);
+        if (tr.a === 2 && tr.b === 1) paperness = ramp(u, 0.45, 0.85);
+      } else if (tr.type === 'world') {
+        var w = ease(ramp(u, 0, 0.42));
+        if (w < 1) {   // once the new world is fully in, the old one is hidden: stop drawing it
+          drawRest(tr.a, 1, 1 + 0.03 * w, now);
+          ctx.fillStyle = '#0B0706'; ctx.globalAlpha = 0.32 * Math.sin(Math.PI * w); ctx.fillRect(0, 0, cv.width, cv.height);
+        }
+        if (isLoopState(tr.b)) { drawScene(worldOf(tr.b), WL.phase[tr.b], w, 1.045 - 0.045 * w); want(worldOf(tr.b), WL.phase[tr.b], WL.phase[tr.b] + 18); }
+        else {
+          var fw = W_START + (W_STOP - W_START) * easeOut(u);
+          drawScene(worldOf(tr.b), fw, w, 1.045 - 0.045 * w);
+          ahead(worldOf(tr.b), fw, (W_STOP - W_START) * 3 * (1 - u) * (1 - u) * du);
+        }
+        if (tr.a === 2) paperness = 0;
+      } else if (tr.type === 'cross') {
+        var c = ease(u);
+        drawRest(tr.a, 1, 1 + 0.02 * c, now);
+        ctx.fillStyle = '#0B0706'; ctx.globalAlpha = 0.3 * Math.sin(Math.PI * c); ctx.fillRect(0, 0, cv.width, cv.height);
+        drawRest(tr.b, c, 1.03 - 0.03 * c, now); wantRest(tr.b, now);
+        paperness = (tr.b <= 1 ? c : 0) + (tr.a <= 1 ? 1 - c : 0);
+        split = tr.b === 0 ? 1 - c : (tr.a === 0 ? c : 1);
+      } else if (tr.type === 'shelfIn') {
+        drawRest(tr.a, 1, 1, now);
+        paperness = tr.a <= 1 ? 1 - ramp(u, 0, 0.6) : 0;
+        split = tr.a === 0 ? 1 - (1 - ramp(u, 0, 0.5)) : 1;
+      } else if (tr.type === 'shelfOut') {
+        drawRest(tr.b, 1, 1, now); wantRest(tr.b, now);
+        paperness = tr.b <= 1 ? ramp(u, 0.3, 1) : 0;
+        split = tr.b === 0 ? 1 - ramp(u, 0.4, 1) : 1;
+      }
+      // reveal the next words a little before the shot settles
+      if (!tr.shown && u > (tr.type === 'cross' || tr.type === 'shelfOut' ? 0.55 : 0.78)) { tr.shown = true; overlays(F.state); }
+      if (u >= 1) {
+        F.tr = null; F.endAt = now; if (tr.type === 'world' || tr.type === 'play') F.since[F.state] = now;
+        // a scroll made during the shot plays as soon as it ends
+        if (F.queue) { var q = F.queue; F.queue = 0; if (window.scrollY <= 2) { var nb = F.state + q; if (nb >= 0 && nb <= LAST) go(nb); else if (q > 0) { var bz = zoneFor(0, 1); if (bz) stepZone(bz, 1, 0); } } }
+      }
+    }
+    ctx.globalAlpha = 1;
+    filmUI(F.tr, split, now);
+  }
+  var dna = $('dna'), stageEl = $('stage');
+  function filmUI(tr, split, now){
+    wordSplit(split);
+    css(dna, 'opacity', (F.state <= 1 || (tr && tr.a <= 1 && tr.b <= 2)) ? paperness.toFixed(3) : '0');
+    css(topfade, 'opacity', paperness.toFixed(3));
+    scrim.classList.toggle('on', F.state === 2 && !(tr && tr.type === 'play' && clamp((now - tr.t0) / tr.dur) < 0.6));
+    var lw = false, inWorld = F.state >= 3 && F.state <= 6;
+    stageEl.classList.toggle('inworld', inWorld && !(tr && tr.type === 'shelfIn'));
+    document.body.classList.toggle('lightworld', lw);
+    topshade.classList.toggle('on', false);
+    var paperUI = paperness > 0.5 || lw;
+    steps.classList.toggle('paper', paperUI); skip.classList.toggle('paper', paperUI);
+    grab.classList.toggle('on', !tr && F.state >= 3 && F.state <= 6);
+  }
+  // keep the next shot, and the one before, decoded and waiting
+  function prefetchFilm(){
+    var st = F.state;
+    if (st === 0) want(0, 0, 24, 1);
+    else if (st === 1) { want(0, PEEK, PEEK + 30, 2); want(0, PEEK, PEEK - 30, 2); }
+    else if (st === 2) { if (isLoopState(3)) want(1, 0, 16); else want(1, W_START, W_START + 36, 3); want(0, OPEN_END, OPEN_END - 30, 2); }
+    else if (st >= 3 && st <= 6) {
+      var oi = sceneIndex(ORB_IDS[st - 3]); if (oi >= 0) want(oi, scenes[oi].center - 4, scenes[oi].center + 4);
+      var pc = prodScene(st); if (pc >= 0) want(pc, P.phase[st] - 4, P.phase[st] + 4);
+      if (st <= 5) { var pn = prodScene(st + 1); if (pn >= 0) want(pn, -1, 2); }
+      if (st >= 4) { var pp = prodScene(st - 1); if (pp >= 0) want(pp, -1, 2); }
+      if (st <= 5) { if (isLoopState(st + 1)) want(worldOf(st + 1), 0, 16); else want(worldOf(st + 1), W_START, W_START + 36, 3); }
+      if (st === 3) want(0, OPEN_END - 16, OPEN_END, 2);
+      else if (isLoopState(st - 1)) want(worldOf(st - 1), 0, 12, 2);
+      else want(worldOf(st - 1), W_STOP - 9, W_STOP + 9, 3);
+    }
+  }
+
+  /* ---------- turn the product (until the 3D renders arrive) ---------- */
+  var grab = $('grab'), turn = $('turn'), turnObj = $('turnObj'), turnImg = $('turnImg'), sheen = $('sheen');
+  var TURN_IMG = {3:'img/pp_cleanser.webp', 4:'img/pp_serum.webp', 5:'img/pp_sunscreen.webp', 6:'img/pp_night_b.webp'};
+  var T = {on:false, held:false, x0:0, y0:0, ry:0, rx:0, timer:0, orb:-1, pos:0, base:0, fade:0, fadeOut:false, k:1, lt:0};
+  function startTurn(e){
+    if (F.tr || F.state < 3 || F.state > 6) return;
+    clearTimeout(T.timer);
+    if (isLoopState(F.state) && scenes[worldOf(F.state)].buf) {
+      T.loop = true; T.on = true; T.held = true; T.x0 = T.lx = e.clientX; T.lt2 = performance.now(); T.v = 0; T.base = WL.phase[F.state];
+      grab.classList.add('held'); overlays(null);
+      try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
+    T.loop = false;
+    var oi = sceneIndex(ORB_IDS[F.state - 3]);
+    T.orb = (oi >= 0 && avail(scenes[oi], scenes[oi].center)) ? oi : -1;
+    T.on = true; T.held = true; T.x0 = e.clientX; T.y0 = e.clientY; T.fadeOut = false;
+    grab.classList.add('held'); overlays(null);
+    try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+    if (T.orb >= 0) { T.base = T.pos; return; }
+    var src = TURN_IMG[F.state];
+    if (turnImg.getAttribute('src') !== src) {
+      turnImg.src = src;
+      sheen.style.webkitMaskImage = sheen.style.maskImage = 'url(' + src + ')';
+    }
+    turnObj.classList.toggle('jar', F.state === 6);
+    T.base = T.ry;
+    turn.classList.add('on'); cv.classList.add('soft');
+  }
+  function moveTurn(e){
+    if (!T.held) return;
+    if (T.loop) {
+      var st = F.state, n = scenes[worldOf(st)].n, now2 = performance.now();
+      var np = T.base + (e.clientX - T.x0) * n / (window.innerWidth * 0.8);    // a long drag across the screen is about one full turn
+      var dtm = Math.max(1, now2 - T.lt2), v = (np - WL.phase[st]) / dtm;
+      T.v = T.v * 0.6 + v * 0.4; T.lt2 = now2; WL.phase[st] = np;
+      return;
+    }
+    var dx = (e.clientX - T.x0) / window.innerWidth, dy = (e.clientY - T.y0) / window.innerHeight;
+    if (T.orb >= 0) {
+      var so = scenes[T.orb];
+      T.pos = clamp(T.base - dx * so.n * 0.9, -so.center, so.n - 1 - so.center);
+      return;
+    }
+    T.ry = clamp(T.base + dx * 140, -38, 38); T.rx = clamp(-dy * 30, -10, 10);
+  }
+  function endTurn(now){
+    if (!T.on) return;
+    T.held = false; grab.classList.remove('held');
+    if (T.loop) {
+      var st = F.state, vmax = vAuto(st) * 14;
+      if (st >= 3 && st <= 6) WL.vel[st] = clamp(performance.now() - T.lt2 > 120 ? WL.vel[st] : T.v, -vmax, vmax);   // a flick keeps spinning
+      T.on = false; T.loop = false;
+      T.timer = setTimeout(function(){ if (!F.tr && !T.held) overlays(F.state); }, now === true ? 0 : 700);
+      return;
+    }
+    if (T.orb >= 0) {
+      if (now === true) { T.on = false; T.pos = 0; T.fade = 0; T.fadeOut = false; }
+      return;
+    }
+    T.timer = setTimeout(function(){
+      T.on = false; turn.classList.remove('on'); cv.classList.remove('soft');
+      if (!F.tr) overlays(F.state);
+    }, now === true ? 0 : 900);
+  }
+  /* ---------- the product: still until it is held and turned; a click opens it ---------- */
+  var pcv = $('pcv'), pctx = pcv.getContext('2d'), tmpC = document.createElement('canvas'), tmpX = tmpC.getContext('2d');
+  var P = {phase:[0,0,0,0,0,0,0,0], vel:[0,0,0,0,0,0,0,0], held:false, st:0, x0:0, base:0, t0:0, lt:0, v:0, moved:false, key:''};
+  function prodScene(st){ return st >= 3 && st <= 6 ? sceneIndex(PROD_IDS[st - 3]) : -1; }
+  // let go: a critically damped spring brings it to rest facing the front (a flick turns it on to the next front)
+  function stepProduct(st, dt){
+    var si = prodScene(st); if (si < 0 || (P.held && P.st === st)) return;
+    var n = scenes[si].n, x = P.phase[st], v = P.vel[st];
+    if (v === 0 && x === Math.round(x / n) * n) return;
+    var target = Math.round((x + v * 380) / n) * n, w = 0.0058, k = Math.max(1, Math.ceil(dt / 16)), h = dt / k;
+    for (var i = 0; i < k; i++) { v += (w * w * (target - x) - 2 * w * v) * h; x += v * h; }
+    if (Math.abs(target - x) < 0.04 && Math.abs(v) < 0.0006) { x = target; v = 0; }
+    P.phase[st] = x; P.vel[st] = v;
+  }
+  function prodRect(si){
+    var s = scenes[si], b = s.bbox || [0, 0, s.w, s.h], r = pcv.height * (PROD_K[s.id] || 0.58) / b[3];
+    var cx = pcv.width * 0.5, cy = pcv.height * 0.5;
+    return {x:cx - (b[0] + b[2] / 2) * r, y:cy - (b[1] + b[3] / 2) * r, w:s.w * r, h:s.h * r, bx:cx - b[2] * r / 2, by:cy - b[3] * r / 2, bw:b[2] * r, bh:b[3] * r};
+  }
+  function prodBmp(si, fr){
+    var n = scenes[si].n, b = touch(si, fr); if (b) return b;
+    for (var d = 1; d < 14; d++) { b = cache.get(key(si, (fr - d + n) % n)) || cache.get(key(si, (fr + d) % n)); if (b) return b; }
+    var s = scenes[si]; return s.img && s.img.complete && s.img.naturalWidth ? s.img : null;
+  }
+  function drawProduct(si, f, alpha, scale, dy){
+    if (si < 0 || alpha <= 0.003) return;
+    var n = scenes[si].n, fr = ((Math.round(f) % n) + n) % n, bmp = prodBmp(si, fr);
+    if (!bmp) return;
+    var R = prodRect(si), cx = pcv.width / 2, cy = pcv.height / 2, tint = PROD_TINT[scenes[si].id], img = bmp;
+    if (tint) {
+      var tw = Math.round(R.w), th = Math.round(R.h);
+      if (tmpC.width !== tw || tmpC.height !== th) { tmpC.width = tw; tmpC.height = th; }
+      tmpX.globalCompositeOperation = 'source-over'; tmpX.clearRect(0, 0, tw, th); tmpX.drawImage(bmp, 0, 0, tw, th);
+      tmpX.globalCompositeOperation = 'source-atop'; tmpX.fillStyle = tint; tmpX.fillRect(0, 0, tw, th);
+      img = tmpC;
+    }
+    pctx.globalAlpha = alpha;
+    pctx.setTransform(scale, 0, 0, scale, cx - cx * scale, cy - cy * scale + dy);
+    plinth(R, scenes[si].shadow);
+    pctx.drawImage(img, R.x, R.y, R.w, R.h);
+    pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.globalAlpha = 1;
+  }
+  // a frosted glass disc under the product, and (for cut-outs without one) a soft contact shadow
+  function plinth(R, hasShadow){
+    var cx = R.bx + R.bw / 2, by = R.by + R.bh, rw = Math.max(R.bw * 0.95, pcv.height * 0.2), rh = rw * 0.085;
+    var g = pctx.createLinearGradient(0, by - rh, 0, by + rh);
+    g.addColorStop(0, 'rgba(255,255,255,.92)'); g.addColorStop(1, 'rgba(228,220,210,.55)');
+    pctx.save();
+    pctx.shadowColor = 'rgba(80,50,40,.16)'; pctx.shadowBlur = pcv.height * 0.03; pctx.shadowOffsetY = pcv.height * 0.016;
+    pctx.beginPath(); pctx.ellipse(cx, by + rh * 0.15, rw / 2, rh, 0, 0, Math.PI * 2); pctx.fillStyle = g; pctx.fill();
+    pctx.shadowColor = 'transparent'; pctx.lineWidth = Math.max(1, pcv.height * 0.0012); pctx.strokeStyle = 'rgba(255,255,255,.95)'; pctx.stroke();
+    if (!hasShadow) {
+      var sg = pctx.createRadialGradient(cx, by, 0, cx, by, R.bw * 0.55);
+      sg.addColorStop(0, 'rgba(60,35,28,.32)'); sg.addColorStop(1, 'rgba(60,35,28,0)');
+      pctx.setTransform(pctx.getTransform().multiply(new DOMMatrix([1, 0, 0, 0.16, 0, by * (1 - 0.16)])));
+      pctx.fillStyle = sg; pctx.beginPath(); pctx.arc(cx, by, R.bw * 0.55, 0, Math.PI * 2); pctx.fill();
+    }
+    pctx.restore();
+  }
+  function placeGrab(si){
+    if (si < 0) return;
+    var R = prodRect(si), f = (pcv.clientWidth || 1) / pcv.width, m = 0.06;
+    css(grab, 'left', Math.round((R.bx - R.bw * m) * f) + 'px'); css(grab, 'top', Math.round((R.by - R.bh * m * 0.5) * f) + 'px');
+    css(grab, 'width', Math.round(R.bw * (1 + 2 * m) * f) + 'px'); css(grab, 'height', Math.round(R.bh * (1 + m) * f) + 'px');
+  }
+  function inWorld(st){ return st >= 3 && st <= 6; }
+  function renderProducts(now){
+    var tr = F.tr, list = [];
+    if (!tr) { if (inWorld(F.state)) list.push([F.state, 1, 1, 0]); }
+    else {
+      var u = clamp((now - tr.t0) / tr.dur);
+      if (tr.type === 'world') {
+        var wo = ease(ramp(u, 0, 0.38)), wi = ease(ramp(u, 0.3, 0.9));
+        if (inWorld(tr.a)) list.push([tr.a, 1 - wo, 1 + 0.05 * wo, -24 * wo]);
+        if (inWorld(tr.b)) list.push([tr.b, wi, 0.93 + 0.07 * wi, 40 * (1 - wi)]);
+      } else if (tr.type === 'cross') {
+        var c = ease(u);
+        if (inWorld(tr.a)) list.push([tr.a, 1 - c, 1 + 0.03 * c, 0]);
+        if (inWorld(tr.b)) list.push([tr.b, c, 0.97 + 0.03 * c, 0]);
+      } else if (tr.type === 'shelfIn') { if (inWorld(tr.a)) list.push([tr.a, 1 - ease(ramp(u, 0, 0.5)), 1, 0]); }
+      else if (tr.type === 'shelfOut') { if (inWorld(tr.b)) list.push([tr.b, ease(ramp(u, 0.3, 1)), 1, 0]); }
+    }
+    var k = list.map(function(e){ return e[0] + ':' + P.phase[e[0]].toFixed(2) + ':' + e[1].toFixed(3) + ':' + e[2].toFixed(4) + ':' + e[3].toFixed(1); }).join('|');
+    if (k === P.key && !dirty) return;
+    P.key = k;
+    pctx.clearRect(0, 0, pcv.width, pcv.height);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], si = prodScene(e[0]); if (si < 0) continue;
+      drawProduct(si, P.phase[e[0]], e[1], e[2], e[3] * pcv.height / 900);
+      want(si, P.phase[e[0]] - 5, P.phase[e[0]] + 5);
+    }
+    if (!tr && inWorld(F.state)) { var gsi = prodScene(F.state); placeGrab(gsi); grab.classList.toggle('still', gsi >= 0 && scenes[gsi].n < 2); }
+  }
+  // one frame: no turning yet, just a click through to the product page
+  all('.prod').forEach(function(el){
+    var st = +el.getAttribute('data-s'), si = prodScene(st), h = el.querySelector('.drag-hint');
+    if (h && si >= 0 && scenes[si].n < 2) { h.innerHTML = 'Click to open it'; }
+  });
+  function prodDown(e){
+    if (F.tr || !inWorld(F.state) || prodScene(F.state) < 0) return;
+    var st = F.state;
+    P.held = true; P.st = st; P.x0 = e.clientX; P.base = P.phase[st]; P.t0 = P.lt = performance.now(); P.v = 0; P.moved = false; P.vel[st] = 0;
+    grab.classList.add('held');
+    try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function prodMove(e){
+    if (!P.held) return;
+    var st = P.st, si = prodScene(st), n = scenes[si].n, now2 = performance.now(), dx = e.clientX - P.x0;
+    if (n < 2) return;
+    if (Math.abs(dx) > 5) P.moved = true;
+    var np = P.base + (PROD_DIR[scenes[si].id] || 1) * dx * n / (window.innerWidth * 0.75);   // three quarters of the screen is one full turn
+    var v = (np - P.phase[st]) / Math.max(1, now2 - P.lt);
+    P.v = P.v * 0.5 + v * 0.5; P.lt = now2; P.phase[st] = np;
+  }
+  function prodUp(){
+    if (!P.held) return;
+    P.held = false; grab.classList.remove('held');
+    var st = P.st, now2 = performance.now();
+    if (!P.moved && now2 - P.t0 < 450) { location.href = 'product.html?p=' + ({cleanser:'cleanser',serum:'serum',sunscreen:'spf',night:'night'}[PROD_PZ[st]] || 'serum'); return; }
+    var n = scenes[prodScene(st)].n, vmax = n / 300;
+    P.vel[st] = now2 - P.lt > 120 ? 0 : clamp(P.v, -vmax, vmax);
+  }
+  grab.addEventListener('pointerdown', prodDown);
+  grab.addEventListener('pointermove', prodMove);
+  grab.addEventListener('pointerup', prodUp);
+  grab.addEventListener('pointercancel', function(){ P.held = false; grab.classList.remove('held'); });
+  function renderTurn(){
+    var tn = performance.now(); T.k = T.lt ? clamp((tn - T.lt) / 16.7, 0.5, 4) : 1; T.lt = tn;
+    if (!T.on || T.loop) return;
+    if (T.orb >= 0) {
+      if (!T.held && !T.fadeOut) {
+        T.pos *= Math.pow(0.9, T.k);
+        if (Math.abs(T.pos) < 0.35) { T.pos = 0; T.fadeOut = true; F.since[F.state] = performance.now(); }
+      }
+      if (T.fadeOut) {
+        T.fade -= 0.08 * T.k;
+        if (T.fade <= 0) { T.on = false; T.fade = 0; T.fadeOut = false; if (!F.tr) overlays(F.state); }
+      }
+      return;
+    }
+    if (!T.held) { var q = Math.pow(0.88, T.k); T.ry *= q; T.rx *= q; }
+    turnObj.style.transform = 'rotateY(' + T.ry.toFixed(2) + 'deg) rotateX(' + T.rx.toFixed(2) + 'deg)';
+    sheen.style.backgroundPosition = (50 - T.ry * 2.2).toFixed(1) + '% 0';
+  }
+
+  /* ---------- the shelf sits on the backdrop exactly ---------- */
+  var shelfScene = $('shelfScene');
+  function layoutShelf(){
+    var vw = stage.clientWidth, vh = stage.clientHeight, ar = 1536 / 1024;
+    var w = Math.max(vw, vh * ar), h = w / ar;
+    if (vw < 820 && vw < vh) { w = vw / 0.74; h = w / ar; }
+    shelfScene.style.width = w + 'px'; shelfScene.style.height = h + 'px';
+    shelfScene.style.left = ((vw - w) / 2) + 'px'; shelfScene.style.top = ((vh - h) * 0.55) + 'px';
+  }
+
+  /* ================= scrolling ================= */
+  // One model for every movement. A wheel glides toward a target; a step or a catch is a critically damped spring that
+  // starts from whatever speed the page already has, so gliding into a chapter never stops and starts again.
+  // From the top of the page to the end of "Skin, up close", chapters and the bridges between them move one
+  // composed frame per gesture; below that the page scrolls freely.
+  var SC = {y:window.scrollY, v:0, target:window.scrollY, mode:null, w:0, lastSet:window.scrollY, arrived:-1e9, onArrive:null};
+  var WH = {last:0, t0:0, peak:0, armed:false};
+  var pzOpen = false, drawerOpen = false, docH = document.documentElement.scrollHeight, VH = window.innerHeight;
+  function maxScroll(){ return Math.max(0, docH - VH); }
+  var zones = [];
+  function setScroll(y){ SC.lastSet = y; window.scrollTo(0, y); }
+  function springTo(y, dur, done){
+    y = clamp(y, 0, maxScroll());
+    if (!SC.mode) { SC.y = window.scrollY; SC.v = 0; }
+    SC.onArrive = done || null;
+    if (reduce) { SC.mode = null; SC.y = SC.target = y; SC.v = 0; setScroll(y); SC.arrived = performance.now(); if (done) done(); return; }
+    var x0 = SC.y - y, w = 6.6 / dur;
+    if (x0 * SC.v < 0 && Math.abs(x0) > 1) w = Math.max(w, Math.abs(SC.v / x0));   // already rushing toward it: arrive without overshooting
+    SC.target = y; SC.w = w; SC.mode = 'spring';
+  }
+  function glideTo(y){
+    if (!SC.mode) { SC.y = window.scrollY; SC.v = 0; }
+    SC.onArrive = null; SC.target = clamp(y, 0, maxScroll()); SC.mode = 'free';
+  }
+  function stopScroll(){ SC.mode = null; SC.v = 0; SC.y = window.scrollY; SC.onArrive = null; }
+  function stepScroll(dt){
+    if (!SC.mode) return;
+    if (SC.mode === 'free') {
+      var y0 = SC.y, k = 1 - Math.pow(0.9, dt / 16.67);
+      SC.y += (SC.target - SC.y) * k; SC.v = (SC.y - y0) / dt;
+      if (Math.abs(SC.target - SC.y) < 0.4) { SC.y = SC.target; SC.v = 0; SC.mode = null; }
+    } else {
+      var x = SC.y - SC.target, w = SC.w, e = Math.exp(-w * dt), B = SC.v + w * x;
+      var nx = (x + B * dt) * e, nv = (SC.v - w * B * dt) * e;
+      SC.y = SC.target + nx; SC.v = nv;
+      if (Math.abs(nx) < 0.35 && Math.abs(nv) < 0.01) {
+        SC.y = SC.target; SC.v = 0; SC.mode = null; SC.arrived = performance.now();
+        var cb = SC.onArrive; SC.onArrive = null; if (cb) cb();
+      }
+    }
+    setScroll(SC.y);
+  }
+  function nearestStop(z, y){
+    var best = 0;
+    z.stops.forEach(function(s, i){ if (Math.abs(s - y) < Math.abs(z.stops[best] - y)) best = i; });
+    return best;
+  }
+  // the chapter (or bridge) that can take a step from y in this direction
+  function zoneFor(y, dir){
+    for (var i = 0; i < zones.length; i++) {
+      var z = zones[i]; if (y < z.start - 2 || y > z.end + 2) continue;
+      var k = nearestStop(z, y);
+      if ((dir > 0 && k < z.stops.length - 1) || (dir < 0 && k > 0)) return z;
+    }
+    return null;
+  }
+  function stepZone(z, dir, from){
+    var k = nearestStop(z, from), to = clamp(k + dir, 0, z.stops.length - 1);
+    if (to === k) return false;
+    springTo(z.stops[to], z.dur); return true;
+  }
+  function intent(dir, d, fresh, now){
+    // 1. the film owns the top of the page
+    if (window.scrollY <= 2 && SC.mode !== 'spring') {
+      if (F.tr) { if (fresh && (now - F.tr.t0) / F.tr.dur > 0.35) F.queue = dir; return true; }
+      if (!fresh && (SC.mode === 'free' || now - F.endAt < 550)) return true;
+      if (dir > 0 && F.state < LAST) { go(F.state + 1); return true; }
+      if (dir < 0 && F.state > 0) { go(F.state - 1); return true; }
+      if (dir < 0) return true;
+    }
+    // heading back to the top: a new gesture made on the way waits for the arrival, then moves the film
+    if (fresh && SC.mode === 'spring' && SC.target <= 2) { SC.onArrive = function(){ intent(dir, 0, true, performance.now()); }; return true; }
+    // one gesture, one move: the rest of a swipe that already moved us is not a new request
+    if (!fresh && (SC.mode === 'spring' || now - SC.arrived < 450)) return true;
+    // 2. chapters and bridges; a step asked for while moving counts from where we are heading
+    var from = SC.mode === 'spring' ? SC.target : (SC.mode ? SC.y : window.scrollY);
+    var z = zoneFor(from, dir);
+    if (z) {
+      if (z.busy && z.busy()) { if (fresh) z.queue = dir; return true; }
+      stepZone(z, dir, from); return true;
+    }
+    // 3. free glide below the chapters, caught by one on the way back in
+    var cur = SC.mode ? SC.y : window.scrollY;
+    var nt = clamp((SC.mode === 'free' ? SC.target : cur) + d, 0, maxScroll());
+    for (var j = 0; j < zones.length; j++) {
+      var z2 = zones[j];
+      if (cur < z2.start - 2 && nt >= z2.start) { springTo(z2.start, 900); return true; }
+      if (cur > z2.end + 2 && nt <= z2.end) { springTo(z2.end, 900); return true; }
+    }
+    glideTo(nt);
+    return true;
+  }
+  window.addEventListener('wheel', function(e){
+    if (e.ctrlKey) return;
+    if (window.__lumLocked && window.__lumLocked()) return;
+    e.preventDefault();
+    if (pzOpen || drawerOpen || (window.__lumLocked && window.__lumLocked())) return;
+    var now = performance.now();
+    var d = e.deltaY; if (e.deltaMode === 1) d *= 33; else if (e.deltaMode === 2) d *= VH * 0.9;
+    var ad = Math.abs(d), gap = now - WH.last; WH.last = now;
+    if (ad < 0.5) return;
+    // a new gesture starts after a pause, or as a clear surge on top of a fading trackpad glide
+    if (gap > 180) { WH.t0 = now; WH.peak = ad; WH.armed = true; }
+    else {
+      if (now - WH.t0 > 260 && ad > 24 && ad > WH.peak * 1.6) { WH.t0 = now; WH.armed = true; }
+      WH.peak = Math.max(ad, WH.peak * 0.92);
+    }
+    if (ad < 3) return;
+    var fresh = WH.armed; WH.armed = false;
+    intent(d > 0 ? 1 : -1, clamp(d, -260, 260), fresh, now);
+  }, {passive:false});
+  var touchY = null, touchUsed = false;
+  window.addEventListener('touchstart', function(e){ touchY = e.touches[0].clientY; touchUsed = false; stopScroll(); }, {passive:true});
+  window.addEventListener('touchmove', function(e){
+    if (touchY === null || pzOpen || drawerOpen || (window.__lumLocked && window.__lumLocked())) return;
+    var dy = touchY - e.touches[0].clientY;
+    if (window.scrollY <= 2 && (F.state < LAST || dy < 0)) {
+      e.preventDefault();
+      if (!touchUsed && Math.abs(dy) > 40) { touchUsed = true; intent(dy > 0 ? 1 : -1, 0, true, performance.now()); }
+    }
+  }, {passive:false});
+  window.addEventListener('keydown', function(e){
+    if (window.__lumLocked && window.__lumLocked()) return;
+    var t = e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || ((t === 'BUTTON' || t === 'A') && e.key === ' ')) return;
+    var down = ['ArrowDown','PageDown',' '].indexOf(e.key) > -1, up = ['ArrowUp','PageUp'].indexOf(e.key) > -1;
+    if (!down && !up) return;
+    e.preventDefault();
+    intent(down ? 1 : -1, (down ? 1 : -1) * VH * 0.85, !e.repeat, performance.now());
+  });
+  window.addEventListener('scroll', function(){
+    // a jump we did not make (the scrollbar, find in page, focus) takes over from any glide in progress
+    if (SC.mode && Math.abs(window.scrollY - SC.lastSet) > 40) stopScroll();
+    else if (!SC.mode) SC.y = window.scrollY;
+  }, {passive:true});
+  window.addEventListener('mousedown', function(e){ if (e.clientX > document.documentElement.clientWidth) stopScroll(); });
+
+  function toTopThen(state){
+    var run = function(){ if (F.state !== state) go(state); };
+    if (window.scrollY > 2) springTo(0, 1000, run); else run();
+  }
+  document.addEventListener('click', function(e){
+    var g = e.target.closest && e.target.closest('[data-go]');
+    if (g) { e.preventDefault(); toTopThen(+g.getAttribute('data-go')); return; }
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (id === '') { e.preventDefault(); return; }
+    e.preventDefault();
+    if (id === 'top') { toTopThen(0); return; }
+    var el = $(id); if (el) springTo(el.getBoundingClientRect().top + window.scrollY, 1200);
+  });
+
+  /* ================= the rest of the page ================= */
+  // every position below comes from layout(), read once; the frame loop only writes transforms
+  var nav = $('nav'), navTone = 'paper', navSolid = false, navAway = false, lastSY = window.scrollY;
+  function navUpdate(sy){
+    var tone = (sy < VH * 0.5 && paperness > 0.5) ? 'paper' : 'dark';
+    if (tone !== navTone) { navTone = tone; nav.setAttribute('data-tone', tone); }
+    var solid = sy > VH - 80;
+    if (solid !== navSolid) { navSolid = solid; nav.classList.toggle('solid', solid); }
+    var dy = sy - lastSY; lastSY = sy;
+    var away = navAway;
+    if (!solid || pzOpen) away = false; else if (dy > 4) away = true; else if (dy < -4) away = false;
+    if (away !== navAway) { navAway = away; nav.classList.toggle('away', away); }
+    css(steps, 'opacity', sy < VH * 0.3 ? '1' : '0');
+  }
+
+  // from leaf to lab: one scroll per pair, each plays its film from the plant to the lab
+  var labSec = $('ingredients'), labZone = null, labTop = 0, labH = 0;
+  var LAB = {k:-1, tr:null, since:0, key:''};
+  var labIdx = LAB_IDS.map(sceneIndex);
+  var lpairs = all('.lpair').map(function(el){ return {src:el.querySelector('.lsrc'), dst:el.querySelector('.ldst'), prod:el.querySelector('.lprod')}; });
+  var lstepEls = all('#lsteps i');
+  function labUI(k, phase){
+    lpairs.forEach(function(p, i){
+      var me = i === k;
+      p.src.classList.toggle('on', me && phase > 0);
+      p.src.classList.toggle('dim', me && phase > 1);
+      p.dst.classList.toggle('on', me && phase > 1);
+      p.prod.classList.toggle('on', me && phase > 1);
+    });
+    lstepEls.forEach(function(el, i){ el.classList.toggle('on', i === k); });
+  }
+  function labEnd(k){ var si = labIdx[k]; return si < 0 ? 0 : scenes[si].n - 1; }
+  function labFrame(k, f, alpha, scale){ var si = labIdx[k]; if (si >= 0) drawScene(si, f, alpha, scale); }
+  function renderLab(now, sy){
+    var top = labTop - sy;
+    if (top + labH < 0 || top > VH) { LAB.key = ''; return; }
+    var goal = (labZone && top <= 1) ? nearestStop(labZone, sy) : -1;
+    if (narrow.matches) goal = top > VH * 0.3 ? -1 : Math.max(0, Math.min(3, Math.floor(-top / Math.max(1, labH - VH) * 4)));
+    if (goal !== LAB.k && !LAB.tr) {
+      var fwd = goal > LAB.k;
+      LAB.tr = {a:LAB.k, b:goal, t0:now, dur: goal < 0 ? 600 : (fwd ? 3000 : 1000), fwd:fwd, ui:0};
+      LAB.k = goal; labUI(goal, 0);
+    }
+    var tr = LAB.tr;
+    // a settled pair is a still picture: draw it once
+    var still = !tr && (LAB.k < 0 || now - LAB.since > 7100), key2 = still ? 'k' + LAB.k : '';
+    if (still && key2 === LAB.key && !dirty) { labWant(); return; }
+    LAB.key = key2;
+    C = {cv:lcv, ctx:lctx};
+    lctx.globalAlpha = 1; lctx.fillStyle = '#2B0A08'; lctx.fillRect(0, 0, lcv.width, lcv.height);
+    if (!tr) {
+      if (LAB.k < 0) labFrame(0, 0, 1, 1);
+      else labFrame(LAB.k, labEnd(LAB.k), 1, 1 + 0.025 * ease(clamp((now - LAB.since) / 7000)));
+      labWant();
+    } else {
+      var u = clamp((now - tr.t0) / tr.dur);
+      if (tr.fwd && tr.b >= 0) {
+        var d = 0.2, w = tr.a >= 0 ? ease(ramp(u, 0, d)) : 1;
+        if (tr.a >= 0 && w < 1) {
+          labFrame(tr.a, labEnd(tr.a), 1, 1.025 + 0.02 * w);
+          lctx.fillStyle = '#2B0A08'; lctx.globalAlpha = 0.3 * Math.sin(Math.PI * w); lctx.fillRect(0, 0, lcv.width, lcv.height);
+        }
+        var r0 = d * 0.6, m = easeInOut(ramp(u, r0, 1)), f = m * labEnd(tr.b);
+        labFrame(tr.b, f, w, 1.03 - 0.03 * w);
+        if (labIdx[tr.b] >= 0) ahead(labIdx[tr.b], f, labEnd(tr.b) * dEaseInOut(ramp(u, r0, 1)) * (FR / tr.dur) / (1 - r0) + 0.01);
+        if (tr.ui < 1 && u > 0.08) { tr.ui = 1; labUI(tr.b, 1); }
+        if (tr.ui < 2 && u > 0.84) { tr.ui = 2; labUI(tr.b, 2); }
+      } else {
+        var c = ease(u);
+        if (tr.a >= 0) labFrame(tr.a, labEnd(tr.a), 1, 1);
+        if (tr.b >= 0) labFrame(tr.b, labEnd(tr.b), c, 1); else labFrame(0, 0, c, 1);
+        if (tr.ui < 2 && u > 0.5 && tr.b >= 0) { tr.ui = 2; labUI(tr.b, 1); labUI(tr.b, 2); }
+      }
+      if (u >= 1) { LAB.tr = null; LAB.since = now; }
+    }
+    lctx.globalAlpha = 1;
+    C = {cv:cv, ctx:ctx};
+  }
+  function labWant(){
+    if (LAB.k < 0) { if (labIdx[0] >= 0) want(labIdx[0], 0, 18); return; }
+    if (labIdx[LAB.k] >= 0) want(labIdx[LAB.k], labEnd(LAB.k) - 2, labEnd(LAB.k));
+    if (LAB.k < 3 && labIdx[LAB.k + 1] >= 0) want(labIdx[LAB.k + 1], 0, 18);
+    if (LAB.k > 0 && labIdx[LAB.k - 1] >= 0) want(labIdx[LAB.k - 1], labEnd(LAB.k - 1), labEnd(LAB.k - 1));
+  }
+
+  // three generations, right to left
+  var leg = $('legacy'), track = $('htrack'), hbar = $('hbar'), legDist = 0, legTop = 0, legH = 0, legLive = false;
+  var panels = all('#htrack > .hpanel').map(function(el){
+    return {el:el, left:0, w:0, port:el.querySelector('.gport, .notep > img'), frame:el.querySelector('.gframe'), num:el.querySelector('.gnum'), text:el.querySelector('.gtext, .notep .t')};
+  });
+  function renderLegacy(sy){
+    var top = legTop - sy, vis = !narrow.matches && legDist > 0 && top < VH && top + legH > 0;
+    if (vis !== legLive) { legLive = vis; leg.classList.toggle('live', vis); }
+    if (!vis) return;
+    var x = clamp(-top, 0, legDist), vw = window.innerWidth;
+    css(track, 'transform', 'translate3d(' + (-x).toFixed(1) + 'px,0,0)');
+    panels.forEach(function(pn){
+      var off = pn.left - x;
+      if (off > vw * 1.1 || off < -pn.w * 1.1) return;
+      if (pn.port) css(pn.port, 'transform', 'translate3d(' + (off * 0.12).toFixed(1) + 'px,0,0)');
+      if (pn.frame) css(pn.frame, 'transform', 'translate3d(' + (off * 0.2).toFixed(1) + 'px,0,0)');
+      if (pn.num) css(pn.num, 'transform', 'translate3d(' + (off * -0.15).toFixed(1) + 'px,0,0)');
+      if (pn.text) css(pn.text, 'transform', 'translate3d(' + (off * 0.25).toFixed(1) + 'px,0,0)');
+    });
+    css(hbar, 'transform', 'scaleX(' + (x / legDist).toFixed(4) + ')');
+  }
+
+  // skin, up close: each new picture slides in from the left behind a brass edge (transforms only, nothing repaints)
+  var skin = $('skin'), sedge = $('sedge'), sLayers = all('#skin .slayer'), sImgs = sLayers.map(function(l){ return l.querySelector('img'); }), sItems = all('#skin .sitem');
+  var skinTop = 0, skinH = 0, sfW = 0, skinActive = -1;
+  function renderSkin(sy){
+    if (narrow.matches) return;
+    var top = skinTop - sy; if (top > VH || top + skinH < 0) return;
+    var q = clamp(-top / (skinH - VH));
+    var w = [1, ease(ramp(q, 0.04, 0.5)), ease(ramp(q, 0.54, 1))];
+    var z = [ease(ramp(q, -0.2, 0.4)), ease(ramp(q, 0.1, 0.9)), ease(ramp(q, 0.5, 1.2))];
+    for (var i = 0; i < 3; i++) {
+      var hide = (1 - w[i]) * 100;
+      if (i) css(sLayers[i], 'transform', 'translate3d(' + (-hide).toFixed(3) + '%,0,0)');
+      css(sImgs[i], 'transform', 'translate3d(' + hide.toFixed(3) + '%,0,0) scale(' + (1.06 - 0.06 * z[i]).toFixed(4) + ')');
+    }
+    var edge = (w[1] > 0 && w[1] < 1) ? w[1] : (w[2] > 0 && w[2] < 1) ? w[2] : -1;
+    css(sedge, 'opacity', edge < 0 ? '0' : '1');
+    if (edge >= 0) css(sedge, 'transform', 'translate3d(' + (edge * sfW).toFixed(1) + 'px,0,0)');
+    var active = q < 0.27 ? 0 : q < 0.77 ? 1 : 2;
+    if (active !== skinActive) {
+      skinActive = active;
+      sItems.forEach(function(it, i){ it.classList.toggle('on', i === active); it.querySelector('i').style.transform = 'scaleY(' + (i <= active ? 1 : 0) + ')'; });
+    }
+  }
+
+  // the footage is 1280 px wide: never draw the canvas with more pixels than that, and let the GPU enlarge it
+  function fitCanvas(c, g, SRC_W, SRC_H){
+    var cw = c.clientWidth || 1, ch = c.clientHeight || 1, dpr = window.devicePixelRatio || 1;
+    var s = Math.min(dpr, 1.12 / Math.max(cw / SRC_W, ch / SRC_H));
+    var W = Math.round(cw * s), H = Math.round(ch * s);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
+  }
+  // between two chapters, stop on every section that sits in the gap (centred), so nothing is carried past unseen
+  var pageSecs = all('section').filter(function(el){ return el.parentNode === labSec.parentNode; });
+  function bridge(a, b){
+    var stops = [a];
+    pageSecs.forEach(function(el){
+      var t = el.offsetTop, h = el.offsetHeight;
+      if (t >= a + VH - 2 && t + h <= b + VH + 2) { var y = h < VH ? t + h / 2 - VH / 2 : t; if (y > a + 40 && y < b - 40) stops.push(y); }
+    });
+    stops.push(b);
+    return {start:a, end:b, dur:1150, stops:stops};
+  }
+  function layout(){
+    VH = window.innerHeight;
+    fitCanvas(cv, ctx, 1920, 1080); fitCanvas(lcv, lctx, 1920, 1080); fitCanvas(pcv, pctx, 1920, 1080); pctx.imageSmoothingQuality = 'high'; P.key = '';
+    layoutShelf();
+    zones = [];
+    if (narrow.matches) { leg.style.height = ''; legDist = 0; track.style.transform = ''; track._c_transform = ''; labZone = null; }
+    else {
+      legDist = Math.max(0, track.scrollWidth - window.innerWidth); leg.style.height = Math.round(VH + legDist) + 'px';
+    }
+    labTop = labSec.offsetTop; labH = labSec.offsetHeight;
+    legTop = leg.offsetTop; legH = leg.offsetHeight;
+    skinTop = skin.offsetTop; skinH = skin.offsetHeight;
+    sfW = sLayers.length ? sLayers[0].parentNode.clientWidth : 0;
+    panels.forEach(function(pn){ pn.left = pn.el.offsetLeft; pn.w = pn.el.offsetWidth; });
+    if (!narrow.matches) {
+      var lbe = labTop + labH - VH;
+      labZone = {start:labTop, end:lbe, dur:1100, busy:function(){ return !!LAB.tr && performance.now() - LAB.tr.t0 < LAB.tr.dur * 0.7; }, stops:[0,1,2,3].map(function(k){ return labTop + (lbe - labTop) * k / 3; })};
+      var le = legTop + legDist, se = skinTop + skinH - VH;
+      var legZone = {start:legTop, end:le, dur:1150, stops:panels.map(function(p){ return legTop + Math.min(p.left, legDist); })};
+      var skinZone = {start:skinTop, end:se, dur:1050, stops:[skinTop, skinTop + (se - skinTop) / 2, se]};
+      [bridge(0, labTop), labZone, bridge(lbe, legTop), legZone, bridge(le, skinTop), skinZone].forEach(function(z){ if (z.end - z.start > 4) zones.push(z); });
+    }
+    docH = document.documentElement.scrollHeight;
+    dirty = true; filmKey = ''; LAB.key = '';
+  }
+  layout();
+  var relayout = 0;
+  function queueLayout(){ if (!relayout) relayout = requestAnimationFrame(function(){ relayout = 0; layout(); }); }
+  window.addEventListener('resize', queueLayout);
+  window.addEventListener('load', queueLayout);
+  if (window.ResizeObserver) new ResizeObserver(queueLayout).observe(document.body);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueLayout);
+
+  /* ================= one loop ================= */
+  var lastT = 0;
+  function frame(now){
+    var dt = Math.min(64, now - (lastT || now)); lastT = now;
+    stepScroll(dt || 16.7);
+    // a step asked for while a chapter was busy plays once it is free
+    if (!SC.mode) for (var qi = 0; qi < zones.length; qi++) {
+      var qz = zones[qi];
+      if (qz.queue && !(qz.busy && qz.busy())) {
+        var qd = qz.queue, yy = window.scrollY; qz.queue = 0;
+        var nz = zoneFor(yy, qd); if (nz) stepZone(nz, qd, yy);
+      }
+    }
+    var sy = SC.mode ? SC.y : window.scrollY;
+    if (sy < VH) { renderFilm(now); renderProducts(now); } else pauseWorlds();
+    navUpdate(sy);
+    renderLab(now, sy); renderLegacy(sy); renderSkin(sy);
+    dirty = false;
+    requestAnimationFrame(frame);
+  }
+  overlays(0); markSteps(0);
+  setTimeout(function(){ dna.classList.add('drawn'); }, 200);
+  requestAnimationFrame(frame);
+
+
+  /* ================= store: product pages, bag, waitlist ================= */
+  var STORE = {cleanser:'cleanser', serum:'serum', sunscreen:'spf', spf:'spf', night:'night', nightcream:'night', ritual:'ritual'};
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-open]');
+    if (!t) return;
+    e.preventDefault(); location.href = 'product.html?p=' + (STORE[t.getAttribute('data-open')] || 'serum');
+  });
+  var bagBtn = $('bag');
+  function bagLabel(){ bagBtn.textContent = 'Bag (' + LUM.cart.count() + ')'; }
+  LUM.onCart(bagLabel); bagLabel();
+  function locked(){ return document.documentElement.classList.contains('lock'); }
+  window.__lumLocked = locked;
+
+  /* ================= waitlist ================= */
+  $('early').addEventListener('submit', function(e){
+    e.preventDefault();
+    var val = $('contact').value.trim(), msg = $('msg');
+    if (!val) { msg.textContent = 'Enter an email address or a WhatsApp number.'; return; }
+    var list = LUM.store.get('lum_news', []); if (list.indexOf(val) < 0) list.push(val); LUM.store.set('lum_news', list);
+    msg.textContent = 'You are on the list.';
+    $('env').classList.add('open');
+  });
+})();
+</script>
+</body>
+</html>

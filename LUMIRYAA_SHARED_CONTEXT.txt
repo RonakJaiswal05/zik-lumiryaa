@@ -1,0 +1,72 @@
+LUMIRYAA - SHARED CONTEXT FOR EVERY LUMIRYAA CHAT
+Updated 25 Nov 2026, 15:45 IST. Read this before doing any Lumiryaa work. Check Downloads\Lumiryaa_Mockups\_HUB\ for the newest copy.
+
+WHO / WHAT
+- Ronak (Zik Digital) is making product mockups, 3D renders and the e-commerce website for Lumiryaa, a premium Indian skincare brand.
+- Client contact: Abhinn Mittal (WhatsApp group "LUMIRYAA x ZIK"). Client feedback on 25 Nov: about 90% approved; they also want to plan a real shoot later.
+
+THE CHATS AND THEIR ROLES
+- "Product mockups generation" = COORDINATOR. Owns the 3D models and the render kit, merges every change, integrates outputs, and builds the client delivery folder.
+- "Skincare website bathroom shelf concept" = WEBSITE. Shopify build: one product world per scroll, then the ritual shelf. Uses the 3D turntables for "drag the product to turn it".
+- "Lumiryaa 3D turntable render" chats = RENDER WORKERS. They run the kit exactly as given and save outputs to the agreed folders.
+- RULE: a worker never changes a model, texture, lighting or setting on its own. Shape/colour changes go to the coordinator, which issues a new kit version, so the products never drift apart between chats.
+
+APPROVED PRODUCT SPECS (client, 25 Nov - these override earlier mockups)
+1. Velvet Radiance Serum 30 ml - matte red colour-coated glass bottle, broad flat shoulder, chrome collar seated on the shoulder, slim white bulb.
+2. Velvet Melt Cleanser 50 g - matte printed tube, glossy same-red flip-top cap. Shape = the cleanser in the lifestyle/terrace mockup (client: "perfect"). Ribbed crimp 5 mm (Ronak, 25 Nov).
+3. Radiance Veil Moisturiser + Sunscreen SPF 50, 50 g - FLAT tube, matte finish, glossy flat-oval screw cap narrower than the tube (client reference: orange flat tube).
+   Crimp = 6 mm pressed seal, the tube flattens into it with no step, fine HORIZONTAL lines, plain strip on top (Ronak, 25 Nov). Slightly deeper print red, deeper lacquer-red cap.
+4. Repair & Reset Night Cream 50 g - FROSTED coloured (red) GLASS jar, text printed directly on the glass, MATTE cap in the same colour (client reference: green frosted jar). Jar proportions = the approved ChatGPT jar.
+- All label text comes from the real print artwork. Never retype or AI-generate label text.
+
+3D RENDER KIT
+- Current version: Downloads\Lumiryaa_Mockups\Lumiryaa_3D_Render_Kit_v5.zip (v4 and older are superseded - do not use). Unzip to / -> /home/claude/v3 (scripts), /home/claude/b3d/tex (artwork).
+- bash /home/claude/v3/run_set.sh <serum|cleanser|moisturiser> <jobs>   jobs: web, angles, pack, spin360
+  web     = transparent 72-frame website turntable (PNG + WebP + poster, zipped)
+  angles  = 3 extra packshots, 2000 px: three-quarter (q), back, high
+  pack    = front packshot, 2000 px          spin360 = 180-frame cream-studio 360 video
+- The night cream (frosted glass) is rendered only by the coordinator, using a fast glass-pass method.
+
+FOLDERS (C:\Users\HP\Downloads\)
+- Lumiryaa_Final\ and Lumiryaa_Final.zip = CLIENT DELIVERY
+  01_3D_Packshots, 02_360_Videos, 03_3D_Range_Film (empty, Ronak fills it), 04_Lifestyle_Mockups, 05_Carton_Mockups
+- Lumiryaa_Mockups\ = working files
+  06_Videos\v3, 06_Videos\v4 = 360 videos      07_Web_3D = website turntables
+  08_Angle_Packshots = extra-angle packshots   gpt_refs_v3 = references for ChatGPT edits
+  _HUB\ = this file + status\ (one text file per finished task)
+
+HOW CHATS REPORT (so Ronak never has to relay)
+- When a task finishes, save the outputs to the folder above, then write
+  Downloads\Lumiryaa_Mockups\_HUB\status\<product>_<task>.txt with: what finished, file names, any problem.
+- The coordinator checks _HUB\status and the output folders and integrates everything itself.
+
+WEBSITE INTEGRATION (for the website chat)
+- 07_Web_3D\Lumiryaa_Web3D_<product>.zip: 72 frames, 5 degrees per frame, linear, loops; 1200x1600 (jar 1600x1200);
+  transparent background with the real soft contact shadow in alpha (drop the CSS drop-shadow); same camera height
+  and lighting for all four; png\ masters, webp\ for the site, poster.webp = front view.
+- Use for the "drag the product to turn it" step in each product world. Frame 0 / the poster also works as the shelf cutout.
+
+OPEN ITEMS
+- 5 lifestyle images still show the old round SPF tube / opaque jar (Lumiryaa_Final.zip -> 04_Lifestyle_Mockups\_pending_update_old_SPF_and_jar).
+  They need a ChatGPT edit (Chrome extension) or Ronak runs the prompts given in the coordinator chat (refs in gpt_refs_v3).
+- Artwork typos to flag to the client: "1st Floor" (twice), "below30° C", "eyes. . Daily", "clean , slightly", "N-Acetylcysteine,Tranexamic".
+- Serum and SPF carton lids hinge on the back panel per the dieline, so the top flap reads upside down from the front.
+
+
+WEBSITE STATUS (7 Dec 2026, read this before any website / Shopify work)
+- Approved design is live: https://claude.ai/artifact/Gsq7st3nSHn8dEWMh31PKj (version 1796625359-582f).
+- Full website package (29 pages incl. Founders + Journal with 7 articles, Shopify build prompt):
+  C:\Users\HP\OneDrive\Desktop\ZIK\lumiryaa (START_HERE.txt first).
+- Shopify development starts from this design. Full handoff: _HUB\LUMIRYAA_WEBSITE_HANDOFF.txt
+  (page by page flow, prices, fonts, colours, assets, Shopify mapping, open questions).
+- Full site source (HTML/CSS/JS, images, frame sequences, videos): _HUB\website_source_7Dec\
+  Edit home.src.html, then build_index.py builds index.html (paths inside point to the old workspace).
+- Rejected and reverted, do not bring back: 6 Dec redesign (fast banner, bare-shouldered model,
+  vortex worlds, new product page) and the red wall behind the banner model.
+- Keep: off-white paper-tear banner, DNA + flower printed into the paper, transitions between worlds,
+  family-album legacy section, no black backgrounds behind products, exact Lumiryaa red + cream,
+  nothing that looks AI-generated, model never looks bare.
+- Open question: legacy shows three generations (grandfather / father / Abhinn & Vedant), but the
+  2 Dec brief says no grandfather. Confirm with Abhinn.
+- On hold: product videos made from the real mockups (Veo in Flow). Needs Ronak to sign in to the
+  1,050-credit Flow account and upload Downloads\lum_start_*.jpg.

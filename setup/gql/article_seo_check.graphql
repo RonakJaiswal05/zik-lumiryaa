@@ -1,0 +1,9 @@
+query ArticleSeoCheck {
+  articles(first: 10, query: "blog_title:Journal") {
+    nodes {
+      handle
+      summary
+      seo: metafield(namespace: "global", key: "description_tag") { value }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Help and FAQ | Lumiryaa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="help">
+<div id="hdr"></div>
+<main class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="index.html">Home</a> / Help</p><h1>How can we help?</h1><p>Orders, delivery, returns and how to use each step. If you cannot find an answer, write to us.</p></header>
+  <div class="help">
+    <nav aria-label="Help topics"><a href="#shipping">Delivery</a><a href="#returns">Returns</a><a href="#payments">Payments</a><a href="#faq">Using the ritual</a><a href="#contact">Contact</a></nav>
+    <div>
+      <section id="shipping"><span class="draft">Draft: Lumiryaa to confirm the delivery terms</span><h2>Delivery</h2>
+        <p data-t="ship"></p><p>Orders ship across India. You get a tracking link by email and WhatsApp as soon as your parcel leaves us.</p></section>
+      <section id="returns"><span class="draft">Draft: Lumiryaa to confirm the returns terms</span><h2>Returns</h2>
+        <p data-t="ret"></p><p>If anything arrives damaged or wrong, write to us with your order number and a photo within 48 hours and we will replace it.</p></section>
+      <section id="payments"><h2>Payments</h2><p>Pay with UPI, credit or debit card, net banking, wallets, or cash on delivery. Card and UPI payments are handled on the payment provider's secure page; we never see or store your card details.</p></section>
+      <section id="faq"><h2>Using the ritual</h2><div class="qa" data-faq></div></section>
+      <section id="contact"><h2>Contact</h2>
+        <div class="cards2"><a data-mail><span class="fine">Email</span><b></b></a><a data-tel><span class="fine">Phone and WhatsApp</span><b></b></a></div>
+        <form data-contact><label class="fld">Name<input name="name" required autocomplete="name"></label><label class="fld">Email<input name="email" type="email" required autocomplete="email"></label><label class="fld full">Order number, if you have one<input name="order"></label><textarea name="msg" required aria-label="Your message" placeholder="How can we help?"></textarea><button class="btn" type="submit">Send message</button><p class="fine" data-cmsg style="grid-column:1/-1"></p></form>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, C = L.CONFIG, P = L.PRODUCTS, $ = L.$;
+  $('[data-t="ship"]').textContent = 'Standard delivery is free on orders above ' + L.money(C.freeShipFrom) + ' and ' + L.money(C.standardShip) + ' below that. Express delivery is ' + L.money(C.expressShip) + ' where the courier offers it. Cash on delivery is available.';
+  $('[data-t="ret"]').textContent = 'Unopened products in their original packaging can be returned within ' + C.returnsDays + ' days of delivery. For hygiene reasons, opened skincare cannot be returned unless it arrived damaged or wrong.';
+  var m = $('[data-mail]'); m.href = 'mailto:' + C.care.email; m.querySelector('b').textContent = C.care.email;
+  var t = $('[data-tel]'); t.href = 'tel:' + C.care.tel; t.querySelector('b').textContent = C.care.phone;
+  var faq = [['In what order do I use the four steps?', 'Cleanse with Velvet Melt, treat with Velvet Radiance, protect with Radiance Veil in the morning, and repair with Repair & Reset at night.']];
+  L.ORDER.forEach(function(k){ P[k].faq.forEach(function(q){ faq.push([P[k].short + ': ' + q[0], q[1]]); }); });
+  $('[data-faq]').innerHTML = faq.map(function(q){ return '<div class="acc"><button type="button" aria-expanded="false">' + L.esc(q[0]) + '</button><div><p>' + L.esc(q[1]) + '</p></div></div>'; }).join('');
+  $('[data-contact]').addEventListener('submit', function(e){ e.preventDefault(); $('[data-cmsg]').textContent = 'Thank you. Preview store: messages are not sent yet. Until launch, please write to ' + C.care.email + '.'; this.reset(); });
+})();
+</script>
+</body>
+</html>

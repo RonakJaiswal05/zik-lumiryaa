@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track your order | Lumiryaa</title>
+<meta name="description" content="Enter your order number to see where your parcel is.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="track-order">
+<div id="hdr"></div>
+<main class="pol">
+  <header class="pol-h wrap"><p class="crumbs"><a href="index.html">Home</a> / Track order</p><h1>Track your order</h1><p class="pol-lede">Enter your order number to see where your parcel is.</p></header>
+  <div class="pol-body wrap"><article class="pol-art"><form class="trk" data-track><label>Order number<input name="o" required placeholder="LUM-10245"></label><label>Phone or email used at checkout<input name="w" required></label><button class="btn" type="submit">Track order</button></form>
+<div class="trk-out" data-trackout role="status"></div>
+<p class="fine">You can also use the tracking link we send by SMS, email and WhatsApp when your order ships.</p></article></div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>document.querySelector('[data-track]').addEventListener('submit',function(e){e.preventDefault();var o=e.target.o.value.trim();var last=null;try{last=JSON.parse(localStorage.getItem('lum_last_order')||'null')}catch(x){}var out=document.querySelector('[data-trackout]');if(last&&last.id&&last.id.toUpperCase()===o.toUpperCase()){out.innerHTML='<ol class="trk-steps"><li class="on"><b>Order placed</b><span>'+new Date(last.at).toLocaleDateString('en-IN')+'</span></li><li><b>Packed</b><span>Same or next working day</span></li><li><b>Shipped</b><span>Tracking link by SMS</span></li><li><b>Delivered</b><span>3 to 6 working days</span></li></ol>'}else{out.innerHTML='<p>We could not find that order on this device. Live tracking appears here once the store is connected to the courier; until then, write to care@lumiryaa.com.</p>'}});</script>
+</body>
+</html>

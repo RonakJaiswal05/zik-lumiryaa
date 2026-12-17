@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop all | Lumiryaa</title>
+<meta name="description" content="Shop the Lumiryaa range: Velvet Melt Cleanser, Velvet Radiance Serum, Radiance Veil SPF 50 PA+++ and Repair & Reset Night Cream, or all four as the Ritual.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="shop">
+<div id="hdr"></div>
+<main class="wrap">
+  <header class="pg-h">
+    <p class="crumbs"><a href="index.html">Home</a> / Shop</p>
+    <h1>Shop the ritual</h1>
+    <p>Four steps, one Ayurvedic ingredient and one clinical active in each, at doses printed on the pack. Buy a step, or all four together and save.</p>
+  </header>
+  <div class="filt">
+    <div class="chips" role="group" aria-label="Filter by step" data-filter>
+      <button class="chip" type="button" aria-pressed="true" data-f="all">All</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="cleanse">Cleanse</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="treat">Treat</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="protect">Protect</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="repair">Repair</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="set">Sets</button>
+    </div>
+    <label>Sort <select data-sort><option value="order">Ritual order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+  </div>
+  <div class="shop-grid" data-grid></div>
+
+  <section class="cmp" aria-labelledby="h-cmp">
+    <div class="sec-h"><div><h2 id="h-cmp">Which step does what</h2><p>Every product works on its own. Used in order, each one prepares skin for the next.</p></div></div>
+    <table data-cmp></table>
+  </section>
+  <div style="height:96px"></div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, P = L.PRODUCTS, $ = L.$, $$ = L.$$;
+  var grid = $('[data-grid]');
+  grid.innerHTML = L.ORDER.map(function(k){ return L.cardHTML(k, {btn:true}); }).join('') + L.cardHTML('ritual');
+  var f0 = (location.hash || '').slice(1);
+  function filter(f){
+    $$('[data-filter] .chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.f === f ? 'true' : 'false'); });
+    $$('.card', grid).forEach(function(c){ c.classList.toggle('hide', f !== 'all' && c.dataset.step !== f); });
+  }
+  $('[data-filter]').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (b) filter(b.dataset.f); });
+  if (f0) filter(f0);
+  $('[data-sort]').addEventListener('change', function(){
+    var m = this.value, cards = $$('.card:not(.set)', grid);
+    cards.sort(function(a, b){ return m === 'low' ? a.dataset.price - b.dataset.price : m === 'high' ? b.dataset.price - a.dataset.price : a.dataset.order - b.dataset.order; });
+    cards.forEach(function(c){ grid.insertBefore(c, grid.querySelector('.card.set')); });
+  });
+  var rows = [['Step', function(p){ return p.step + ', ' + p.verb.toLowerCase(); }], ['What it is', function(p){ return p.kind; }], ['Key actives', function(p){ return p.actives; }], ['Best for', function(p){ return p.concern.join(', '); }], ['Size', function(p){ return p.size; }], ['Price', function(p){ return L.money(p.price); }]];
+  $('[data-cmp]').innerHTML = '<thead><tr><th></th>' + L.ORDER.map(function(k){ return '<th><a href="' + L.url(k) + '" style="text-decoration:none">' + L.esc(P[k].short) + '</a></th>'; }).join('') + '</tr></thead><tbody>' +
+    rows.map(function(r){ return '<tr><th scope="row">' + r[0] + '</th>' + L.ORDER.map(function(k){ return '<td>' + L.esc(r[1](P[k])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
+})();
+</script>
+</body>
+</html>

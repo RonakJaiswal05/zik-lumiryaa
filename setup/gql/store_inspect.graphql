@@ -1,0 +1,19 @@
+query StoreInspect {
+  shop {
+    name
+    email
+    myshopifyDomain
+    primaryDomain { host url }
+    currencyCode
+    ianaTimezone
+    plan { publicDisplayName partnerDevelopment }
+    customerAccountsV2 { customerAccountsVersion }
+  }
+  products(first: 50) { nodes { id handle title status totalInventory } }
+  collections(first: 25) { nodes { id handle title } }
+  pages(first: 50) { nodes { id handle title templateSuffix } }
+  blogs(first: 10) { nodes { id handle title articlesCount { count } } }
+  themes(first: 20) { nodes { id name role } }
+  menus(first: 20) { nodes { id handle title } }
+  publications(first: 25) { nodes { id catalog { title } } }
+}

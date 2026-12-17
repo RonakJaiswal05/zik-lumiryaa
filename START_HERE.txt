@@ -1,0 +1,18 @@
+LUMIRYAA WEBSITE: START HERE  (updated 7 Dec 2026)
+
+Live prototype (approved design): https://claude.ai/artifact/Gsq7st3nSHn8dEWMh31PKj
+
+What's in this folder
+1. SHOPIFY_BUILD_PROMPT.txt: paste this into whoever or whatever builds the Shopify theme.
+2. LUMIRYAA_WEBSITE_HANDOFF.txt: page-by-page flow, prices, fonts, colours, assets, Shopify mapping,
+   open questions. The updates at the bottom are the newest.
+3. LUMIRYAA_SHARED_CONTEXT.txt: brand rules, what's approved, what was rejected.
+4. website_source\: the complete prototype. Open index.html through a local server
+   (in this folder: python -m http.server 8766, then http://localhost:8766/index.html).
+   - home.src.html is the homepage source; build_index.py turns it into index.html
+     (its paths point to the old build machine; adjust them before running).
+   - assets\data.js holds all product copy, prices, ingredients, FAQs and store settings.
+   - seq\ = scroll-film frame bundles, vid\ = product-world videos (_m = mobile), img\ = all images.
+
+Pages (29): home, shop, product (5 variants), story, founders, ingredients, journal + 7 articles,
+help/FAQ, contact, track order, cart, checkout, order placed, account, 6 policy pages, policies index, 404.

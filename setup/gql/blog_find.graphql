@@ -1,0 +1,3 @@
+query BlogFind($q: String!) {
+  blogs(first: 1, query: $q) { nodes { id handle articles(first: 50) { nodes { id handle } } } }
+}

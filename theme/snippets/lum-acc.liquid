@@ -1,0 +1,10 @@
+{%- doc -%}
+  Accordion row, as the prototype's acc() helper. Opened and closed by assets/lum-site.js.
+  @param {string} title - Button label
+  @param {string} body - Panel HTML, or plain text when para is true
+  @param {boolean} [open] - Start open
+  @param {boolean} [para] - Escape body and wrap it in a paragraph
+  @example
+  {% render 'lum-acc', title: 'How to use', body: product.metafields.lumiryaa.how_to_use.value, para: true %}
+{%- enddoc -%}
+<div class="acc{% if open %} on{% endif %}"><button type="button" aria-expanded="{% if open %}true{% else %}false{% endif %}">{{ title | escape }}</button><div>{% if para %}<p>{{ body | escape }}</p>{% else %}{{ body }}{% endif %}</div></div>

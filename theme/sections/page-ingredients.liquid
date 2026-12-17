@@ -1,0 +1,57 @@
+{%- comment -%}
+  Ingredients ("From leaf to lab"), from the prototype's ingredients.html: one block per ritual step,
+  read from the lumiryaa.* product metafields.
+{%- endcomment -%}
+<div class="wrap">
+  <header class="pg-h">
+    <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Ingredients</p>
+    <h1>{{ section.settings.heading | escape }}</h1>
+    <p>{{ section.settings.intro | escape }}</p>
+  </header>
+  <div data-ing>
+    {%- for i in (1..4) -%}
+      {%- for p in collections.all.products -%}
+        {%- assign m = p.metafields.lumiryaa -%}
+        {%- if m.step.value == i and m.key.value != 'ritual' -%}
+          {%- liquid
+            assign k = m.key.value
+            assign ay = m.ayurveda_active.value
+            assign ay_dose = ay | split: ' ' | first
+            assign ay_name = ay | remove_first: ay_dose | strip
+            assign cl = m.clinical_active.value
+            assign cl_dose = cl | split: ' ' | first
+            assign cl_name = cl | remove_first: cl_dose | strip
+            assign tx = m.texture_image.value | append: '.webp'
+          -%}
+          <section class="ing" id="{{ k }}">
+            <div class="ing-m"><img src="{{ tx | asset_url }}" alt="" loading="lazy" width="800" height="800"><p class="eyebrow">Step {{ m.step.value }}, {{ m.verb.value | downcase }}</p><h2>{{ m.short_name.value | escape }}</h2><p style="color:var(--muted)">{{ m.actives.value | escape }}</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">{% if p.available %}<button class="btn sm" type="button" data-add="{{ k }}">Add, {% render 'lum-inr', n: p.selected_or_first_available_variant.price, cents: true %}</button>{% endif %}<a class="btn ghost sm" href="{{ p.url }}">Details<span class="vh"> of {{ p.title | escape }}</span></a></div></div>
+            <div><div class="ing-l">
+              <div><span class="k">Ayurveda, {{ ay_dose }}</span><b>{{ ay_name | escape }}</b><span>{{ m.ayurveda_note.value | escape }}</span></div>
+              <div><span class="k">Clinical, {{ cl_dose }}</span><b>{{ cl_name | escape }}</b><span>{{ m.clinical_note.value | escape }}</span></div>
+              {%- for d in m.does.value -%}
+                {%- if d[0] != ay_name and d[0] != cl_name -%}
+                  {%- assign first = d[1] | slice: 0 | upcase -%}{%- assign rest = d[1] | slice: 1, 1000 -%}
+                  <div><span class="k">Also inside</span><b>{{ d[0] | escape }}</b><span>{{ first }}{{ rest | escape }}.</span></div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            {%- capture inci -%}<p class="inci" style="font-size:13px;line-height:1.7">{{ m.ingredients.value | escape }}</p>{%- endcapture -%}
+            <div style="margin-top:12px">{% render 'lum-acc', title: 'Full ingredient list', body: inci %}</div></div>
+          </section>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </div>
+  <div style="height:72px"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Ingredients",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "From leaf to lab" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Each step pairs one Ayurvedic ingredient with one clinical active, at the dose printed on the front of the pack. Below is what every key ingredient does, in the words on our packs, and the full ingredient list of each product." }
+  ]
+}
+{% endschema %}

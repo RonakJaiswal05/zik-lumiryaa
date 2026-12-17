@@ -1,0 +1,15 @@
+{%- comment -%}
+  Any page without its own template: title and the page content, in the policy pages' reading width.
+{%- endcomment -%}
+<div class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p><h1>{{ page.title | escape }}</h1>{%- if page.metafields.lumiryaa.lede.value != blank -%}<p>{{ page.metafields.lumiryaa.lede.value | escape }}</p>{%- endif -%}</header>
+  <div class="rte pg-body">{{ page.content }}</div>
+  <div style="height:96px"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": []
+}
+{% endschema %}

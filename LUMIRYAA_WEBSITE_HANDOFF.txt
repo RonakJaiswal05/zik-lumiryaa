@@ -1,0 +1,139 @@
+LUMIRYAA WEBSITE - HANDOFF FOR THE SHOPIFY BUILD
+Updated 7 Dec 2026. Read this before any Lumiryaa website / Shopify work. Newest copy lives in Downloads\Lumiryaa_mockups\_HUB\.
+
+1. WHAT IS APPROVED (build exactly this)
+- Live design: https://claude.ai/artifact/Gsq7st3nSHn8dEWMh31PKj (version of 7 Dec 2026).
+- Full source of that design: Lumiryaa_Website_Source_7Dec.zip (same folder). Open index.html through a local server
+  (e.g. "python -m http.server" inside the unzipped folder); file:// will not load the frame bundles.
+- 6 Dec 2026: a full redesign (new fast tear banner, effect-loop product worlds, new product page, red behind the model)
+  was REJECTED and reverted. Do not reuse it. The approved base is the 27 Nov design + the 7 Dec legacy section.
+- Ronak's standing calls: keep the off-white paper-tear banner and the transitions between worlds; no black-looking
+  backgrounds behind products; model must never look bare/naked; product showcase must aim at Flux Theory level;
+  always the exact Lumiryaa red and cream; nothing should look AI-generated; never fabricate reviews/testimonials.
+
+2. HOMEPAGE FLOW (index.html, built from home.src.html by build_index.py, which injects the SEQ frame data)
+ State machine, one scroll = one state on desktop; swipes on phones. Nav: Shop, The ritual, Ingredients, Our story, search, account, Bag (n).
+  0  Off-white paper with "Skinimalism." (DNA strand + saffron line art). Scroll tears it.
+  1  Peek: model's face through the hole. "Four products. Nothing extra." + Shop the ritual.
+  2  Paper falls, model in red sweater. "Knowledge became science. Science became care."
+  3-6  One product world each (cleanser, serum, SPF, night cream): looping video of the product with its texture effect
+       on the red Ayurveda+lab backdrop (red plaster, jaali sunlight, brass mortar/copper lota/saffron left, lab glass right,
+       oak counter). Right side: chips with actives (e.g. 2% Neem, 5% Niacinamide), name, size, price, Add to bag,
+       View details. Left: step label + big product name + 3 benefits. Progress dots on the right.
+  7  Ritual shelf (client-approved): 4 cutouts on a shelf, labels Cleanse/Treat/Protect/Repair with prices, click = product.
+ Then normal scroll:
+  - From leaf to lab: 4 pairs (Neem>Niacinamide, Kumkumadi/Saffron>Cica exosomes, Amla>SPF, Saffron>Retinol), each a short
+    film leaf->lab frame bundle (seq/lab1-4) scrubbed on arrival; pill "Together in <product>" links to the product.
+  - Voices: "For skin that tells your story." 3 polaroid PLACEHOLDERS (no fake reviews) + "Be in the first batch".
+  - LEGACY (redesigned 7 Dec, "the family album"): horizontal right-to-left on scroll over the red lab backdrop.
+      Intro: "Three generations of care" + mantra row ज्ञानं Knowledge / विज्ञानं Science / निखारः Radiance mapped to
+      grandfather / father / Abhinn & Vedant. Then one panel per generation: taped archival print (real family photo,
+      cream border, caption), "Generation I/II/III" + the Devanagari word, name, object (law ledger / dermatologist's
+      desk / formulation notebook, line icon), 2 story lines, pull quote; giant outlined Devanagari word in the back;
+      gold timeline with I/II/III nodes. Then "What they decided" (3 columns: The law / The clinic / The notebook),
+      brand film placeholder (family photo poster, "Filmed at the shoot"), founder note "This moment is yours." signed
+      Abhinn & Vedant, Co-founders (DRAFT until the founders send their own words). Phones: stacked vertically.
+      NOTE: the 2 Dec social brief says "no grandfather" in Abhinn's founder story. The website still shows 3 generations
+      (from the 25 Nov transcript + the real grandfather photo they sent). Confirm with Abhinn before launch.
+  - Skin, up close (Touch/Glow swapped per transcript), waitlist with envelope + wax seal (pre-launch), newsletter,
+    footer = black gradient + big LUMIRYAA wordmark (L crop fixed 6 Dec), social links.
+
+3. STORE PAGES (all in the zip, shared assets/site.js + assets/data.js + assets/core.css + assets/site.css)
+ shop.html, product.html?p=cleanser|serum|spf|night|ritual (3D drag spin from seq/p_*.b.webp + seq/spin.json,
+ gallery, buy box, ritual upsell, accordions, sticky buy bar), cart.html, checkout.html (demo only), order.html,
+ story.html, ingredients.html, help.html, account.html, legal.html, plus policy pages written 6 Dec (drafts for the
+ client's lawyer): privacy.html, terms.html, refund-policy.html, shipping-policy.html, cookie-policy.html,
+ disclaimer.html, contact.html, track-order.html, 404.html. On Shopify most of these become Shopify Policies/pages.
+
+4. PRODUCTS (source: printed packs; label text must always come from the real artwork)
+ 1 Velvet Melt Cleanser 50 g        Rs 599   5% Niacinamide + 2% Neem; clear gel that turns milky (no foam)
+ 2 Velvet Radiance Serum 30 ml      Rs 999   4% Kumkumadi + 1% Cica exosomes (+ saffron)
+ 3 Radiance Veil Moisturiser + Sunscreen SPF 50 PA+++ 50 g  Rs 799  (Amla, Hibiscus, Beta-glucan)
+ 4 Repair & Reset Night Cream 50 g  Rs 1,499 0.3% Retinol + 2% Saffron (not for pregnancy/breastfeeding)
+ The Ritual (all four)              Rs 3,649 instead of Rs 3,896, ships free
+ Full INCI, directions, precautions, storage, FAQs, benefits: assets/data.js (PRODUCTS). Each product has its own
+ signature fragrance (founders care a lot). Marketed by TASV Cosmeceuticals Pvt. Ltd., 629-B, 1st Floor, Shastri Nagar,
+ Dadabari, Kota, Rajasthan 324009. Launch: 31 Dec 2026.
+ TO CONFIRM WITH CLIENT: prices vs MRP, free delivery from Rs 999, standard Rs 79, express Rs 149, 7-day returns on
+ sealed packs, care@lumiryaa.com, +91 79764 25348, grievance officer name, GSTIN/CIN.
+
+5. BRAND
+ Red #A62825 family (exact client shades), cream/ivory, brass/sun #F0C98A accents. Fonts: Marcellus (display),
+ Aspekta 400/500/600 (body), Deva (Devanagari) - all in fonts\. Mantra: ॥ ज्ञान विज्ञान निखारः ॥ (Knowledge, Science, Radiance).
+ Lines: "Skinimalism.", "Four products. Nothing extra.", "For skin that tells your story.", "Make it a ritual."
+ Priority-2 line (not tagline): "You can replace these four products for 99% of your skin problems."
+
+6. ASSETS IN THE ZIP
+ seq\opening3.frames.webp (paper tear, 189 frames 1920x1080, coarse-to-fine order; offsets in index.html SEQ.opening),
+ seq\lab1-4.hd.webp / .m.webp (leaf to lab), seq\p_*.b.webp + spin.json (72-frame 3D turntables with alpha),
+ vid\w_*.mp4 / w_*_m.mp4 (product worlds, desktop / phone), vid\hero*.mp4, img\ (packshots ps_*, cutouts pp_*,
+ textures tx_*, family prints print_*, ritual set, envelope, wordmark, lockups, legacy_bg), fonts\.
+ Product world videos are AI (Veo/Flow) footage on the generated backdrop; the generator watermark stays on AI footage.
+ Known weakness: AI pack labels in the world videos are slightly garbled. Ronak wants the showcase lifted to
+ Flux Theory level; planned fix = image-to-video from the REAL mockup start frames (Downloads\lum_start_*.jpg, real pack
+ on the red set) then repaint the crisp pack where the liquid does not cover it (script approach in the website chat).
+ Needs the 1,050-credit Flow account signed in (the other account has about 80 credits left).
+
+7. SHOPIFY BUILD NOTES (suggested mapping)
+ - Theme: custom OS 2.0 theme (or Dawn fork). Homepage = one custom section "lumiryaa-film" that holds the whole scroll
+   engine (port home.src.html's <style> + <script> + markup; SEQ JSON as a snippet or asset JSON). Put the big frame
+   bundles/videos on Shopify Files or a CDN; keep the same file names and offsets.
+ - Product page template from product.html: gallery + 3D spin (assets: spin.json + p_*.b.webp per product via
+   metafield "spin_key"), metafields for actives, pair (Ayurveda vs clinical), benefits, directions, precautions,
+   storage, INCI, FAQs (all already structured in data.js).
+ - The Ritual = a bundle product (or Shopify Bundles app) at Rs 3,649.
+ - Cart drawer behaviour from site.js (lum-drawer), free-shipping bar from Rs 999.
+ - Waitlist/newsletter -> Shopify customer form with tag "waitlist".
+ - Policies -> Settings > Policies (texts in the zip pages), plus Contact / Track order pages.
+ - Checkout is Shopify's own; checkout.html in the zip is only a demo.
+
+--------------------------------------------------------------------
+UPDATE 7 Dec, 11:50 (after Ronak's review)
+--------------------------------------------------------------------
+- DNA helix + crocus flower on the opening paper are now "printed into" the paper:
+  ink-grain SVG filter (#inkpress: feTurbulence + displacement + speckle) and a letterpress
+  deboss (light top-left edge, dark bottom-right edge), same treatment as the "Skinimalism." word.
+  They tear with the paper: flower goes with the left half, helix with the right half
+  (wordSplit() in home.src.html moves #dnaL / #dnaR).
+  Shopify: keep both as inline SVG in the hero section; reuse the same filter + transforms.
+- Mobile pass (tested at 390x844):
+  * Ritual shelf fits all four products on a phone (layoutShelf: portrait width = vw/0.74),
+    price row stacks under the title, "Add the ritual" button no longer cut off.
+  * Legacy family album: prints full width with captions, text no longer touches the screen edge,
+    parallax off on mobile.
+  * Lab ingredient names wrap instead of being cut ("5% Niacinamide").
+  * Product page "From leaf to lab" band: image first, text below it on phones (no text over the bottle).
+  * Shop comparison table: swipe sideways, first column stays pinned.
+  * DNA/flower repositioned for phones (helix top-right, flower bottom-left).
+- Live version: 1796624724-7297.
+
+--------------------------------------------------------------------
+UPDATE 7 Dec, 12:10: founders page, Journal, full page list
+--------------------------------------------------------------------
+New pages:
+- founders.html: Abhinn & Vedant hero (taped print), "Why we started", two founder cards,
+  "Three generations, three rules", "How we decide a formula" (4 questions), founders' note
+  (marked draft), "Write to the founders" (mailto care@ with subject "For the founders").
+  Marked placeholders to fill from the founders: each one's role + one line in his own words,
+  and their own note. Nothing personal was invented.
+- journal.html (blog index with tag filters: Ritual / Ingredients / How to / Our way) + 7 articles:
+  journal-the-four-step-ritual, journal-kumkumadi-meets-cica, journal-niacinamide-explained,
+  journal-starting-retinol, journal-sunscreen-every-morning, journal-ayurveda-in-your-ritual,
+  journal-doses-on-the-front. Every claim comes from the pack copy in assets/data.js; each article
+  ends with a not-medical-advice line and a product card. Article JSON-LD included.
+  Dates are set 20 Nov to 7 Dec 2026; change them to the real publish dates in Shopify.
+- Nav: Journal added to the header (homepage + all pages); Founders + Journal in the mobile menu
+  and footer; story.html links to founders. Homepage footer now points to the real policy pages.
+
+Every page in the prototype (29) and its state:
+  index (homepage film), shop, product (?p=cleanser|serum|spf|night|ritual), story, founders,
+  ingredients, journal + 7 articles, help (FAQ), contact, track-order, cart, checkout*, order*,
+  account*, privacy, terms, refund-policy, shipping-policy, cookie-policy, disclaimer, legal (index), 404.
+  * checkout / order / account are front-end mockups; Shopify replaces them with its own.
+Still needed from the client before launch (pages are built, these are the blanks):
+  - Social profile URLs (4 footer icons point to "#").
+  - Founders' roles, their own note, grandfather confirmation (2 Dec brief said no grandfather).
+  - Courier + tracking provider, payment gateway, GSTIN; confirm shipping fees and the 7-day returns window
+    (values marked "confirm" in assets/data.js CONFIG).
+  - Brand film (story/home show a poster with "Filmed at the shoot").
+  - Real reviews: none are shown until real customers write them.

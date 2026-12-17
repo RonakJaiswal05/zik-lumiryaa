@@ -1,0 +1,73 @@
+{%- comment -%}
+  The bag page, from the prototype's cart.html. Rendered here so it paints with the page; assets/lum-site.js redraws
+  it with the same markup whenever the bag changes (quantity, remove, add the ritual).
+{%- endcomment -%}
+{%- liquid
+  assign sub = cart.items_subtotal_price
+  assign free_from = settings.free_ship_from | times: 100
+  assign ship = settings.standard_ship | times: 100
+  if sub >= free_from or sub == 0
+    assign ship = 0
+  endif
+  assign pct = sub | times: 100.0 | divided_by: free_from
+  if pct > 100
+    assign pct = 100
+  endif
+  assign left = free_from | minus: sub
+  assign total = sub | plus: ship
+-%}
+<div class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Bag</p><h1>Your bag</h1></header>
+  <div data-cart>
+    {%- if cart.item_count == 0 -%}
+      <div style="padding:0 0 96px"><p style="font-size:18px;color:var(--muted);margin-bottom:20px">Your bag is empty.</p><a class="btn" href="{{ routes.all_products_collection_url }}">Shop the range</a></div>
+    {%- else -%}
+      <div class="cartp"><div>
+        <div class="shipbar" style="padding:0 0 16px;border:0"><p>{% if left > 0 %}Add {% render 'lum-inr', n: left, cents: true %} more for free delivery.{% else %}Your order ships free.{% endif %}</p><i><b style="width:{{ pct | round: 2 }}%"></b></i></div>
+        <div class="lns">
+          {%- for item in cart.items -%}
+            {%- liquid
+              assign m = item.product.metafields.lumiryaa
+              assign k = m.key.value | default: item.product.handle
+            -%}
+            <div class="ln"><a class="ln-img" href="{{ item.url }}">{%- if item.image -%}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 80, height: 80 }}{%- endif -%}</a><div class="ln-t"><a href="{{ item.url }}"><b>{{ m.short_name.value | default: item.product.title | escape }}</b></a><span>{{ m.size.value | escape }}{% if k != 'ritual' and m.step.value %}, step {{ m.step.value }}{% endif %}</span><div class="ln-c"><div class="qty" role="group" aria-label="Quantity"><button type="button" data-qty="{{ k }}" data-d="-1" aria-label="One less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output>{{ item.quantity }}</output><button type="button" data-qty="{{ k }}" data-d="1" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><button class="ln-rm" type="button" data-rm="{{ k }}">Remove</button></div></div><b class="ln-p">{% render 'lum-inr', n: item.final_line_price, cents: true %}</b></div>
+          {%- endfor -%}
+        </div>
+        <div style="margin-top:20px" data-ups></div>
+      </div>
+      <aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>{% render 'lum-inr', n: sub, cents: true %}</span></div><div class="row"><span>Delivery</span><span>{% if ship > 0 %}{% render 'lum-inr', n: ship, cents: true %}{% else %}Free{% endif %}</span></div>
+        <div class="row tot"><span>Total</span><span>{% render 'lum-inr', n: total, cents: true %}</span></div><p class="fine">Prices include GST. Express delivery and cash on delivery are chosen at checkout. Unopened products can be returned within {{ settings.returns_days | default: 7 }} days.</p>
+        <a class="btn wide" href="/checkout">Checkout</a><a class="lnk" href="{{ routes.all_products_collection_url }}" style="text-align:center">Keep shopping</a></aside></div>
+    {%- endif -%}
+  </div>
+</div>
+<script>
+  (function(){
+    function boot(){
+      var L = window.LUM, $ = L.$, R = L.R || {};
+      function draw(){
+        var lines = L.cart.lines(), el = $('[data-cart]'); if (!el) return;
+        if (!lines.length) { el.innerHTML = '<div style="padding:0 0 96px"><p style="font-size:18px;color:var(--muted);margin-bottom:20px">Your bag is empty.</p><a class="btn" href="' + (R.shop || '/collections/all') + '">Shop the range</a></div>'; return; }
+        var sub = L.cart.subtotal(), ship = L.cart.shipping(sub);
+        el.innerHTML = '<div class="cartp"><div>' + L.shipBar(sub).replace('class="shipbar"', 'class="shipbar" style="padding:0 0 16px;border:0"') + '<div class="lns">' + lines.map(function(l){ return L.lineHTML(l); }).join('') + '</div>' +
+          '<div style="margin-top:20px">' + L.upsell().replace('class="ups"', 'class="ups" style="margin:0"') + '</div></div>' +
+          '<aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>' + L.money(sub) + '</span></div><div class="row"><span>Delivery</span><span>' + (ship ? L.money(ship) : 'Free') + '</span></div>' +
+          '<div class="row tot"><span>Total</span><span>' + L.money(sub + ship) + '</span></div><p class="fine">Prices include GST. Express delivery and cash on delivery are chosen at checkout. Unopened products can be returned within ' + L.CONFIG.returnsDays + ' days.</p>' +
+          '<a class="btn wide" href="' + (R.checkout || '/checkout') + '">Checkout</a><a class="lnk" href="' + (R.shop || '/collections/all') + '" style="text-align:center">Keep shopping</a></aside></div>';
+      }
+      L.onCart(draw);
+      var u = $('[data-ups]'); if (u) u.innerHTML = L.upsell().replace('class="ups"', 'class="ups" style="margin:0"');
+    }
+    var L = window.LUM = window.LUM || {};
+    if (L.addFlow) boot(); else (L.ready = L.ready || []).push(boot);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Bag",
+  "settings": [
+    { "type": "paragraph", "content": "Free delivery threshold and the standard delivery fee come from Theme settings > Store details. Set the same rates in Shopify Settings > Shipping." }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,6 @@
+mutation ProductCreate($product: ProductCreateInput!, $media: [CreateMediaInput!]) {
+  productCreate(product: $product, media: $media) {
+    product { id handle variants(first: 1) { nodes { id inventoryItem { id } } } }
+    userErrors { field message }
+  }
+}

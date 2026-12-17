@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your bag | Lumiryaa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="cart">
+<div id="hdr"></div>
+<main class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="index.html">Home</a> / Bag</p><h1>Your bag</h1></header>
+  <div data-cart></div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, $ = L.$;
+  function draw(){
+    var lines = L.cart.lines(), el = $('[data-cart]');
+    if (!lines.length) { el.innerHTML = '<div style="padding:0 0 96px"><p style="font-size:18px;color:var(--muted);margin-bottom:20px">Your bag is empty.</p><a class="btn" href="shop.html">Shop the range</a></div>'; return; }
+    var sub = L.cart.subtotal(), ship = L.cart.shipping(sub);
+    el.innerHTML = '<div class="cartp"><div>' + L.shipBar(sub).replace('class="shipbar"', 'class="shipbar" style="padding:0 0 16px;border:0"') + '<div class="lns">' + lines.map(function(l){ return L.lineHTML(l); }).join('') + '</div>' +
+      '<div style="margin-top:20px">' + L.upsell().replace('class="ups"', 'class="ups" style="margin:0"') + '</div></div>' +
+      '<aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>' + L.money(sub) + '</span></div><div class="row"><span>Delivery</span><span>' + (ship ? L.money(ship) : 'Free') + '</span></div>' +
+      '<div class="row tot"><span>Total</span><span>' + L.money(sub + ship) + '</span></div><p class="fine">Prices include GST. Express delivery and cash on delivery are chosen at checkout.</p>' +
+      '<a class="btn wide" href="checkout.html">Checkout</a><a class="lnk" href="shop.html" style="text-align:center">Keep shopping</a></aside></div>';
+  }
+  L.onCart(draw); draw();
+})();
+</script>
+</body>
+</html>

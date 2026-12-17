@@ -1,0 +1,17 @@
+query StoreState {
+  shop {
+    name
+    email
+    currencyCode
+    primaryDomain { host }
+    plan { publicDisplayName partnerDevelopment }
+    shopPolicies { type title }
+    customerAccountsV2 { customerAccountsVersion }
+  }
+  products(first: 50) { nodes { id handle title status totalInventory } }
+  collections(first: 20) { nodes { id handle title } }
+  pages(first: 30) { nodes { id handle title } }
+  blogs(first: 10) { nodes { id handle title } }
+  themes(first: 20) { nodes { id name role } }
+  publications(first: 10) { nodes { id name } }
+}

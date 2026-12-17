@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact us | Lumiryaa</title>
+<meta name="description" content="Questions about a product, an order or your skin routine. A real person answers.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="contact">
+<div id="hdr"></div>
+<main class="pol">
+  <header class="pol-h wrap"><p class="crumbs"><a href="index.html">Home</a> / Contact</p><h1>Contact us</h1><p class="pol-lede">Questions about a product, an order or your skin routine. A real person answers.</p></header>
+  <div class="pol-body wrap"><article class="pol-art"><div class="ct-grid">
+<a class="ct-card" href="mailto:care@lumiryaa.com"><b>Email</b><span>care@lumiryaa.com</span><em>Replies within one working day</em></a>
+<a class="ct-card" href="tel:+917976425348"><b>Call</b><span>+91 79764 25348</span><em>Mon to Sat, 10am to 6pm IST</em></a>
+<a class="ct-card" href="https://wa.me/917976425348" target="_blank" rel="noopener"><b>WhatsApp</b><span>+91 79764 25348</span><em>Order help and product advice</em></a>
+</div>
+<section id="form"><h2>Write to us</h2>
+<form class="ct-form" data-contact novalidate>
+<label>Name<input name="name" required autocomplete="name"></label>
+<label>Email or phone<input name="who" required autocomplete="email"></label>
+<label>Order number <span class="opt">(optional)</span><input name="order" placeholder="LUM-"></label>
+<label>Topic<select name="topic"><option>Product advice</option><option>My order</option><option>Return or refund</option><option>Wholesale or press</option><option>Something else</option></select></label>
+<label class="full">Message<textarea name="msg" rows="5" required></textarea></label>
+<button class="btn" type="submit">Send message</button><p class="fine" data-ctmsg role="status"></p>
+</form></section>
+<section id="office"><h2>Registered office</h2><p>TASV Cosmeceuticals Pvt. Ltd.<br>629-B, 1st Floor, Shastri Nagar, Dadabari, Kota, Rajasthan 324009, India</p></section></article></div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>document.querySelector('[data-contact]').addEventListener('submit',function(e){e.preventDefault();var f=e.target;if(!f.checkValidity()){f.reportValidity();return}document.querySelector('[data-ctmsg]').textContent='Thank you. Your message is ready to send once the store’s inbox is connected; for now please email or call us.';f.reset()});</script>
+</body>
+</html>

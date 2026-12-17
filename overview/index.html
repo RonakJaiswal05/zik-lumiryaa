@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumiryaa Blender rebuild plan</title>
+<meta name="claude:search" content="A storyboard and cost plan for replacing the AI footage on a skincare homepage with Blender renders of the real product packs. It shows real test renders of a serum bottle on a wooden counter in jaali window light at four times of day, compares each screen now with the proposed scene, and sets out the usage and render-time budget stage by stage. Deep red and cream, with a before-and-after slider.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4ecdf,#1c0b09);--ink:light-dark(#2a1512,#f4ecdf);--soft:light-dark(#6b4a40,#cdb9a6);--line:light-dark(#e0d2bd,#3a1d18);--card:light-dark(#fbf6ee,#26110e);--red:#a62825;--brass:light-dark(#8a6420,#f0c98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(30px,3.4vw,42px)}h3{font-size:24px}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#a62825;color:#f7eee2}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:18px;margin-top:18px;max-width:34em}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:28px}
+.figs b{display:block;font:400 34px/1 Marcellus,Georgia,serif;color:#f0c98a}
+.figs span{font-size:14px;opacity:.9}
+.cmp{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:#2a0f0c;box-shadow:0 20px 50px rgba(40,5,0,.35)}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .a{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#f7eee2;pointer-events:none}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:-15px;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#f7eee2;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .tag{position:absolute;bottom:12px;font-size:13px;background:rgba(28,8,6,.72);color:#f7eee2;padding:4px 10px;border-radius:3px;pointer-events:none}
+.cmp .tl{left:12px}.cmp .tr{right:12px}
+.cmp:has(input:focus-visible){outline:3px solid #f0c98a;outline-offset:3px}
+.nav{display:flex;gap:8px 24px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:10px 0}
+.nav a:hover{color:var(--red)}
+.sub{color:var(--soft);margin-top:12px;max-width:44em;font-size:17px}
+.day{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
+.day figure{margin:0}
+.day img{border-radius:4px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.day figcaption{margin-top:10px}
+.day b{font:400 28px/1 Marcellus,Georgia,serif;color:var(--red);display:block}
+.day span{font-size:15px;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);padding:32px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.v{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:3px;margin-bottom:12px}
+.v.keep{background:var(--line);color:var(--ink)}
+.v.rebuild{background:#a62825;color:#fff}
+.v.restyle{background:var(--brass);color:var(--bg)}
+.row h3 small{display:block;font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--soft);margin-top:6px}
+.row .txt{margin-top:12px;color:var(--ink)}
+.row .why{margin-top:12px;font-size:15px;color:var(--soft)}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pics.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pics figure{margin:0}
+.pics img{border-radius:4px;aspect-ratio:16/10;object-fit:cover;width:100%}
+.pics figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+.beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.beats div{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:15px}
+.beats b{display:block;font-weight:600;color:var(--red);font-size:13px;margin-bottom:4px}
+.cost{display:grid;gap:18px;margin-top:28px}
+.st{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,2fr);gap:8px 24px;align-items:center}
+.st p{font-size:15px;color:var(--soft)}
+.st strong{display:block;font-weight:600;color:var(--ink);font-size:16px}
+.track{height:28px;background:var(--card);border:1px solid var(--line);border-radius:3px;position:relative}
+.track i{position:absolute;top:0;bottom:0;left:0;background:#a62825;opacity:.35}
+.track em{position:absolute;top:0;bottom:0;left:0;background:#a62825}
+.track span{position:absolute;right:8px;top:3px;font-size:13px;font-weight:600}
+.pc{font-size:14px;color:var(--soft)}
+.total{margin-top:28px;padding:20px 24px;background:var(--card);border-left:4px solid #a62825;border-radius:3px;font-size:17px}
+.gate{margin-top:12px;font-size:15px;color:var(--soft)}
+.needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;padding:0;list-style:none}
+.needs li{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px}
+.needs strong{display:block;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:22px;margin-bottom:6px}
+.needs p{font-size:15px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:20px;margin-top:40px}
+@media(max-width:900px){.hero .wrap,.row{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:repeat(2,minmax(0,1fr))}.st{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.beats,.needs,.pics,.pics.one{grid-template-columns:minmax(0,1fr)}}
+.proof{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.proof img{border-radius:4px;width:100%;aspect-ratio:16/9;object-fit:cover}
+.proof figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+.facts{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.facts li{border-top:1px solid var(--line);padding-top:12px;font-size:15px;color:var(--soft)}
+.facts b{display:block;color:var(--ink);font-weight:600;font-size:16px;margin-bottom:2px}
+.facts strong{color:var(--red);font-weight:600}
+.notyet{margin-top:20px;font-size:15px;color:var(--soft);padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.st.done .track em{background:var(--brass)}
+@media(max-width:900px){.proof{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Real packs, one counter, one day</h1>
+      <p class="lead">Everything after the banner is AI footage today, and that's what reads as fake. Drag the slider: the right side isn't a mock-up. It's a Blender render made on this laptop. The serum's shape and label print come from your approved packshot, and the sunlight falls through a carved jaali. The plan rebuilds every screen after the banner this way, rendered on your 3060.</p>
+      <div class="figs">
+        <div><b>5</b><span>screens rebuilt in Blender</span></div>
+        <div><b>4 + 3</b><span>restyled, kept as they are</span></div>
+        <div><b>8–19%</b><span>of a week's Claude usage from here, from a measured rate</span></div>
+        <div><b>~5 nights</b><span>of rendering on your 3060, unattended</span></div>
+      </div>
+    </div>
+    <div class="cmp" id="cmp">
+      <img src="img/r_warm.jpg" alt="Blender render: the serum on a wooden counter in warm sun, jaali window light on the red wall">
+      <img class="a" src="img/ai_serum.jpg" alt="Now: AI footage of the serum with gold liquid ribbons">
+      <div class="bar"></div>
+      <span class="tag tl">Now: AI footage</span><span class="tag tr">Blender render, this laptop</span>
+      <input type="range" id="cmp-x" min="0" max="100" value="50" aria-label="Drag to compare the current AI frame with the Blender render">
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <a href="#proof">The test render</a><a href="#idea">The idea</a><a href="#screens">Screen by screen</a><a href="#cost">What it costs</a><a href="#next">What I need from you</a>
+</nav>
+
+<main>
+<section class="band" id="proof">
+  <div class="wrap">
+    <h2>The 2-second beat of the serum world, rendered</h2>
+    <p class="sub">The dropper lifts out and one drop of serum forms on the glass tip, with the jaali light out of focus behind. On your site it will move. Here it's one frame of that shot.</p>
+    <div class="proof">
+      <figure style="margin:0"><img src="img/r_drop.jpg" alt="Blender macro render: a glass dropper holding amber serum, one drop hanging over the open red bottle"><figcaption>Blender render, 1600 × 900, made on this laptop</figcaption></figure>
+      <ul class="facts">
+        <li><b>The shape is measured, not guessed</b>The bottle, collar and bulb are revolved from the serum's outline in your approved packshot, row by row.</li>
+        <li><b>The label is the real print</b>It's projected from the same packshot, so the text never melts or warps.</li>
+        <li><b>The light is physical</b>A sun through a carved jaali and an arched window, so the shadows, reflections and refraction are all consistent.</li>
+        <li><b>It already runs</b><strong>8 min</strong> per full-size frame on this laptop's processor. A 3060 should be many times faster, under a minute a frame by my estimate.</li>
+        <li><b>It cost about <strong>1%</strong> of your week</b>The meter went from 9% to 10% while I built, previewed and rendered this scene. That's measured, not guessed.</li>
+      </ul>
+    </div>
+    <p class="notyet">Not finished yet: these are stills, not animation. The brass bowl and flask are stand-ins, the wood and plaster are generated textures, and the warm sun pushes the pack's red towards orange. In the pilot they get real scanned materials, the colour is graded to the exact brand red, the drop gets its motion, and the render moves to the 3060.</p>
+  </div>
+</section>
+
+<section class="band" id="idea" style="padding-top:0">
+  <div class="wrap">
+    <h2>The light tells you the ritual order</h2>
+    <p class="sub">The same Blender scene, rendered four times with only the sun moved. AI footage can't do this, because it reinvents the room in every shot. All four use the serum because it's the only pack modelled so far. In the build, each time of day gets its own pack.</p>
+    <div class="day" id="day"></div>
+  </div>
+</section>
+<section class="band" id="screens" style="padding-top:0">
+  <div class="wrap">
+    <h2>Screen by screen, after the banner</h2>
+    <p class="sub">Left of each row: what the screen does now and what changes. On the right: your site today, next to the render or concept frame where there is one.</p>
+    <div id="rows" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<section class="band" id="cost" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Your 3060 does the heavy work. My usage goes on building and review.</h2>
+    <p class="sub">Rendering runs in Blender on your PC and uses no Claude credits. My share is writing the scene scripts, checking low-resolution previews and putting the result on the site. The bars show each stage's estimated share of a week's usage. This week you're at 10%, and it resets Saturday 19 Dec.</p>
+    <div class="cost" id="stages"></div>
+    <div class="total"><strong>From here: about 8–19% of a week.</strong> That's the measured rate times the work left, padded for animation and site testing. It leaves room inside your 30% for polish: scanned materials, more camera moves, a vertical cut for phones, and the 45-second range film.</div>
+    <p class="gate">The tighter limit is the 5-hour window: this scene used about 5% of it, so the build runs over a few sittings rather than one. I'll read the meter again after the pilot.</p>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="wrap">
+    <h2>Four things before the pilot starts</h2>
+    <ul class="needs">
+      <li><strong>Your go-ahead</strong><p>Approve the direction or name the screens to change. Changing the plan here is free; changing it after rendering isn't.</p></li>
+      <li><strong>The pack models and label files</strong><p>Lumiryaa_3D_Render_Kit_v5 for the cleanser, SPF and night cream, plus the print artwork for sharp close-ups. Neither is on this laptop. The serum was built from its packshot.</p></li>
+      <li><strong>The 3060 PC set up</strong><p>Blender 5.3 and Claude Code installed, with this project folder synced through OneDrive. This laptop is far too slow to render.</p></li>
+      <li><strong>Optional: ten phone photos</strong><p>Close-ups of neem leaves, saffron threads and a hibiscus flower. They make "From leaf to lab" real at almost no cost.</p></li>
+    </ul>
+    <p class="note">The renders on this page are Blender stills made on this laptop. The cleanser, SPF and night cream frames are still concepts: your real start frames, recoloured for their time of day. The motion is described, not rendered yet. Nothing on the live site has changed.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const day = [
+  ['7:00', 'Cleanse', 'cool, low morning sun', 'r_morning'],
+  ['10:00', 'Treat', 'warm sun through the jaali', 'r_warm'],
+  ['13:00', 'Protect', 'hard, high noon sun', 'r_noon'],
+  ['22:00', 'Repair', 'moonlight and a brass lamp', 'r_night']
+];
+document.getElementById('day').innerHTML = day.map(d => `<figure><img src="img/${d[3]}.jpg" alt="Blender render of the counter at ${d[0]}: ${d[2]}" loading="lazy"><figcaption><b>${d[0]}</b><span>${d[1]}: ${d[2]}</span></figcaption></figure>`).join('');
+
+const rows = [
+  {v:'keep', n:'Banner, paper tear', now:'banner', t:'Approved, and it already looks like yours. Not touched.'},
+  {v:'keep', n:'"Knowledge became science"', now:'model', t:'Part of the banner film. Not touched.'},
+  {v:'rebuild', n:'Velvet Melt Cleanser', s:'7:00, cool morning', now:'cleanser', c:'cleanser', cap:'Concept, a recoloured start frame',
+   b:['Cool morning light. The camera glides in low along the counter.', 'The flip cap opens and one clear bead of gel lands on a glass dish.', 'Water drops bead on the tube and the camera settles on the label.'],
+   w:'The real pack model carries the print artwork, so the label never warps. The liquid ribbons and floating bubbles go.'},
+  {v:'rebuild', n:'Velvet Radiance Serum', s:'10:00, warm sun. This is the pilot.', now:'serum', c:'r_warm', cap:'Blender render, already made',
+   b:['Warm sun crosses the jaali and reaches the bottle.', 'The dropper lifts out and one amber drop forms on the glass tip.', 'The drop catches the light and falls back into the bottle.'],
+   w:'One drop with real weight and refraction, instead of a gold ribbon defying gravity.'},
+  {v:'rebuild', n:'Radiance Veil SPF 50 PA+++', s:'13:00, hard noon sun', now:'spf', c:'spf', cap:'Concept, a recoloured start frame',
+   b:['Hard noon sun, the brightest frame of the day.', 'The jaali shadow slides across the tube as the sun moves.', 'A thin streak of the cream on the counter catches the light.'],
+   w:'The sun itself is the "protect" idea. No swirl needed.'},
+  {v:'rebuild', n:'Repair & Reset Night Cream', s:'22:00, lamp at night', now:'night', c:'night', cap:'Concept, a recoloured start frame',
+   b:['The room drops to blue night and a brass lamp warms the counter.', 'The frosted lid lifts and turns away.', 'One soft swirl in the cream, with three saffron threads beside the jar.'],
+   w:'The only dark frame in the film, so the repair step reads instantly.'},
+  {v:'restyle', n:'The ritual shelf', s:'Dusk', now:'shelf', t:'The same counter at dusk with all four packs in ritual order. The camera pulls back to show the full set. One short render.'},
+  {v:'rebuild', n:'From leaf to lab', s:'Four ingredient shots', now:'lab',
+   b:['Real neem, kumkumadi, hibiscus and saffron on the counter.', 'Each one moves into labware: tinted water in a beaker, oil on a glass slide.', 'The percentage from the label appears beside it, as it does now.'],
+   w:'Glass and liquid are where Blender is strongest. The plants need real shapes: free photo-scanned models, or your phone photos. That replaces the crystal leaf and the floating glass ring.'},
+  {v:'restyle', n:'"For skin that tells your story"', s:'Review polaroids', now:'reviews', t:'The three AI photos in the polaroids become stills from the new scenes: the gel bead, the amber drop, the cream swirl. The reviews themselves stay as they are.'},
+  {v:'restyle', n:'Family legacy', s:'Grandfather, father, founders', now:'legacy', t:'The family photos are real and stay. Only the AI red room behind them changes to the new counter at dusk, so the story sits in the same place as the products.'},
+  {v:'restyle', n:'Skin, up close', s:'AI faces', now:'skin', t:'Blender can\'t make believable faces on this budget, and AI faces are the most obvious tell. They become texture close-ups from the same scenes (serum on glass, the cream swirl, the SPF streak) until the real shoot.'},
+  {v:'keep', n:'Footer', t:'Not touched.'}
+];
+const lbl = {keep:'Keep', rebuild:'Rebuild in Blender', restyle:'Restyle'};
+document.getElementById('rows').innerHTML = rows.map(r => `<article class="row">
+  <div><span class="v ${r.v}">${lbl[r.v]}</span><h3>${r.n}${r.s ? `<small>${r.s}</small>` : ''}</h3>
+  ${r.t ? `<p class="txt">${r.t}</p>` : ''}${r.w ? `<p class="why">${r.w}</p>` : ''}</div>
+  <div>${r.now ? `<div class="pics${r.c ? '' : ' one'}"><figure><img src="img/now_${r.now}.jpg" alt="${r.n} on the site now" loading="lazy"><figcaption>On the site now</figcaption></figure>${r.c ? `<figure><img src="img/${r.c}.jpg" alt="${r.n}: ${r.cap}" loading="lazy"><figcaption>${r.cap}</figcaption></figure>` : ''}</div>` : ''}
+  ${r.b ? `<div class="beats">${r.b.map((x, i) => `<div><b>${['0 s', '2 s', '4 s'][i]}</b>${x}</div>`).join('')}</div>` : ''}</div>
+</article>`).join('');
+
+const st = [
+  ['Done: the test scene', 'The counter set, the jaali light, the serum model and its label. Measured on the meter.', 1, 1, 'this laptop', 1],
+  ['Pilot: animate the serum world', 'The dropper lift and the drop, rendered on the 3060 and tried on a copy of the theme. Then I stop and show you the cost.', 1, 3, 'about 1 night'],
+  ['The other three product worlds', 'Reuses the set. Needs the pack models from the render kit.', 3, 6, 'about 2 nights'],
+  ['From leaf to lab, four ingredient shots', 'The plants are the hard part.', 2, 5, '1 to 2 nights'],
+  ['Shelf, legacy backdrop, polaroid stills, skin textures', 'Mostly stills from scenes that already exist.', 1, 2, 'a few hours'],
+  ['On the site', 'Encode the frames, test on a copy of the theme, then push live.', 1, 3, 'none']
+];
+document.getElementById('stages').innerHTML = st.map(s => `<div class="st${s[5] ? ' done' : ''}"><p><strong>${s[0]}</strong>${s[1]}</p>
+  <div class="track" role="img" aria-label="${s[2] === s[3] ? s[2] : s[2] + ' to ' + s[3]} percent of a week"><i style="width:${s[3] * 13}%"></i><em style="width:${s[2] * 13}%"></em><span>${s[2] === s[3] ? s[2] : s[2] + '–' + s[3]}%</span></div>
+  <span class="pc">PC: ${s[4]}</span></div>`).join('');
+
+const cmp = document.getElementById('cmp'), x = document.getElementById('cmp-x');
+x.addEventListener('input', () => cmp.style.setProperty('--x', x.value + '%'));
+}
+</script>
+</body>
+</html>

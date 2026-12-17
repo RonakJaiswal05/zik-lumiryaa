@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T12:00:00.000Z",
+  "title": "Design System: Lumiryaa",
+  "extensions": {
+    "colorMeta": {
+      "lime-plaster-red": { "role": "primary", "displayName": "Lime-Plaster Red", "canonical": "#A62825", "tonalRamp": ["#2a0707", "#4a0f0c", "#6e1816", "#8f201d", "#A62825", "#c4544f", "#e0948f", "#f4d6d2"] },
+      "brass-light": { "role": "secondary", "displayName": "Brass Light", "canonical": "#F0C98A", "tonalRamp": ["#3d2a0c", "#634619", "#8c6729", "#b98a4e", "#d9ac63", "#F0C98A", "#f6d7a4", "#fbeed6"] },
+      "niche-shadow": { "role": "neutral", "displayName": "Niche Shadow", "canonical": "#4a0f0c", "tonalRamp": ["#1f0505", "#2a0707", "#3d0c0a", "#4a0f0c", "#5a130f", "#7a2a25", "#a8605a", "#d9b3ae"] },
+      "deep-wall": { "role": "neutral", "displayName": "Deep Wall", "canonical": "#2a0707", "tonalRamp": ["#140303", "#1f0505", "#2a0707", "#3c0a08", "#4a0f0c", "#6b2a26", "#9c5e58", "#d1aca8"] },
+      "ivory": { "role": "neutral", "displayName": "Ivory", "canonical": "#F4ECE1", "tonalRamp": ["#3a332b", "#5e554a", "#857a6c", "#ab9f8e", "#cdbaa1", "#e9d9c6", "#F4ECE1", "#fbf8f3"] },
+      "ivory-muted": { "role": "neutral", "displayName": "Muted Ivory", "canonical": "#e9d9c6", "tonalRamp": ["#3a3026", "#5c4e3f", "#80705d", "#a5927c", "#cdbaa1", "#e9d9c6", "#f2e8dc", "#faf6f0"] },
+      "warm-paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#EFE5D6", "tonalRamp": ["#3b3227", "#5f5242", "#84755f", "#a9997f", "#d8c6ad", "#e4d6c2", "#EFE5D6", "#f9f5ef"] },
+      "red-ink": { "role": "neutral", "displayName": "Red Ink", "canonical": "#3b1210", "tonalRamp": ["#1f0807", "#3b1210", "#5a2420", "#6b3a33", "#8c5e57", "#b08c86", "#d4bdb9", "#f0e6e4"] },
+      "red-ink-muted": { "role": "neutral", "displayName": "Muted Red Ink", "canonical": "#6b3a33", "tonalRamp": ["#24110e", "#3b1210", "#53281f", "#6b3a33", "#8a5c55", "#ab857f", "#ceb3ae", "#eee1df"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline over the upper wall, ivory Marcellus, balanced." },
+      "headline": { "displayName": "Headline", "purpose": "Band headings; ivory on red and deep grounds, lime-plaster red on paper." },
+      "numeral": { "displayName": "Countdown Numeral", "purpose": "Brass countdown digits, tabular; they change instantly." },
+      "tagline-devanagari": { "displayName": "Devanagari Tagline", "purpose": "The tagline ज्ञान विज्ञान निखारः in brass; herb names use the same face smaller." },
+      "title": { "displayName": "Title", "purpose": "Column, card, panel and shelf-tag titles in Marcellus." },
+      "lead": { "displayName": "Lead", "purpose": "Paragraph under a band heading, max 58ch." },
+      "body": { "displayName": "Body", "purpose": "Running text in Aspekta." },
+      "label": { "displayName": "Label", "purpose": "Units, captions, fine print and form labels; sentence case, no tracking." }
+    },
+    "shadows": [
+      { "name": "panel-float", "value": "0 24px 60px -12px rgba(10,1,1,.6)", "purpose": "The step panel floating over the shelf." },
+      { "name": "plate-lift", "value": "0 30px 60px -28px rgba(59,18,16,.55)", "purpose": "The red dose plate on paper." },
+      { "name": "toast", "value": "0 12px 30px -10px rgba(0,0,0,.5)", "purpose": "The add-to-bag confirmation." },
+      { "name": "header-rule", "value": "0 1px 0 rgba(240,201,138,.18)", "purpose": "Brass hairline under the header once it turns solid." },
+      { "name": "silhouette-glow", "value": "drop-shadow(0 0 10px rgba(240,201,138,.45))", "purpose": "Filter on a shelf silhouette on hover and focus." },
+      { "name": "hairline", "value": "1px solid rgba(240,201,138,.28)", "purpose": "Row and column dividers on red and deep grounds (18 to 35% alpha)." }
+    ],
+    "motion": [
+      { "name": "ease-light", "value": "cubic-bezier(.2,0,0,1)", "purpose": "The house curve: reveal, panel open, shelf shift, dose unredaction." },
+      { "name": "reveal-sweep", "value": "1.15s cubic-bezier(.2,0,0,1) .25s", "purpose": "Signature light-sweep: brass beam translates across while the real pack wipes in via clip-path inset(0 100% 0 0) to inset(0); halo washes in over 1.9s; silhouette fades out 0.45s after 1.1s. Reduced motion: 0.3s fade, no beam or halo." },
+      { "name": "panel-open", "value": "opacity, translate .35s cubic-bezier(.2,0,0,1)", "purpose": "Step panel enters 16px from the right (24px up as a mobile sheet); closes in .15s ease-out. Reduced motion: no translate." },
+      { "name": "unredact", "value": ".6s cubic-bezier(.2,0,0,1)", "purpose": "A revealed dose resolves from a 4px blur on the plate. Reduced motion: 0.3s fade." },
+      { "name": "state", "value": ".15s ease-out", "purpose": "Button hover colour and 0.96 press scale; toast exit." },
+      { "name": "phase-swap", "value": "opacity .3s ease-out", "purpose": "Hero copy and countdown fade between date phases." },
+      { "name": "countdown", "value": "none", "purpose": "Digits change instantly; never animated." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "420px" },
+      { "name": "sm", "value": "700px" },
+      { "name": "md", "value": "900px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Brass Button",
+      "kind": "button",
+      "refersTo": "button-brass",
+      "description": "Primary action on red and deep grounds: Tell me first, Add to bag.",
+      "html": "<button class=\"ds-btn-brass\">Tell me first</button>",
+      "css": ".ds-btn-brass{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:#F0C98A;color:#2a0707;font:500 16px/1 \"Aspekta\",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:background-color .15s ease-out,scale .15s ease-out}.ds-btn-brass:hover{background:#f6d7a4}.ds-btn-brass:active{scale:.96}.ds-btn-brass:focus-visible{outline:2px solid #F0C98A;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on red grounds, beside a brass button.",
+      "html": "<div style=\"background:#4a0f0c;padding:24px\"><button class=\"ds-btn-ghost\">See the cream</button></div>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:transparent;color:#F4ECE1;box-shadow:inset 0 0 0 1px rgba(244,236,225,.45);font:500 16px/1 \"Aspekta\",system-ui,sans-serif;cursor:pointer;transition:background-color .15s ease-out,scale .15s ease-out}.ds-btn-ghost:hover{background:rgba(244,236,225,.08)}.ds-btn-ghost:active{scale:.96}.ds-btn-ghost:focus-visible{outline:2px solid #F0C98A;outline-offset:3px}"
+    },
+    {
+      "name": "Button on Paper",
+      "kind": "button",
+      "refersTo": "button-on-paper",
+      "description": "Primary action inside paper bands, where brass light is absent.",
+      "html": "<div style=\"background:#EFE5D6;padding:24px\"><button class=\"ds-btn-paper\">Add to bag</button></div>",
+      "css": ".ds-btn-paper{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:#A62825;color:#F4ECE1;font:500 16px/1 \"Aspekta\",system-ui,sans-serif;cursor:pointer;transition:background-color .15s ease-out,scale .15s ease-out}.ds-btn-paper:hover{background:#8f201d}.ds-btn-paper:active{scale:.96}.ds-btn-paper:focus-visible{outline:2px solid #A62825;outline-offset:3px}"
+    },
+    {
+      "name": "Contact Field",
+      "kind": "input",
+      "refersTo": "input-contact",
+      "description": "Email or WhatsApp sign-up field with the brass action.",
+      "html": "<div style=\"background:#A62825;padding:24px;display:flex;gap:10px;flex-wrap:wrap\"><input class=\"ds-input\" placeholder=\"you@example.com or 98765 43210…\"><button class=\"ds-btn-brass\">Tell me first</button></div>",
+      "css": ".ds-input{flex:1 1 220px;min-height:52px;padding:0 18px;border-radius:999px;border:1px solid rgba(240,201,138,.5);background:rgba(42,7,7,.35);color:#F4ECE1;font:16px \"Aspekta\",system-ui,sans-serif;caret-color:#F0C98A}.ds-input::placeholder{color:rgba(244,236,225,.74)}.ds-input:focus-visible{outline:2px solid #F0C98A;outline-offset:2px}.ds-btn-brass{min-height:52px;padding:0 22px;border:0;border-radius:999px;background:#F0C98A;color:#2a0707;font:500 16px \"Aspekta\",system-ui,sans-serif;cursor:pointer}.ds-btn-brass:hover{background:#f6d7a4}"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Fixed header, solid deep wall after scroll; lockup, muted links, brass pill.",
+      "html": "<header class=\"ds-top\"><span class=\"ds-logo\">Lumiryaa</span><nav><a href=\"#\">The doses</a><a href=\"#\">Ayurveda</a><a href=\"#\">Our family</a><a class=\"ds-pill\" href=\"#\">Tell me first</a></nav></header>",
+      "css": ".ds-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:rgba(42,7,7,.94);box-shadow:0 1px 0 rgba(240,201,138,.18);font:15px \"Aspekta\",system-ui,sans-serif}.ds-logo{font:400 22px \"Marcellus\",Georgia,serif;color:#F4ECE1;letter-spacing:.04em}.ds-top nav{display:flex;align-items:center;gap:26px}.ds-top nav a{color:#e9d9c6;text-decoration:none}.ds-top nav a:hover{color:#F4ECE1}.ds-top nav a:focus-visible{outline:2px solid #F0C98A;outline-offset:3px;border-radius:2px}.ds-pill{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:#F0C98A;font-weight:500}.ds-top nav a.ds-pill,.ds-top nav a.ds-pill:hover{color:#2a0707}"
+    },
+    {
+      "name": "Ritual Chip",
+      "kind": "chip",
+      "refersTo": "ritual-chip",
+      "description": "One step in a morning or night routine row.",
+      "html": "<div style=\"background:#2a0707;padding:24px\"><div class=\"ds-chip\"><span class=\"ds-pic\"></span><span><b>Treat</b><span>Kumkumadi</span></span></div></div>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:999px;background:rgba(244,236,225,.06);box-shadow:inset 0 0 0 1px rgba(240,201,138,.3);color:#F4ECE1;font:15px \"Aspekta\",system-ui,sans-serif}.ds-pic{width:14px;height:36px;margin-inline:8px;border-radius:3px 3px 2px 2px;background:#F0C98A}.ds-chip b{display:block;font-weight:500}.ds-chip span span{font-size:13px;color:#e9d9c6}"
+    },
+    {
+      "name": "Dose Plate",
+      "kind": "card",
+      "refersTo": "dose-plate",
+      "description": "Red plate on paper listing each step's dose; unrevealed doses sit under brass redaction bars.",
+      "html": "<div style=\"background:#EFE5D6;padding:24px\"><div class=\"ds-plate\"><div class=\"ds-line\"><span>Repair</span><b>0.3% <em>Retinol</em> + 2% <em>Saffron</em></b></div><div class=\"ds-line\"><span>Cleanse</span><b><i class=\"ds-rd\" style=\"--n:3\"></i> <i class=\"ds-rd\" style=\"--n:8\"></i> + <i class=\"ds-rd\" style=\"--n:2\"></i> <em>Neem</em></b></div></div></div>",
+      "css": ".ds-plate{background:#A62825;color:#F4ECE1;border-radius:18px;padding:32px;box-shadow:0 30px 60px -28px rgba(59,18,16,.55)}.ds-line{display:grid;grid-template-columns:7.5em 1fr;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid rgba(240,201,138,.28)}.ds-line:last-child{border-bottom:0}.ds-line span{font:14px \"Aspekta\",system-ui,sans-serif;color:#e9d9c6}.ds-line b{font:400 1.5rem/1.25 \"Marcellus\",Georgia,serif;color:#F0C98A}.ds-line em{font-style:normal;color:#F4ECE1}.ds-rd{display:inline-block;height:.78em;width:calc(var(--n)*.58em);vertical-align:-.04em;border-radius:2px;background:#F0C98A;opacity:.88}"
+    },
+    {
+      "name": "Step Panel",
+      "kind": "custom",
+      "refersTo": "step-panel",
+      "description": "Opens from a shelf silhouette: step, herb, redacted dose, benefits, reveal date.",
+      "html": "<div class=\"ds-panel\"><h3>Repair</h3><p class=\"ds-sub\">Step four of the ritual</p><div class=\"ds-herb\"><span class=\"ds-deva\" lang=\"hi\">केसर</span><span>Saffron</span></div><div class=\"ds-dose\"><i class=\"ds-rd\" style=\"--n:3\"></i> <i class=\"ds-rd\" style=\"--n:8\"></i> + <i class=\"ds-rd\" style=\"--n:2\"></i> <em>Saffron</em></div><ul><li>Renews</li><li>Brightens</li><li>Firms</li></ul><div class=\"ds-when\"><span>At night</span><span>Revealed <b>Fri 8 Jan, 12 pm</b></span></div></div>",
+      "css": ".ds-panel{width:min(420px,100%);background:#2a0707;color:#F4ECE1;border:1px solid rgba(240,201,138,.28);border-radius:14px;padding:26px 26px 24px;box-shadow:0 24px 60px -12px rgba(10,1,1,.6);font:15px/1.6 \"Aspekta\",system-ui,sans-serif}.ds-panel h3{margin:0;font:400 2rem/1.08 \"Marcellus\",Georgia,serif}.ds-sub{margin:2px 0 0;font-size:14px;color:#F0C98A}.ds-herb{display:flex;align-items:baseline;gap:12px;margin:18px 0 6px}.ds-deva{font:2rem/1.2 \"Tiro Devanagari Hindi\",serif;color:#F0C98A}.ds-herb span+span{font:1.35rem \"Marcellus\",Georgia,serif}.ds-dose{margin:20px 0 6px;padding:14px 16px;border-radius:10px;background:#A62825;font:1.3rem \"Marcellus\",Georgia,serif;color:#F0C98A}.ds-dose em{font-style:normal}.ds-rd{display:inline-block;height:.78em;width:calc(var(--n)*.58em);vertical-align:-.04em;border-radius:2px;background:#F0C98A;opacity:.88}.ds-panel ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}.ds-panel li{padding:6px 12px;border-radius:999px;border:1px solid rgba(240,201,138,.35);font-size:14px}.ds-when{margin-top:18px;padding-top:16px;border-top:1px solid rgba(240,201,138,.2);display:flex;justify-content:space-between;gap:12px;font-size:14.5px}.ds-when b{font-weight:500;color:#F0C98A}"
+    },
+    {
+      "name": "Countdown",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Brass Marcellus numerals to the next reveal; digits change instantly.",
+      "html": "<div class=\"ds-count\"><div><b>02</b><i>days</i></div><span>:</span><div><b>17</b><i>hours</i></div><span>:</span><div><b>39</b><i>minutes</i></div><span>:</span><div><b>59</b><i>seconds</i></div></div>",
+      "css": ".ds-count{display:inline-flex;align-items:flex-end;gap:18px;padding:24px;background:#4a0f0c}.ds-count div{display:grid;justify-items:center}.ds-count b{font:400 3.5rem/1 \"Marcellus\",Georgia,serif;color:#F0C98A;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:center}.ds-count i{font:normal 12.5px \"Aspekta\",system-ui,sans-serif;color:#e9d9c6;margin-top:6px}.ds-count span{font:400 2.6rem/1 \"Marcellus\",Georgia,serif;color:rgba(240,201,138,.5);padding-bottom:22px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Shelf Waiting for Light",
+    "overview": "The page is a lime-plaster niche in a red wall. Four product shapes stand on a lit shelf, and time is the interface: each reveal is brass light reaching a silhouette and filling it with the real pack. Everything warm and bright on the page is that same light, so brass is reserved for what glows: rims, countdown numerals, the reveal beam, prices, focus rings, the primary action. The rest of the world is plaster red in three depths, with ivory type.\n\nReading happens in bands. The red world alternates with warm paper bands set in red ink, so long copy (the doses, the family) reads like a printed sheet laid against the wall. Density is low: one idea per band, wide band padding, a single 1240px column. Type is calm and upright: Marcellus for anything spoken in the brand's voice, Aspekta for everything practical, Devanagari for the tagline and herb names at display size in brass.\n\nThe shelf, the lockup, the pack cut-outs and the photographic shelf are the brand's own assets from the live Shopify theme, not drawn for this page. The system's job is to frame them, never to imitate them.",
+    "keyCharacteristics": [
+      "Red wall in three depths (plaster, niche, deep) with ivory type.",
+      "Brass is the only light, and the only primary-action colour on red grounds.",
+      "Warm paper reading bands in red ink, alternating with red and deep bands.",
+      "Unrevealed facts sit under brass redaction bars, never blurred or faked.",
+      "Sentence case everywhere; no uppercase labels, no tracking.",
+      "One expressive motion, the light-sweep reveal; everything else is a short fade."
+    ],
+    "rules": [
+      { "name": "The One Light Rule", "body": "Brass is the only light. Anything that glows, counts down, costs money or takes focus is brass; nothing else is. On paper the light is absent, so actions and focus turn red instead.", "section": "colors" },
+      { "name": "The Redaction Rule", "body": "A fact not yet revealed is shown as a solid bar the width of the hidden text (brass on red, red ink on paper, 2px corners, 0.78em tall). Never blur, never mask with a placeholder word, and never put the real value in the page code.", "section": "colors" },
+      { "name": "The Spoken-Voice Rule", "body": "Marcellus carries what the brand says (headings, prices, doses, quotes, numerals); Aspekta carries what the shopper needs to act (labels, dates, fine print, buttons). Never set a button or a label in Marcellus.", "section": "typography" },
+      { "name": "The No-Shouting Rule", "body": "No uppercase, no tracked-out labels, no small text above a heading. Hierarchy comes from face and size alone.", "section": "typography" },
+      { "name": "The Light-Not-Lift Rule", "body": "Interactive objects on the wall answer with brass light (glow, halo, rim), never with a lift or a heavier shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep brass (#F0C98A) for light, numerals, prices, focus and the primary action only (The One Light Rule).",
+      "**Do** hide unrevealed names, doses and prices under redaction bars sized to the text, and keep the real values out of the page code.",
+      "**Do** set long reading on warm paper (#EFE5D6) in red ink (#3b1210), headings in lime-plaster red.",
+      "**Do** separate columns and rows with brass hairlines (18 to 35% alpha) instead of boxing them into cards.",
+      "**Do** let the hero's edges dissolve into the niche shadow (#4a0f0c) on every viewport, so the shelf reads as part of the wall.",
+      "**Do** reserve expressive motion for the light-sweep reveal; everything else is a 150 to 350ms fade or slide, and every move has a `prefers-reduced-motion` fallback (the reveal becomes a 0.3s fade; ambient light and dust are removed).",
+      "**Do** use the brand's own shelf, lockup and pack cut-outs from the Shopify theme; product imagery is never redrawn."
+    ],
+    "donts": [
+      "**Don't** introduce a second accent colour or a cool tone anywhere in the world.",
+      "**Don't** set uppercase or letter-spaced labels, or a small line of text above a heading.",
+      "**Don't** put a product on a black ground; silhouettes stand on the red shelf, rim-lit in brass.",
+      "**Don't** blur or fake an unrevealed product; the silhouette and the redaction bar are the only pre-reveal forms.",
+      "**Don't** animate countdown digits.",
+      "**Don't** answer hover on the shelf with lift or scale; answer with brass glow."
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "film": { "type": "lumiryaa-film", "settings": {} }
+  },
+  "order": ["film"]
+}

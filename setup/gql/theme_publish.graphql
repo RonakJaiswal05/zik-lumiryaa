@@ -1,0 +1,1 @@
+mutation PublishTheme($id: ID!) { themePublish(id: $id) { theme { id name role } userErrors { code field message } } }

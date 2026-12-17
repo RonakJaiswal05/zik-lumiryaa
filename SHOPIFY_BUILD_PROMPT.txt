@@ -1,0 +1,45 @@
+You are building the Shopify Online Store 2.0 theme for LUMIRYAA, an Indian skincare brand (Ayurveda + clinical actives, four-step ritual). The design is final and approved; your job is to rebuild it faithfully in Shopify, not redesign it.
+
+SOURCE OF TRUTH (all in C:\Users\HP\OneDrive\Desktop\ZIK\lumiryaa):
+- START_HERE.txt: what's in the folder and the order to read it
+- LUMIRYAA_WEBSITE_HANDOFF.txt: page-by-page flow, prices, fonts, colours, assets, Shopify mapping, open questions
+- LUMIRYAA_SHARED_CONTEXT.txt: brand rules and what has been rejected
+- website_source\: the complete working HTML/CSS/JS prototype with every image, frame sequence and video
+  Live reference: https://claude.ai/artifact/Gsq7st3nSHn8dEWMh31PKj
+
+NON-NEGOTIABLES
+1. Match the prototype pixel for pixel on desktop (1440 and 1296 wide) and mobile (390 wide). Open each prototype page next to yours and compare.
+2. Homepage keeps the scroll-film: off-white paper with "Skinimalism." and the inked DNA + flower, the paper tears open (DNA and flower tear with it), four product worlds with transitions, the ritual shelf, the "From leaf to lab" ingredient lab, the family-album legacy section, "Skin, up close", the waitlist. Port home.src.html's script as a theme asset (assets/lumiryaa-film.js); frame bundles go in /assets or on a CDN.
+3. Exact brand colours: red #A62825, deep red #7E1A18, lacquer #22090A, paper #F5EDE2, ivory #F6F0E6, brass #C79E58. Fonts: Marcellus (display), Aspekta (body), the Devanagari font in fonts/. Self-host all of them.
+4. Never: black backgrounds behind products, a model who looks bare, anything that looks AI-generated, fake reviews or testimonials, medical claims beyond what's printed on the pack.
+5. Products: Velvet Melt Cleanser ₹599, Velvet Radiance Serum ₹999, Radiance Veil Moisturiser + Sunscreen ₹799, Repair & Reset Night Cream ₹1,499, The Ritual bundle ₹3,649 (₹3,896 separately). Actives, sizes, steps and copy are in assets/data.js. Put them in metafields (step, ayurveda_active, clinical_active, world_colour, does[], how_to_use, ingredients, precautions).
+
+PAGE -> SHOPIFY MAPPING
+- index.html -> templates/index.json with a custom "film" section
+- product.html -> templates/product.json (one template, metafield-driven; ritual bundle uses product.ritual.json)
+- shop.html -> collection.json (filters: step, concern; comparison table as a section)
+- story.html -> page.story.json; founders.html -> page.founders.json; ingredients.html -> page.ingredients.json
+- journal.html + journal-*.html -> the "Journal" blog (blog.json, article.json); import the 7 posts as articles with the same images and tags
+- help.html -> page.faq.json; contact.html -> page.contact.json (Shopify contact form)
+- track-order.html -> page with Shiprocket (or your courier's) tracking embed
+- privacy/terms/refund-policy/shipping-policy/cookie-policy/disclaimer -> Shopify policies + pages
+- cart.html -> cart drawer + cart.json; checkout.html/order.html/account.html are reference only (Shopify handles checkout and accounts)
+- 404.html -> 404.json
+
+COMMERCE SETUP
+- Free delivery above ₹999, cash on delivery, UPI/cards/net banking/wallets (Razorpay or Shopify Payments India), GST-inclusive prices
+- Ritual bundle as its own product (or Shopify Bundles), "Add the ritual" buttons wired to it
+- Waitlist form -> Shopify customer with tag "waitlist" (or Klaviyo list)
+- Cookie banner with essential/all, respecting Shopify Customer Privacy API
+
+QUALITY BAR
+- Lighthouse mobile: Performance >= 80, Accessibility >= 95, SEO 100. Lazy-load the frame bundles; serve the _m (mobile) videos under 820px.
+- Keyboard focus visible, prefers-reduced-motion respected, every image with alt text.
+- SEO: unique titles/descriptions per page, Product + Organization + Article JSON-LD, clean URLs (/products/velvet-radiance-serum, /blogs/journal/...).
+
+OPEN QUESTIONS (ask the client, don't guess)
+- Grandfather in the legacy and founders pages: the 2 Dec brief said no grandfather. Confirm with Abhinn before launch.
+- Founders' roles, their own note and photos: the page has marked drafts until they send theirs.
+- Social profile URLs, final courier, payment gateway, GSTIN and registered address for the policy pages.
+
+Work order: theme skeleton + fonts/colours -> product template + data -> collection -> homepage film -> story/founders/ingredients -> journal -> help/contact/policies -> cart -> QA against the prototype on desktop and mobile.

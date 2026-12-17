@@ -1,0 +1,35 @@
+{%- comment -%}
+  Track your order, from the prototype's track-order.html. Once the courier is confirmed, put its tracking page
+  in Theme settings > Store details > Tracking page URL (with {awb} where the number goes); the form then opens it.
+  Customers can always see their orders and shipping updates in their account.
+{%- endcomment -%}
+{%- assign lede = page.metafields.lumiryaa.lede.value | default: 'Enter your order number to see where your parcel is.' -%}
+<div class="pol">
+  <header class="pol-h wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Track order</p><h1>{{ page.title | default: 'Track your order' | escape }}</h1><p class="pol-lede">{{ lede | escape }}</p></header>
+  <div class="pol-body wrap"><article class="pol-art">
+    <form class="trk" data-track data-url="{{ settings.tracking_url | escape }}" action="{{ routes.account_url }}" method="get">
+      <label>Tracking or order number<input name="o" required placeholder="AWB or #1001" autocomplete="off"></label>
+      <button class="btn" type="submit">Track order</button>
+    </form>
+    <div class="trk-out" data-trackout role="status"></div>
+    <p class="fine">You can also use the tracking link we send by SMS, email and WhatsApp when your order ships, or <a href="{{ routes.account_url }}">see your orders in your account</a>.</p>
+  </article></div>
+</div>
+<script>
+  document.querySelector('[data-track]').addEventListener('submit', function(e){
+    var f = e.currentTarget, tpl = f.getAttribute('data-url'), n = f.o.value.trim(), out = document.querySelector('[data-trackout]');
+    if (!tpl) { e.preventDefault(); out.innerHTML = '<p>Live tracking opens here once the courier is connected. Until then, <a href="{{ routes.account_url }}">sign in to see your orders</a> or write to <a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a>.</p>'; return; }
+    e.preventDefault();
+    window.open(tpl.indexOf('{awb}') >= 0 ? tpl.replace('{awb}', encodeURIComponent(n.replace(/^#/, ''))) : tpl, '_blank', 'noopener');
+    out.innerHTML = '<p>The courier’s tracking page has opened in a new tab.</p>';
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Track order",
+  "settings": [
+    { "type": "paragraph", "content": "Set the courier's tracking page in Theme settings > Store details > Tracking page URL." }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="{% if request.locale.iso_code == 'en' %}en-IN{% else %}{{ request.locale.iso_code }}{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="{% if template.name == 'index' %}#EFEBE3{% else %}#F5EDE2{% endif %}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <link rel="icon" type="image/png" href="{{ 'favicon.png' | asset_url }}">
+  {%- liquid
+    assign page_kind = template.name
+    if template.suffix != blank
+      assign page_kind = template.name | append: '.' | append: template.suffix
+    endif
+  -%}
+  <title>
+    {%- if template.name == 'index' -%}{{ shop.name }} | {{ settings.home_title | default: 'Skinimalism. Four products, one ritual.' }}
+    {%- elsif template.name == 'cart' -%}Your bag | {{ shop.name }}
+    {%- elsif template.name == '404' -%}Page not found | {{ shop.name }}
+    {%- else -%}{{ page_title }}{% if current_page != 1 %}, page {{ current_page }}{% endif %} | {{ shop.name }}{%- endif -%}
+  </title>
+  {%- liquid
+    # Articles: Shopify's page_description falls back to the opening of the body, so prefer the SEO description, then the summary
+    assign meta_desc = page_description
+    if template.name == 'article'
+      assign meta_desc = article.metafields.global.description_tag.value | default: article.excerpt | default: page_description
+    endif
+    assign meta_desc = meta_desc | default: settings.brand_description | strip_html | strip_newlines | strip
+  -%}
+  {%- if meta_desc != blank -%}<meta name="description" content="{{ meta_desc | escape }}">{%- endif -%}
+  {% render 'lum-meta', meta_desc: meta_desc %}
+
+  {{ 'marcellus.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  {{ 'Aspekta-400.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  {%- if template.name == 'index' -%}
+    {{ 'poster_open3.webp' | asset_url | preload_tag: as: 'image', fetchpriority: 'high' }}
+  {%- endif -%}
+  {%- comment -%} Styles are inlined so no stylesheet request holds up the first paint (built by setup/build_inline_css.mjs from assets/*.css) {%- endcomment -%}
+  <style>
+  {%- if template.name == 'index' -%}
+    {% render 'lum-css-home' %}{% render 'lum-css-core' %}{% render 'lum-css-shopify' %}
+  {%- else -%}
+    {% render 'lum-css-core' %}{% render 'lum-css-site' %}
+    {%- if template.name == 'blog' or template.name == 'article' or template.suffix == 'founders' -%}{% render 'lum-css-journal' %}{%- endif -%}
+    {% render 'lum-css-shopify' %}
+  {%- endif -%}
+  </style>
+
+  {% render 'lum-data' %}
+  {{ content_for_header }}
+</head>
+<body{% unless template.name == 'index' %} data-page="{{ page_kind | handle }}"{% endunless %} class="tpl-{{ page_kind | handle }}">
+  <a class="vh skip-link" href="#{% if template.name == 'index' %}top{% else %}main{% endif %}">Skip to content</a>
+  {% sections 'header-group' %}
+  <main id="{% if template.name == 'index' %}top{% else %}main{% endif %}"{% if template.name == 'index' %} tabindex="-1"{% endif %}>
+    {{ content_for_layout }}
+  </main>
+  {% sections 'footer-group' %}
+  <script src="{{ 'lum-site.js' | asset_url }}" defer></script>
+</body>
+</html>

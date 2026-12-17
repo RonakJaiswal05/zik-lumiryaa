@@ -1,0 +1,5 @@
+query Files($q: String) {
+  files(first: 100, query: $q) {
+    nodes { id fileStatus ... on GenericFile { url originalFileSize mimeType } ... on Video { sources { url mimeType width height } } fileErrors { code message } }
+  }
+}

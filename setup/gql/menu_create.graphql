@@ -1,0 +1,6 @@
+mutation MenuCreate($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) {
+  menuCreate(title: $title, handle: $handle, items: $items) {
+    menu { id handle }
+    userErrors { field message code }
+  }
+}

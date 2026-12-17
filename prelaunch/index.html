@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumiryaa pre-launch walkthrough</title>
+<meta name="claude:search" content="A clickable walkthrough of the Lumiryaa skincare pre-launch website, shown date by date: the teaser countdown, the brand site with product silhouettes on a red shelf, the Night Cream reveal and the full range. Switch phases, view it as desktop or phone, read the notes for each phase and play the moment each product lights up. A launch plan prototype and client presentation.">
+<meta name="theme-color" content="#EFE5D6">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face{font-family:"Marcellus";src:url(fonts/marcellus.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Aspekta";src:url(fonts/Aspekta-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Aspekta";src:url(fonts/Aspekta-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:light;--red:#A62825;--deep:#2a0707;--paper:#EFE5D6;--paper2:#e4d6c2;--ink:#3b1210;--ink2:#6b3a33;--brass:#F0C98A;--ease:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Aspekta",system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}
+::selection{background:var(--red);color:#fff}
+.bar{display:flex;align-items:center;gap:20px;padding:12px 20px;border-bottom:1px solid var(--paper2)}
+.id{display:flex;align-items:center;gap:12px;flex:none}
+.id img{height:30px;width:auto}
+.id span{font-family:"Marcellus",serif;font-size:17px;color:var(--red);white-space:nowrap}
+.phases{display:flex;gap:6px;flex:1;justify-content:center}
+.phases button{display:grid;text-align:left;padding:8px 16px;border-radius:12px;min-width:150px;transition:background-color .15s ease-out}
+.phases button b{font-weight:500;font-size:14.5px;white-space:nowrap}
+.phases button span{white-space:nowrap}
+.phases button span{font-size:12.5px;color:var(--ink2)}
+.phases button:hover{background:var(--paper2)}
+.phases button[aria-selected=true]{background:var(--red);color:#fff}
+.phases button[aria-selected=true] span{color:#f3d9c9}
+.tools{display:flex;gap:8px;flex:none}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--paper2)}
+.seg button{padding:6px 16px;border-radius:999px;font-size:13.5px;min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(59,18,16,.18)}
+.tog{display:flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;font-size:13.5px;min-height:46px;box-shadow:inset 0 0 0 1px #cdbaa1}
+.tog[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px;background:var(--deep);color:#f4ece1;font-size:14px}
+.strip .clk b{font-weight:500;color:var(--brass);font-variant-numeric:tabular-nums}
+.play{display:inline-flex;align-items:center;gap:10px;margin-left:auto;padding:8px 18px;border-radius:999px;background:var(--brass);color:var(--deep);font-weight:500;min-height:44px;transition:scale .15s ease-out}
+.play:not(:disabled):active{scale:.96}
+.play:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+.stage{position:relative;display:grid;place-items:center;min-height:0;padding:16px;background:var(--paper2)}
+.device{width:100%;height:100%;border-radius:10px;overflow:hidden;background:#4d0e0b;box-shadow:0 18px 40px -18px rgba(59,18,16,.5);transition:width .45s var(--ease),height .45s var(--ease),border-radius .45s var(--ease)}
+.device iframe{display:block;width:100%;height:100%;border:0}
+.phone .device{width:390px;height:min(844px,100%);border-radius:38px;box-shadow:0 0 0 10px #1f0505,0 30px 60px -20px rgba(31,5,5,.6)}
+.notes{width:360px;overflow:auto;padding:22px 22px 28px;border-left:1px solid var(--paper2);background:var(--paper)}
+.notes[hidden]{display:none}
+.notes h2{margin:0;font:400 26px/1.15 "Marcellus",serif;color:var(--red)}
+.notes .when{margin-top:4px;color:var(--ink2);font-size:14px}
+.notes h3{margin:22px 0 8px;font-size:13px;font-weight:500;color:var(--red)}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.notes li::marker{color:var(--red)}
+.notes .ph{margin-top:22px;padding:12px 14px;border-radius:10px;border:1px dashed var(--red);font-size:13.5px}
+@media (max-width:1100px){.phases{overflow-x:auto;justify-content:flex-start}.phases button{min-width:0;flex:none;padding:8px 12px}.id span{display:none}}
+@media (max-width:860px){
+  body{overflow:auto;height:auto;display:block}
+  .bar{flex-wrap:wrap}
+  .phases{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start;scroll-snap-type:x mandatory}
+  .phases button{flex:none;scroll-snap-align:start}
+  main{display:block}
+  .stage{height:78svh;padding:10px}
+  .phone .device{width:min(390px,100%)}
+  .notes{width:auto;border-left:0;border-top:1px solid var(--paper2)}
+}
+@media (prefers-reduced-motion:reduce){.device{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="id"><img src="img/lockup-red.webp" alt="Lumiryaa" width="1200" height="251"><span>Pre-launch walkthrough</span></div>
+  <nav class="phases" role="tablist" aria-label="Launch phases" id="tabs"></nav>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Screen size"><button id="vDesk" aria-pressed="true">Desktop</button><button id="vPhone" aria-pressed="false">Phone</button></div>
+    <button class="tog" id="tPh" aria-pressed="false">Placeholders</button>
+    <button class="tog" id="tNotes" aria-pressed="true">Notes</button>
+  </div>
+</header>
+<div class="strip">
+  <span class="clk">Visitor’s clock: <b id="clk">–</b></span>
+  <button class="play" id="play"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg><span id="playL">Play the switch</span></button>
+</div>
+<main id="main">
+  <div class="stage" id="stage" role="tabpanel" aria-label="Site preview"><div class="device"><iframe id="site" title="Lumiryaa pre-launch site" src="site.html#brand-site"></iframe></div></div>
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</main>
+<script>
+{
+const IST = 330 * 60000;
+const B = { p2: Date.UTC(2026, 11, 31, 18, 30), p3: Date.UTC(2027, 0, 8, 6, 30), p4: Date.UTC(2027, 0, 15, 6, 30) };
+const SAMPLE = { p1: Date.UTC(2026, 11, 28, 15, 10), p2: Date.UTC(2027, 0, 5, 12, 50), p3: Date.UTC(2027, 0, 11, 4, 35), p4: Date.UTC(2027, 0, 16, 5, 30) };
+const PH = [
+  { id: 'p1', hash: 'teaser', date: 'Fri 25 Dec', name: 'Teaser', play: ['Play midnight, 1 Jan', B.p2],
+    title: 'Teaser', when: 'From Fri 25 Dec until midnight, 1 Jan (IST)',
+    see: ['The logo, the film and a countdown to midnight. Nothing else.', 'Every address on the site shows this screen.'],
+    hidden: ['Products, prices, the shop and the cart.', 'Every page of the site behind it.'],
+    switch: ['At 00:00 on 1 Jan the teaser is switched off and the brand site opens.', 'A teaser left open on a phone moves to the site by itself.'],
+    ph: 'The film. The final is a 3D film of this shelf, rendered from our own scene, with no AI footage.',
+    before: 'Before the teaser: the store goes behind a holding page now. Today all five products are public.' },
+  { id: 'p2', hash: 'brand-site', date: 'Fri 1 Jan', name: 'Brand site', play: ['Play 12:00, Fri 8 Jan', B.p3],
+    title: 'Brand site, no products', when: '1 Jan, 00:00 to 8 Jan, 12 pm (IST)',
+    see: ['The ritual shelf with four silhouettes, cut from the real packs.', 'Each step: its herb, its benefits and its reveal date. Tap a shape.', 'The doses, blacked out until each reveal.', 'Ayurveda and science, the family story, and “Tell me first”.'],
+    hidden: ['Product names, packs, doses and prices.', 'The shop, the cart and the journal.', 'In the live build, hidden products are left out of the page code too.'],
+    switch: ['12:00 on 8 Jan, in the same minute as the social post: the Night Cream lights up on the shelf and goes on sale.', 'Everyone on the list gets the message.'],
+    ph: 'Family photos (from the shoot). The sign-up is a demo here; in the build it saves to Shopify and WhatsApp.' },
+  { id: 'p3', hash: 'night-cream', date: 'Fri 8 Jan', name: 'Night Cream', play: ['Play 12:00, Fri 15 Jan', B.p4],
+    title: 'Night Cream revealed', when: '8 Jan, 12 pm to 15 Jan, 12 pm (IST)',
+    see: ['Repair & Reset Night Cream in full colour, ₹1,499, ready to add to the bag.', 'Its dose, 0.3% Retinol + 2% Saffron, printed on the site.', 'The other three still silhouettes, with a countdown to 15 Jan.'],
+    hidden: ['Names, packs, doses and prices of the other three.', 'The ritual set.'],
+    switch: ['12:00 on 15 Jan (or the social calendar’s times): the other three light up and the ritual set opens.'],
+    ph: 'The Night Cream’s 3D reveal film. Checkout is not connected in this demo.',
+    before: 'Needs before 8 Jan: payments, GST and shipping set up, and a real test order by Wed 6 Jan.' },
+  { id: 'p4', hash: 'full-range', date: 'Fri 15 Jan', name: 'Full range', play: ['Replay 12:00, Fri 15 Jan', B.p4],
+    title: 'The full ritual', when: 'From 15 Jan, 12 pm (IST)',
+    see: ['All four products and the ritual set (₹3,649) on sale.', 'Every dose printed; the countdowns are gone.'],
+    hidden: ['Nothing. From here the full Lumiryaa site takes over.'],
+    switch: [],
+    ph: 'None on this screen beyond the family photos.' }
+];
+const $ = id => document.getElementById(id);
+const frame = $('site');
+let cur = PH[1], ph = false, at = SAMPLE.p2, base = Date.now();
+
+$('tabs').innerHTML = PH.map(p => `<button role="tab" id="tab-${p.id}" aria-selected="false" aria-controls="stage" tabindex="-1" data-id="${p.id}"><b>${p.date}</b><span>${p.name}</span></button>`).join('');
+const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+function notes(p) {
+  $('notes').innerHTML = `<h2>${p.title}</h2><p class="when">${p.when}</p>
+    <h3>What visitors see</h3>${list(p.see)}<h3>Hidden until later</h3>${list(p.hidden)}
+    ${p.switch.length ? `<h3>What switches, and when</h3>${list(p.switch)}` : ''}
+    <div class="ph"><b>Placeholder in this demo:</b> ${p.ph}</div>${p.before ? `<div class="ph">${p.before}</div>` : ''}`;
+}
+function send(m) { try { frame.contentWindow.postMessage(Object.assign({ lum: 'set', ph }, m), '*'); } catch (e) {} }
+function show(id, setClock) {
+  cur = PH.find(p => p.id === id);
+  document.querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  notes(cur); $('playL').textContent = cur.play[0];
+  if (setClock) { at = SAMPLE[id]; base = Date.now(); send({ at }); }
+  if (location.hash.slice(1) !== cur.hash) history.replaceState(null, '', '#' + cur.hash);
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(b.dataset.id, true); });
+$('tabs').addEventListener('keydown', e => {
+  if (!/Arrow(Left|Right)/.test(e.key)) return;
+  const i = PH.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1), p = PH[(i + PH.length) % PH.length];
+  show(p.id, true); $('tab-' + p.id).focus();
+});
+$('play').addEventListener('click', () => {
+  const t = cur.play[1]; at = t - 6000; base = Date.now();
+  if (cur.id === 'p4') { at = B.p4 - 6000; }
+  send({ at });
+});
+addEventListener('message', e => { const m = e.data; if (m && m.lum === 'phase' && m.phase !== cur.id) show(m.phase, false); });
+frame.addEventListener('load', () => send({ at: at + (Date.now() - base) }));
+$('vDesk').onclick = () => { $('stage').classList.remove('phone'); $('vDesk').setAttribute('aria-pressed', true); $('vPhone').setAttribute('aria-pressed', false); };
+$('vPhone').onclick = () => { $('stage').classList.add('phone'); $('vPhone').setAttribute('aria-pressed', true); $('vDesk').setAttribute('aria-pressed', false); };
+$('tPh').onclick = () => { ph = !ph; $('tPh').setAttribute('aria-pressed', ph); send({}); };
+$('tNotes').onclick = () => { const n = $('notes'); n.hidden = !n.hidden; $('tNotes').setAttribute('aria-pressed', !n.hidden); };
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function clock() {
+  const d = new Date(at + (Date.now() - base) + IST), h = d.getUTCHours(), m = d.getUTCMinutes(), s = d.getUTCSeconds();
+  $('clk').textContent = `${days[d.getUTCDay()]} ${d.getUTCDate()} ${months[d.getUTCMonth()]}, ${(h % 12) || 12}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'} IST`;
+}
+setInterval(clock, 250);
+const start = PH.find(p => p.hash === location.hash.slice(1)) || PH[1];
+frame.src = 'site.html#' + start.hash; at = SAMPLE[start.id];
+show(start.id, false);
+addEventListener('hashchange', () => { const p = PH.find(x => x.hash === location.hash.slice(1)); if (p && p !== cur) show(p.id, true); });
+}
+</script>
+</body>
+</html>

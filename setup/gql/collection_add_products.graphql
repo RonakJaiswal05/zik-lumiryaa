@@ -1,0 +1,6 @@
+mutation CollectionAddProducts($id: ID!, $productIds: [ID!]!) {
+  collectionAddProducts(id: $id, productIds: $productIds) {
+    collection { id productsCount { count } }
+    userErrors { field message }
+  }
+}

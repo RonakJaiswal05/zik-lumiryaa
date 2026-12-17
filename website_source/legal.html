@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Policies | Lumiryaa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="legal">
+<div id="hdr"></div>
+<main class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="index.html">Home</a> / Policies</p><h1>Policies</h1><p>Drafts for Lumiryaa's review. They become final once Lumiryaa and its legal adviser approve them.</p></header>
+  <div class="help">
+    <nav aria-label="Policies"><a href="#privacy">Privacy</a><a href="#terms">Terms of sale</a><a href="#refunds">Refunds</a><a href="#shipping">Shipping</a></nav>
+    <div data-legal></div>
+  </div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, C = L.CONFIG;
+  var who = C.company + ', ' + C.address;
+  var S = [
+    ['privacy', 'Privacy', ['This store is run by ' + who + '. We collect the details you give us at checkout (name, contact details and delivery address) to deliver your order and keep you updated about it.', 'Payments are processed by our payment provider; we do not see or store your card or bank details.', 'If you subscribe, we use your email or phone number to send news. You can unsubscribe at any time.', 'Essential cookies keep your bag and checkout working. Optional cookies help us understand which pages people use, and are only set if you accept them.', 'To see, correct or delete your data, write to ' + C.care.email + '.']],
+    ['terms', 'Terms of sale', ['Prices are in Indian rupees and include GST. We confirm your order by email once it is placed.', 'Product descriptions follow the printed packs. Patch test before first use and follow the directions and precautions on each pack.', 'If a product is out of stock after you order, we refund you in full.']],
+    ['refunds', 'Refunds', ['Unopened products in their original packaging can be returned within ' + C.returnsDays + ' days of delivery for a full refund.', 'Damaged or wrong items are replaced or refunded; tell us within 48 hours of delivery with a photo.', 'Refunds go back to the original payment method. Cash-on-delivery orders are refunded by bank transfer or UPI.']],
+    ['shipping', 'Shipping', ['We deliver across India. Standard delivery is free above ' + L.money(C.freeShipFrom) + '; below that it costs ' + L.money(C.standardShip) + '. Express delivery costs ' + L.money(C.expressShip) + '.', 'You receive a tracking link when your order is dispatched.']]
+  ];
+  document.querySelector('[data-legal]').innerHTML = S.map(function(s){ return '<section id="' + s[0] + '"><span class="draft">Draft for review</span><h2>' + s[1] + '</h2>' + s[2].map(function(p){ return '<p>' + L.esc(p) + '</p>'; }).join('') + '</section>'; }).join('');
+})();
+</script>
+</body>
+</html>

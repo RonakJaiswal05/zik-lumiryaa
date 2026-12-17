@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout | Lumiryaa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="checkout">
+<div id="hdr"></div>
+<main class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="cart.html">Bag</a> / Checkout</p><h1>Checkout</h1></header>
+  <div data-co></div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, C = L.CONFIG, $ = L.$, $$ = L.$$;
+  var STATES = ['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
+  var saved = L.store.get('lum_addr', {});
+  var lines = L.cart.lines();
+  if (!lines.length) { $('[data-co]').innerHTML = '<div style="padding-bottom:96px"><p style="font-size:18px;color:var(--muted);margin-bottom:20px">Your bag is empty, so there is nothing to check out yet.</p><a class="btn" href="shop.html">Shop the range</a></div>'; return; }
+  function f(name, label, type, ac, full, extra){ return '<label class="fld' + (full ? ' full' : '') + '">' + label + '<input name="' + name + '" type="' + type + '" autocomplete="' + ac + '" value="' + L.esc(saved[name] || '') + '" required ' + (extra || '') + '><span class="err" aria-live="polite"></span></label>'; }
+  $('[data-co]').innerHTML = '<div class="co"><form novalidate data-form>' +
+    '<fieldset><legend>Contact</legend>' + f('email', 'Email', 'email', 'email', false) + f('phone', 'Mobile number', 'tel', 'tel', false, 'inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10"') +
+      '<label class="fld full" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px"><input type="checkbox" name="news" style="width:18px;height:18px;accent-color:var(--red)"> Send me order updates and news on WhatsApp and email</label></fieldset>' +
+    '<fieldset><legend>Delivery address</legend>' + f('name', 'Full name', 'text', 'name', true) + f('addr1', 'Flat, house, building', 'text', 'address-line1', true) + f('addr2', 'Area, street, landmark', 'text', 'address-line2', true) +
+      f('pin', 'PIN code', 'text', 'postal-code', false, 'inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6"') + f('city', 'City', 'text', 'address-level2', false) +
+      '<label class="fld full">State<select name="state" required autocomplete="address-level1"><option value="">Choose a state</option>' + STATES.map(function(s){ return '<option' + (saved.state === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select><span class="err"></span></label></fieldset>' +
+    '<fieldset><legend>Delivery</legend><div class="opt" data-ship>' +
+      '<label><input type="radio" name="ship" value="standard" checked><span>Standard delivery<em>' + (C.freeShipFrom ? 'Free on orders above ' + L.money(C.freeShipFrom) : '') + '</em></span><b data-shipstd></b></label>' +
+      '<label><input type="radio" name="ship" value="express"><span>Express delivery<em>Faster dispatch, where the courier offers it</em></span><b>' + L.money(C.expressShip) + '</b></label></div></fieldset>' +
+    '<fieldset><legend>Payment</legend><div class="opt" data-pay>' +
+      '<label><input type="radio" name="pay" value="upi" checked><span>UPI<em>Google Pay, PhonePe, Paytm or any UPI app</em></span></label>' +
+      '<label><input type="radio" name="pay" value="card"><span>Credit or debit card<em>Visa, Mastercard, RuPay</em></span></label>' +
+      '<label><input type="radio" name="pay" value="netbanking"><span>Net banking and wallets</span></label>' +
+      '<label><input type="radio" name="pay" value="cod"><span>Cash on delivery<em>Pay when your order arrives</em></span>' + (C.codFee ? '<b>' + L.money(C.codFee) + '</b>' : '') + '</label></div>' +
+      '<p class="note">You pay on the payment provider\'s secure page after you place the order. Preview store: no payment is taken and no order is sent yet.</p></fieldset>' +
+    '<button class="btn wide" type="submit" data-place></button></form>' +
+    '<aside class="sum" aria-label="Order summary" data-sum></aside></div>';
+
+  var form = $('[data-form]'), promoMsg = '';
+  function totals(){
+    var sub = L.cart.subtotal(), mode = form.ship.value, ship = L.cart.shipping(sub, mode), cod = form.pay.value === 'cod' ? C.codFee : 0;
+    return {sub:sub, ship:ship, cod:cod, total:sub + ship + cod};
+  }
+  function drawSum(){
+    var t = totals(), std = L.cart.shipping(t.sub, 'standard');
+    $('[data-shipstd]').textContent = std ? L.money(std) : 'Free';
+    $('[data-sum]').innerHTML = '<h2>Your order</h2><div class="lns" style="padding:0">' + L.cart.lines().map(function(l){ return L.lineHTML(l, true); }).join('') + '</div>' +
+      '<form class="promo" data-promo><label class="vh" for="pc">Discount code</label><input id="pc" placeholder="Discount code" autocomplete="off"><button class="btn ghost sm" type="submit">Apply</button></form><p class="fine" data-pmsg>' + promoMsg + '</p>' +
+      '<div class="row"><span>Subtotal</span><span>' + L.money(t.sub) + '</span></div><div class="row"><span>Delivery</span><span>' + (t.ship ? L.money(t.ship) : 'Free') + '</span></div>' + (t.cod ? '<div class="row"><span>Cash on delivery</span><span>' + L.money(t.cod) + '</span></div>' : '') +
+      '<div class="row tot"><span>Total</span><span>' + L.money(t.total) + '</span></div><p class="fine">Prices include GST.</p>';
+    $('[data-place]').textContent = 'Place order, ' + L.money(t.total);
+  }
+  form.addEventListener('change', drawSum);
+  document.addEventListener('submit', function(e){ if (!e.target.matches('[data-promo]')) return; e.preventDefault(); var v = e.target.querySelector('input').value.trim(); promoMsg = v ? 'The code "' + L.esc(v) + '" is not valid.' : ''; drawSum(); });
+  L.onCart(function(){ if (!L.cart.lines().length) location.href = 'cart.html'; else drawSum(); });
+  drawSum();
+
+  function check(inp){
+    var v = inp.value.trim(), msg = '';
+    if (inp.required && !v) msg = 'Required';
+    else if (inp.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Enter a valid email';
+    else if (inp.name === 'phone' && !/^[6-9]\d{9}$/.test(v.replace(/\D/g, ''))) msg = 'Enter a 10-digit mobile number';
+    else if (inp.name === 'pin' && !/^[1-9]\d{5}$/.test(v)) msg = 'Enter a 6-digit PIN code';
+    inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    var er = inp.parentNode.querySelector('.err'); if (er) er.textContent = msg;
+    return !msg;
+  }
+  $$('input[required],select[required]', form).forEach(function(i){ i.addEventListener('blur', function(){ check(i); }); });
+  form.addEventListener('submit', function(e){
+    if (e.target !== form) return;
+    e.preventDefault();
+    var ok = true, first = null;
+    $$('input[required],select[required]', form).forEach(function(i){ if (!check(i)) { ok = false; first = first || i; } });
+    if (!ok) { first.focus(); return; }
+    var data = {}; ['email','phone','name','addr1','addr2','pin','city','state'].forEach(function(k){ data[k] = form[k].value.trim(); });
+    L.store.set('lum_addr', data);
+    var t = totals(), no = 'LUM' + String(Date.now()).slice(-7);
+    var order = {no:no, at:new Date().toISOString(), lines:L.cart.lines(), total:t.total, ship:form.ship.value, pay:form.pay.value, to:data};
+    var all = L.store.get('lum_orders', []); all.unshift(order); L.store.set('lum_orders', all);
+    L.cart.clear();
+    location.href = 'order.html?no=' + no;
+  });
+})();
+</script>
+</body>
+</html>

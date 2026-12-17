@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "page-track", "settings": {} }
+  },
+  "order": ["main"]
+}

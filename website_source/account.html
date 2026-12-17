@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account | Lumiryaa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="account">
+<div id="hdr"></div>
+<main class="wrap">
+  <div class="acct">
+    <p class="crumbs"><a href="index.html">Home</a> / Account</p>
+    <h1>Your account</h1>
+    <p style="color:var(--muted)">Sign in with your mobile number or email to see and track your orders.</p>
+    <form data-login><label class="fld">Mobile number or email<input name="id" required autocomplete="username"></label><button class="btn" type="submit">Send a one-time code</button><p class="fine" data-lmsg></p></form>
+    <div class="orders" data-orders></div>
+  </div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, $ = L.$;
+  $('[data-login]').addEventListener('submit', function(e){ e.preventDefault(); $('[data-lmsg]').textContent = 'Preview store: sign-in opens when the store goes live. Orders placed in this browser are listed below.'; });
+  var o = L.store.get('lum_orders', []);
+  $('[data-orders]').innerHTML = o.length ? '<h2 style="font-size:28px">Orders in this browser</h2>' + o.map(function(x){ return '<div><b style="font-weight:500">' + x.no + '</b>, ' + new Date(x.at).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) + '<br><span class="fine">' + x.lines.map(function(l){ var it = L.item(l.id); return l.q + ' x ' + (it.short || it.name); }).join(', ') + '. ' + L.money(x.total) + '</span><br><a class="lnk" href="order.html?no=' + x.no + '">View order</a></div>'; }).join('') : '';
+})();
+</script>
+</body>
+</html>

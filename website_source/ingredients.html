@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ingredients | Lumiryaa</title>
+<meta name="description" content="Every Lumiryaa step pairs one Ayurvedic ingredient with one clinical active. See what each ingredient does, and the full ingredient list of every product.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="ingredients">
+<div id="hdr"></div>
+<main class="wrap">
+  <header class="pg-h">
+    <p class="crumbs"><a href="index.html">Home</a> / Ingredients</p>
+    <h1>From leaf to lab</h1>
+    <p>Each step pairs one Ayurvedic ingredient with one clinical active, at the dose printed on the front of the pack. Below is what every key ingredient does, in the words on our packs, and the full ingredient list of each product.</p>
+  </header>
+  <div data-ing></div>
+  <div style="height:72px"></div>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var L = LUM, P = L.PRODUCTS;
+  document.querySelector('[data-ing]').innerHTML = L.ORDER.map(function(k){
+    var p = P[k];
+    return '<section class="ing" id="' + k + '"><div class="ing-m"><img src="img/' + p.world.tx + '.webp" alt="" loading="lazy"><p class="eyebrow">Step ' + p.step + ', ' + p.verb.toLowerCase() + '</p><h2>' + L.esc(p.short) + '</h2><p style="color:var(--muted)">' + L.esc(p.actives) + '</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" type="button" data-add="' + k + '">Add, ' + L.money(p.price) + '</button><a class="btn ghost sm" href="' + L.url(k) + '">Details</a></div></div>' +
+      '<div><div class="ing-l">' +
+        '<div><span class="k">Ayurveda, ' + p.pair.a[0] + '</span><b>' + p.pair.a[1] + '</b><span>' + L.esc(p.pair.aNote) + '</span></div>' +
+        '<div><span class="k">Clinical, ' + p.pair.b[0] + '</span><b>' + p.pair.b[1] + '</b><span>' + L.esc(p.pair.bNote) + '</span></div>' +
+        p.does.filter(function(d){ return d[0] !== p.pair.a[1] && d[0] !== p.pair.b[1]; }).map(function(d){ return '<div><span class="k">Also inside</span><b>' + d[0] + '</b><span>' + d[1].charAt(0).toUpperCase() + d[1].slice(1) + '.</span></div>'; }).join('') +
+      '</div><div class="acc" style="margin-top:12px"><button type="button" aria-expanded="false">Full ingredient list</button><div><p class="inci" style="font-size:13px;line-height:1.7">' + L.esc(p.inci) + '</p></div></div></div></section>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

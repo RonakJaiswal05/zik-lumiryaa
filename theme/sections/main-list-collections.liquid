@@ -1,0 +1,20 @@
+{%- comment -%}
+  /collections: every collection, as simple tiles. The shop itself lives at /collections/all.
+{%- endcomment -%}
+<div class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Collections</p><h1>Collections</h1></header>
+  <ul class="sr-o" aria-label="Collections">
+    <li><a href="{{ routes.all_products_collection_url }}"><span class="k">Shop</span><b>All four steps and the ritual</b></a></li>
+    {%- for c in collections -%}
+      {%- unless c.handle == 'all' or c.handle == 'frontpage' -%}<li><a href="{{ c.url }}"><span class="k">{{ c.products_count }} {% if c.products_count == 1 %}product{% else %}products{% endif %}</span><b>{{ c.title | escape }}</b>{%- if c.description != blank -%}<span>{{ c.description | strip_html | truncatewords: 24 | escape }}</span>{%- endif -%}</a></li>{%- endunless -%}
+    {%- endfor -%}
+  </ul>
+  <div style="height:96px"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": []
+}
+{% endschema %}

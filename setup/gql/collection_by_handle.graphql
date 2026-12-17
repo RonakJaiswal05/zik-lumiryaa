@@ -1,0 +1,3 @@
+query CollectionByHandle($identifier: CollectionIdentifierInput!) {
+  collectionByIdentifier(identifier: $identifier) { id handle title }
+}

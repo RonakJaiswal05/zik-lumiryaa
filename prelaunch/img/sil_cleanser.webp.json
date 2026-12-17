@@ -1,0 +1,4 @@
+{
+  "prompt": "Origin: derived in code (Python PIL + numpy), no image generation. Source: theme/assets/cut_cleanser.webp, the real Lumiryaa pack cut-out; only its alpha channel is used. Body: umber gradient from RGB(58,18,12) at top-left to RGB(22,4,4) at the base. Rim: the alpha minus its eroded copy (radius about 2.4 display px), softened, filled with brass RGB(240,201,138) and weighted by how much each edge faces the upper-left window light (3% on the shaded side, up to 98% on the lit side). Carries no colour or label data from the pack, so it can ship before the product's reveal.",
+  "createdAt": "2026-12-17T08:37:42.738Z"
+}
