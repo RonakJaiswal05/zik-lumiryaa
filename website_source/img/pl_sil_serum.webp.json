@@ -1,0 +1,4 @@
+{
+  "prompt": "Origin: derived in code (Python PIL + numpy), no image generation. Source: img/pp_serum.webp, the home page shelf's real pack cut-out; only its alpha channel is used. Umber gradient body RGB(58,18,12) to RGB(22,4,4); brass RGB(240,201,138) rim from alpha minus eroded alpha, weighted toward the upper-left window light. Carries no colour or label data, so it can ship before the product's reveal.",
+  "createdAt": "2026-12-17T10:02:28.174Z"
+}
