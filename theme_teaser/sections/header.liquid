@@ -1,0 +1,93 @@
+{%- comment -%}
+  Two headers, as in the prototype:
+  - homepage: the film's own nav (.nav), which changes tone as the film plays (lumiryaa-film.js)
+  - every other page: announcement bar + header (.ann + .hd), from assets/site.js header()
+  Links come from the menus picked in the theme editor, with the prototype's links as the fallback.
+{%- endcomment -%}
+{%- liquid
+  assign main_menu = linklists[section.settings.menu]
+  assign mobile_menu = linklists[section.settings.menu_mobile]
+  assign ritual_url = '/products/the-ritual'
+  assign blog_url = '/blogs/journal'
+-%}
+{%- capture free_from -%}{% render 'lum-inr', n: settings.free_ship_from %}{%- endcapture -%}
+{%- capture icon_menu -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>{%- endcapture -%}
+{%- capture icon_search -%}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>{%- endcapture -%}
+{%- capture icon_user -%}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>{%- endcapture -%}
+{%- capture icon_bag -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>{%- endcapture -%}
+
+{%- if template.name == 'index' -%}
+<header class="nav" id="nav" data-tone="paper">
+  <a class="logo" href="#top" id="logo" aria-label="Lumiryaa, back to the start">
+    <img class="rd" src="{{ 'lockup-red.webp' | asset_url }}" alt="Lumiryaa" width="1200" height="251">
+    <img class="iv" src="{{ 'lockup-ivory.webp' | asset_url }}" alt="" width="1200" height="251">
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="{{ routes.all_products_collection_url }}">Shop</a>
+    <button type="button" data-go="7">The ritual</button>
+    <a href="#ingredients">Ingredients</a>
+    <a href="#legacy">Our story</a>
+    <a href="{{ blog_url }}">Journal</a>
+  </nav>
+  <div class="r"><button class="nicon nmenu" type="button" data-menu aria-label="Menu">{{ icon_menu }}</button><button class="nicon" type="button" data-search aria-label="Search">{{ icon_search }}</button><a class="nicon" href="{{ routes.account_url }}" aria-label="Account">{{ icon_user }}</a><button class="bag" type="button" id="bag" data-bag aria-haspopup="dialog">Bag (<span data-count>{{ cart.item_count }}</span>)</button></div>
+</header>
+{%- else -%}
+<div id="hdr">
+  <div class="ann"><p>{{ section.settings.announcement | replace: '[free_from]', free_from }}</p></div>
+  <header class="hd"><div class="hd-in">
+    <button class="ic hd-menu" type="button" aria-label="Open menu" data-menu>{{ icon_menu }}</button>
+    <nav class="hd-nav" aria-label="Main">
+      {%- if main_menu.links.size > 0 -%}
+        {%- for link in main_menu.links -%}
+          {%- liquid
+            assign here = false
+            if link.url != '/' and request.path contains link.url
+              assign here = true
+            endif
+            if link.current or link.active
+              assign here = true
+            endif
+          -%}
+          <a href="{{ link.url }}"{% if here %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        {%- endfor -%}
+      {%- else -%}
+        <a href="{{ routes.all_products_collection_url }}"{% if template.name == 'collection' %} aria-current="page"{% endif %}>Shop</a>
+        <a href="{{ ritual_url }}"{% if request.path == ritual_url %} aria-current="page"{% endif %}>The Ritual</a>
+        <a href="/pages/ingredients"{% if template.suffix == 'ingredients' %} aria-current="page"{% endif %}>Ingredients</a>
+        <a href="/pages/our-story"{% if template.suffix == 'story' %} aria-current="page"{% endif %}>Our story</a>
+        <a href="{{ blog_url }}"{% if template.name == 'blog' or template.name == 'article' %} aria-current="page"{% endif %}>Journal</a>
+      {%- endif -%}
+    </nav>
+    <a class="hd-logo" href="{{ routes.root_url }}" aria-label="Lumiryaa home"><img class="lg-red" src="{{ 'lockup-red.webp' | asset_url }}" alt="Lumiryaa" width="1200" height="251"><img class="lg-ivory" src="{{ 'lockup-ivory.webp' | asset_url }}" alt="" width="1200" height="251"></a>
+    <div class="hd-act">
+      <button class="ic" type="button" aria-label="Search" data-search>{{ icon_search }}</button>
+      <a class="ic hd-acc" href="{{ routes.account_url }}" aria-label="Account">{{ icon_user }}</a>
+      <button class="ic hd-bag" type="button" aria-label="Open bag" data-bag>{{ icon_bag }}<span class="cnt{% if cart.item_count > 0 %} on{% endif %}" data-count>{{ cart.item_count }}</span></button>
+    </div>
+  </div></header>
+</div>
+{%- endif -%}
+
+<script>
+  {%- comment -%} the menu drawer (assets/lum-site.js) reads this list {%- endcomment -%}
+  window.LUM = window.LUM || {};
+  LUM.NAV_M = [
+    {%- if mobile_menu.links.size > 0 -%}
+      {%- for link in mobile_menu.links -%}[{{ link.url | json }}, {{ link.title | json }}]{% unless forloop.last %},{% endunless %}{%- endfor -%}
+    {%- else -%}
+      [{{ routes.all_products_collection_url | json }}, "Shop"], [{{ ritual_url | json }}, "The Ritual"], ["/pages/ingredients", "Ingredients"], ["/pages/our-story", "Our story"], ["/pages/founders", "Founders"], [{{ blog_url | json }}, "Journal"]
+    {%- endif -%}
+  ];
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "lum-header",
+  "settings": [
+    { "type": "text", "id": "announcement", "label": "Announcement", "default": "Free delivery above [free_from], cash on delivery available", "info": "[free_from] shows the free-delivery threshold from the theme settings." },
+    { "type": "link_list", "id": "menu", "label": "Main menu", "default": "main-menu" },
+    { "type": "link_list", "id": "menu_mobile", "label": "Mobile menu", "info": "The menu drawer on phones. Falls back to Shop, The Ritual, Ingredients, Our story, Founders and Journal." }
+  ]
+}
+{% endschema %}

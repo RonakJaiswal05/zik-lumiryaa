@@ -1,0 +1,28 @@
+{
+  "current": {
+    "free_ship_from": 999,
+    "standard_ship": 79,
+    "express_ship": 149,
+    "returns_days": 7,
+    "care_email": "care@lumiryaa.com",
+    "care_phone": "+91 79764 25348",
+    "care_hours": "Monday to Saturday, 10 am to 6 pm IST",
+    "company_name": "TASV Cosmeceuticals Pvt. Ltd.",
+    "company_address": "629-B, 1st Floor, Shastri Nagar, Dadabari, Kota, Rajasthan 324009",
+    "home_title": "Skinimalism. Four products, one ritual.",
+    "company_street": "629-B, 1st Floor, Shastri Nagar, Dadabari",
+    "company_city": "Kota",
+    "company_region": "Rajasthan",
+    "company_postcode": "324009",
+    "brand_description": "Lumiryaa is an Indian skincare brand. Four products make one ritual, and each pairs one Ayurvedic ingredient with one clinical active, with both doses printed on the front of the pack.",
+    "founder_names": "Abhinn, Vedant"
+  },
+  "presets": {
+    "Default": {
+      "free_ship_from": 999,
+      "standard_ship": 79,
+      "express_ship": 149,
+      "returns_days": 7
+    }
+  }
+}

@@ -178,7 +178,7 @@ body.lightworld .drag-hint{color:#6B554C}
 .steps button.on span,.steps button:hover span{opacity:.9;transform:none}
 .steps{color:var(--cream)}
 .steps.paper{color:var(--ink-text)}
-.skip{right:clamp(48px,6vw,96px);bottom:30px;background:none;border:0;font-size:13px;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;transform:none}
+.skip{right:clamp(48px,6vw,96px);bottom:30px;padding:12px 8px;margin:-12px -8px;background:none;border:0;font-size:13px;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;transform:none}
 .skip.paper{color:var(--ink-text)}
 
 /* ---------- from leaf to lab ---------- */
@@ -516,3 +516,22 @@ body.lightworld .drag-hint{color:#6B554C}
 #stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .8s ease;background:linear-gradient(to top,rgba(26,5,4,.72) 0%,rgba(26,5,4,0) 42%),linear-gradient(to bottom,rgba(26,5,4,.45) 0%,rgba(26,5,4,0) 18%)}
 #stage.inworld::after{opacity:1}
 .drag-hint{display:none!important}
+/* the opening film on screens narrower than 1.45:1 (setup/apply_opening4.py): the text sits in the panel under the picture */
+.stage.stacked .peek,.stage.stacked .thesis{left:clamp(24px,6vw,104px);right:clamp(24px,6vw,104px);bottom:clamp(64px,9vh,96px);max-width:640px}
+.stage.stacked .scrim{display:none}
+/* phones: the lab picture sits below its heading, and the three polaroids are scattered so none covers another's caption */
+@media (max-width:820px){
+  .lstage{--lt:176px;--lh:max(150px,calc(100% - var(--lt) - 300px))}
+  #lcv{top:var(--lt);height:var(--lh)}
+  .lshade{top:var(--lt);height:var(--lh);background:linear-gradient(to bottom,#4A140F 0%,rgba(74,20,15,0) 22%),linear-gradient(to top,#4A140F 0%,rgba(74,20,15,0) 26%)}
+  .lsrc{top:calc(var(--lt) + var(--lh) + 8px)}
+  .ldst{top:calc(var(--lt) + var(--lh) + 80px)}
+  .lprod,.lprod.on{top:calc(var(--lt) + var(--lh) + 154px)}
+  .vstack{height:132vw}
+  .vcard{width:46%}
+  .vcard:nth-child(1){left:0;top:0}
+  .vcard:nth-child(2){left:auto;right:0;top:6%}
+  .vcard:nth-child(3){left:27%;top:50%}
+  .vcard{padding:8px 8px 46px}
+  .vcard figcaption{left:6px;right:6px;bottom:8px;font-size:13px;line-height:1.15;min-height:30px;display:flex;align-items:center;justify-content:center}
+}

@@ -1,0 +1,299 @@
+{%- comment -%}
+  The homepage: the scroll film (paper, tear, four product worlds, the ritual shelf), From leaf to lab,
+  the family album, Skin up close and the waitlist. Built by setup/build_home.py from the approved prototype;
+  edit the prototype and rebuild rather than editing this file by hand.
+{%- endcomment -%}
+{%- liquid
+  assign full = 0
+  for p in collections.all.products
+    assign pk = p.metafields.lumiryaa.key.value
+    assign pv = p.selected_or_first_available_variant
+    if pk != blank and pk != 'ritual'
+      assign full = full | plus: pv.price
+    endif
+  endfor
+-%}
+{%- capture pr_cleanser -%}₹599{%- endcapture -%}{%- capture pr_serum -%}₹999{%- endcapture -%}{%- capture pr_spf -%}₹799{%- endcapture -%}
+{%- capture pr_night -%}₹1,499{%- endcapture -%}{%- capture pr_ritual -%}₹3,649{%- endcapture -%}{%- capture pr_full -%}₹3,896{%- endcapture -%}
+{%- for p in collections.all.products -%}
+  {%- assign pv = p.selected_or_first_available_variant -%}
+  {%- case p.metafields.lumiryaa.key.value -%}
+    {%- when 'cleanser' -%}{%- capture pr_cleanser -%}{% render 'lum-inr', n: pv.price, cents: true %}{%- endcapture -%}
+    {%- when 'serum' -%}{%- capture pr_serum -%}{% render 'lum-inr', n: pv.price, cents: true %}{%- endcapture -%}
+    {%- when 'spf' -%}{%- capture pr_spf -%}{% render 'lum-inr', n: pv.price, cents: true %}{%- endcapture -%}
+    {%- when 'night' -%}{%- capture pr_night -%}{% render 'lum-inr', n: pv.price, cents: true %}{%- endcapture -%}
+    {%- when 'ritual' -%}{%- capture pr_ritual -%}{% render 'lum-inr', n: pv.price, cents: true %}{%- endcapture -%}
+  {%- endcase -%}
+{%- endfor -%}
+{%- if full > 0 -%}{%- capture pr_full -%}{% render 'lum-inr', n: full, cents: true %}{%- endcapture -%}{%- endif -%}
+  <!-- The film: one screen. Each scroll plays the next shot. -->
+  <section id="film" aria-label="Skinimalism, the four products and the ritual">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <canvas id="pcv" aria-hidden="true"></canvas>
+      <div class="topfade" id="topfade"></div>
+      <div class="scrim" id="scrim"></div>
+      <div class="topshade" id="topshade"></div>
+
+      <div class="word"><h1 aria-label="Skinimalism."><span id="wl" aria-hidden="true">Skinim</span><span id="wr" aria-hidden="true">alism.</span></h1></div>
+      <div class="cue ov" data-s="0"><span>Scroll to tear it open</span><i></i></div>
+
+      <div class="peek ov" data-s="1">
+        <h2 class="wipe">Four products. Nothing extra.</h2>
+        <p>Cleanse, treat, protect, repair. Each one pairs an Ayurvedic ingredient with a clinical one, at a dose printed on the pack.</p>
+        <button class="btn" type="button" data-go="7">Shop the ritual</button>
+      </div>
+
+      <div class="thesis ov" data-s="2">
+        <h2 class="wipe">Knowledge became science. Science became care.</h2>
+        <p>Care became Lumiryaa. Keep scrolling to meet the four.</p>
+      </div>
+
+      <div class="prod ov" data-s="3" role="group" aria-labelledby="h-cleanser">
+        <span class="count">1 of 4</span>
+        <div class="chips"><span class="chip"><b>2%</b>Neem</span><span class="chip"><b>5%</b>Niacinamide</span><span class="chip">Probiotics, ceramide complex, salicylic acid</span></div>
+        <div class="p-copy"><span class="step">Step 1: Cleanse</span><h2 class="wipe" id="h-cleanser">Velvet Melt</h2><div class="benefits"><span>Purifies</span><span>Balances</span><span>Protects</span></div></div>
+        <div class="p-buy"><span class="full">Velvet Melt Cleanser</span><p>Gel cleanser, 50 g.</p><div class="price-row"><span class="price">{{ pr_cleanser }}</span><button class="btn add" type="button" data-add="cleanser">Add to bag</button></div><button class="link" type="button" data-open="cleanser">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+      <div class="prod ov" data-s="4" role="group" aria-labelledby="h-serum">
+        <span class="count">2 of 4</span>
+        <div class="chips"><span class="chip"><b>4%</b>Kumkumadi</span><span class="chip"><b>1%</b>Cica exosomes</span><span class="chip">One drop at a time</span></div>
+        <div class="p-copy"><span class="step">Step 2: Treat</span><h2 class="wipe" id="h-serum">Velvet Radiance</h2><div class="benefits"><span>Fades spots</span><span>Evens tone</span><span>Radiates</span></div></div>
+        <div class="p-buy"><span class="full">Velvet Radiance Serum</span><p>Dropper serum, 30 ml.</p><div class="price-row"><span class="price">{{ pr_serum }}</span><button class="btn add" type="button" data-add="serum">Add to bag</button></div><button class="link" type="button" data-open="serum">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+      <div class="prod ov" data-s="5" role="group" aria-labelledby="h-sun">
+        <span class="count">3 of 4</span>
+        <div class="chips"><span class="chip"><b>SPF 50</b>PA+++</span><span class="chip"><b>5%</b>Niacinamide</span><span class="chip"><b>2%</b>Amla</span></div>
+        <div class="p-copy"><span class="step">Step 3: Protect</span><h2 class="wipe" id="h-sun">Radiance Veil</h2><div class="benefits"><span>Shields</span><span>Hydrates</span><span>Illuminates</span></div></div>
+        <div class="p-buy"><span class="full">Radiance Veil Moisturiser + Sunscreen</span><p>Broad-spectrum UVA/UVB, with hibiscus and beta glucan. 50 g.</p><div class="price-row"><span class="price">{{ pr_spf }}</span><button class="btn add" type="button" data-add="spf">Add to bag</button></div><button class="link" type="button" data-open="spf">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+      <div class="prod ov" data-s="6" role="group" aria-labelledby="h-night">
+        <span class="count">4 of 4</span>
+        <div class="chips"><span class="chip"><b>2%</b>Saffron</span><span class="chip"><b>0.3%</b>Retinol</span><span class="chip">Suitable for most skin types</span></div>
+        <div class="p-copy"><span class="step">Step 4: Repair</span><h2 class="wipe" id="h-night">Repair &amp; Reset</h2><div class="benefits"><span>0.3% Retinol</span><span>2% Saffron</span><span>50 g</span></div></div>
+        <div class="p-buy"><span class="full">Repair &amp; Reset Night Cream</span><p>Rich cream in a 50 g jar.</p><div class="price-row"><span class="price">{{ pr_night }}</span><button class="btn add" type="button" data-add="night">Add to bag</button></div><button class="link" type="button" data-open="night">View details</button></div>
+        <span class="drag-hint"><i></i>Drag to turn it, click to open it</span>
+      </div>
+
+      <div class="turn" id="turn" aria-hidden="true"><div class="turn-obj" id="turnObj"><img id="turnImg" alt="" width="481" height="1147"><i class="sheen" id="sheen"></i></div></div>
+      <div class="grab" id="grab" aria-hidden="true"></div>
+
+      <div class="shelf" id="shelf" aria-label="The ritual shelf">
+        <div class="shelf-scene" id="shelfScene">
+          <img class="shelf-bg" src="{{ 'shelf.webp' | asset_url }}" width="1536" height="1024" alt="">
+          <button class="sp" type="button" data-open="cleanser" style="left:20%;--h:34%;--i:0" aria-label="Velvet Melt Cleanser, {{ pr_cleanser }}"><img src="{{ 'pp_cleanser.webp' | asset_url }}" width="481" height="1147" alt=""><span class="sp-lab"><b>Cleanse</b><span>{{ pr_cleanser }}</span></span></button>
+          <button class="sp" type="button" data-open="serum" style="left:40%;--h:34%;--i:1" aria-label="Velvet Radiance Serum, {{ pr_serum }}"><img src="{{ 'pp_serum.webp' | asset_url }}" width="479" height="1146" alt=""><span class="sp-lab"><b>Treat</b><span>{{ pr_serum }}</span></span></button>
+          <button class="sp" type="button" data-open="spf" style="left:60%;--h:34%;--i:2" aria-label="Radiance Veil Moisturiser + Sunscreen, {{ pr_spf }}"><img src="{{ 'pp_sunscreen.webp' | asset_url }}" width="471" height="1092" alt=""><span class="sp-lab"><b>Protect</b><span>{{ pr_spf }}</span></span></button>
+          <button class="sp" type="button" data-open="night" style="left:80%;--h:22%;--i:3" aria-label="Repair &amp; Reset Night Cream, {{ pr_night }}"><img src="{{ 'pp_night.webp' | asset_url }}" width="931" height="705" alt=""><span class="sp-lab"><b>Repair</b><span>{{ pr_night }}</span></span></button>
+        </div>
+        <div class="shelf-head"><h2>The ritual</h2><p>Four steps, used in this order. Select a product to see what is inside.</p></div>
+        <div class="shelf-foot">
+          <div class="t"><b>The full ritual</b><span>All four together</span></div>
+          <div class="r"><div class="amt"><b>{{ pr_ritual }}</b><s>{{ pr_full }} separately</s></div><button class="btn brass add" type="button" data-add="ritual">Add the ritual</button></div>
+        </div>
+      </div>
+
+      <nav class="steps paper" id="steps" aria-label="Chapters of the opening">
+        <button type="button" data-go="0"><span>Skinimalism</span><i></i></button>
+        <button type="button" data-go="1"><span>Four products</span><i></i></button>
+        <button type="button" data-go="2"><span>Measured doses</span><i></i></button>
+        <button type="button" data-go="3"><span>Velvet Melt</span><i></i></button>
+        <button type="button" data-go="4"><span>Velvet Radiance</span><i></i></button>
+        <button type="button" data-go="5"><span>Radiance Veil</span><i></i></button>
+        <button type="button" data-go="6"><span>Repair &amp; Reset</span><i></i></button>
+        <button type="button" data-go="7"><span>The ritual</span><i></i></button>
+      </nav>
+      <button class="skip ov paper" data-s="0 1 2" type="button" data-go="7" id="skip">Skip to the ritual</button>
+      <div class="load" id="load" aria-hidden="true"><i id="loadbar"></i></div>
+    </div>
+  </section>
+
+  <!-- From leaf to lab: each Ayurvedic source turns into its clinical partner, one scroll per pair -->
+  <section class="lab" id="ingredients" aria-labelledby="h-lab">
+    <div class="lstage" id="lstage">
+      <canvas id="lcv" aria-hidden="true"></canvas>
+      <div class="lshade" aria-hidden="true"></div>
+      <div class="lhead"><h2 id="h-lab">From leaf to lab</h2><p>Every Ayurvedic ingredient has a clinical partner, at a dose printed on the pack.</p></div>
+      <div class="lpair" data-k="0">
+        <div class="lsrc"><span>Ayurveda</span><b>2% Neem</b></div>
+        <div class="ldst"><span>Clinical</span><b>5% Niacinamide</b></div>
+        <button class="lprod" type="button" data-open="cleanser"><img src="{{ 'pp_cleanser.webp' | asset_url }}" width="481" height="1147" alt="">Together in Velvet Melt Cleanser</button>
+      </div>
+      <div class="lpair" data-k="1">
+        <div class="lsrc"><span>Ayurveda</span><b>4% Kumkumadi</b></div>
+        <div class="ldst"><span>Clinical</span><b>1% Cica exosomes</b></div>
+        <button class="lprod" type="button" data-open="serum"><img src="{{ 'pp_serum.webp' | asset_url }}" width="479" height="1146" alt="">Together in Velvet Radiance Serum</button>
+      </div>
+      <div class="lpair" data-k="2">
+        <div class="lsrc"><span>Ayurveda</span><b>Hibiscus</b></div>
+        <div class="ldst"><span>Clinical</span><b>SPF 50 PA+++</b></div>
+        <button class="lprod" type="button" data-open="spf"><img src="{{ 'pp_sunscreen.webp' | asset_url }}" width="471" height="1092" alt="">Together in Radiance Veil</button>
+      </div>
+      <div class="lpair" data-k="3">
+        <div class="lsrc"><span>Ayurveda</span><b>2% Saffron</b></div>
+        <div class="ldst"><span>Clinical</span><b>0.3% Retinol</b></div>
+        <button class="lprod" type="button" data-open="night"><img src="{{ 'pp_night_b.webp' | asset_url }}" width="930" height="648" alt="" class="wide">Together in Repair &amp; Reset</button>
+      </div>
+      <div class="lsteps" id="lsteps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="voices" aria-labelledby="h-voices">
+    <div class="vwrap">
+      <div class="vcopy">
+        <span class="deva">॥ ज्ञान विज्ञान निखारः ॥</span>
+        <h2 id="h-voices">For skin that tells your story.</h2>
+        <p>Unfiltered reviews from our first customers will live here: real skin, real words, nothing retouched. The first ones arrive with the first ritual boxes.</p>
+        <a class="btn" href="#waitlist">Be in the first batch</a>
+      </div>
+      <div class="vstack" aria-hidden="true">
+        <figure class="vcard" style="--r:-5deg"><img src="{{ 'tx_cleanser.webp' | asset_url }}" width="800" height="800" alt="" loading="lazy"><figcaption>Your story, after launch</figcaption></figure>
+        <figure class="vcard" style="--r:3deg"><img src="{{ 'tx_serum.webp' | asset_url }}" width="800" height="800" alt="" loading="lazy"><figcaption>Day 7, in your words</figcaption></figure>
+        <figure class="vcard" style="--r:-2deg"><img src="{{ 'tx_night.webp' | asset_url }}" width="800" height="800" alt="" loading="lazy"><figcaption>Day 28, unfiltered</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three generations: red room, moving right to left -->
+  <section id="legacy" aria-labelledby="h-gens">
+    <div class="hstage">
+      <div class="winlight" aria-hidden="true"></div><div class="sunglow" aria-hidden="true"></div>
+      <div class="htrack" id="htrack">
+        <span class="hline" aria-hidden="true"></span>
+        <div class="hpanel intro">
+          <p class="gloss">The family behind every pack</p>
+          <h2 id="h-gens">Three generations<br>of care</h2>
+          <ol class="mantra">
+            <li><i>ज्ञानं</i><span>Knowledge</span><em>Our grandfather</em></li>
+            <li><i>विज्ञानं</i><span>Science</span><em>Our father</em></li>
+            <li><i>निखारः</i><span>Radiance</span><em>Abhinn &amp; Vedant</em></li>
+          </ol>
+          <p class="ilede">Our name is a promise passed down. Each generation added one word to it, and the reason we print every dose on the front.</p>
+          <span class="hcue">Scroll through the family album</span>
+        </div>
+        <article class="hpanel gen g1">
+          <span class="gnum" aria-hidden="true">ज्ञानं</span>
+          <figure class="gprint gport"><img src="{{ 'print_grandfather.webp' | asset_url }}" width="840" height="1050" alt="The founders' grandfather" loading="lazy"><figcaption>Our grandfather</figcaption></figure>
+          <div class="gtext">
+            <p class="gera"><span>Generation I</span><i>ज्ञानं</i><span>Knowledge</span></p>
+            <h3>Our grandfather</h3>
+            <p class="gobj"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4h16a2 2 0 0 1 2 2v22H9a2 2 0 0 1-2-2z"/><path d="M7 24a2 2 0 0 1 2-2h16"/><path d="M12 9h8M12 13h8M12 17h5"/></svg>The law ledger</p>
+            <p class="story">He gave his working life to drug and cosmetic law. To him a claim on a pack was a promise, and a promise had to be kept.</p>
+            <p class="story">Everything we print still has to pass his test.</p>
+            <blockquote class="gq">If it cannot be proved, it is not said.</blockquote>
+          </div>
+          <span class="gnode" aria-hidden="true"><b>I</b></span>
+        </article>
+        <article class="hpanel gen g2">
+          <span class="gnum" aria-hidden="true">विज्ञानं</span>
+          <figure class="gprint gport"><img src="{{ 'print_father.webp' | asset_url }}" width="960" height="1200" alt="The founders' father" loading="lazy"><figcaption>Our father</figcaption></figure>
+          <div class="gtext">
+            <p class="gera"><span>Generation II</span><i>विज्ञानं</i><span>Science</span></p>
+            <h3>Our father</h3>
+            <p class="gobj"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4v8a6 6 0 0 0 12 0V4"/><path d="M15 18v3a5 5 0 0 0 10 0v-2"/><circle cx="25" cy="16" r="3"/></svg>The dermatologist's desk</p>
+            <p class="story">Decades as a dermatologist and cosmetologist, listening to skin: what it needs, what it does not, and the dose at which an ingredient begins to matter.</p>
+            <p class="story">When nothing on the shelf was right for a patient, he made it himself.</p>
+            <blockquote class="gq">His clinic decides what goes into every formula, and how much.</blockquote>
+          </div>
+          <span class="gnode" aria-hidden="true"><b>II</b></span>
+        </article>
+        <article class="hpanel gen g3">
+          <span class="gnum" aria-hidden="true">निखारः</span>
+          <figure class="gprint gport"><img src="{{ 'print_founders.webp' | asset_url }}" width="984" height="1230" alt="Abhinn and Vedant" loading="lazy"><figcaption>Abhinn &amp; Vedant</figcaption></figure>
+          <div class="gtext">
+            <p class="gera"><span>Generation III</span><i>निखारः</i><span>Radiance</span></p>
+            <h3>Abhinn &amp; Vedant</h3>
+            <p class="gobj"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h14l4 4v20H8z"/><path d="M12 4v24"/><path d="M16 12h6M16 16h6"/><path d="M17 21l2 3 4-6"/></svg>The formulation notebook</p>
+            <p class="story">We grew up between two kinds of care: the remedies our family trusted, and the science on our father's desk.</p>
+            <p class="story">Lumiryaa is how we keep both. One Ayurvedic ingredient and one clinical active in every step.</p>
+            <blockquote class="gq">A dose you can read on the front of every pack.</blockquote>
+          </div>
+          <span class="gnode" aria-hidden="true"><b>III</b></span>
+        </article>
+        <article class="hpanel result">
+          <div class="rwrap">
+            <p class="gera"><span>What they decided</span></p>
+            <h3>The skincare three generations built, so you never have to guess again.</h3>
+            <ol class="rcols">
+              <li><i>ज्ञानं</i><b>The law</b><span>Every claim on the pack can be proved.</span></li>
+              <li><i>विज्ञानं</i><b>The clinic</b><span>Every formula is set at a dose a dermatologist stands behind.</span></li>
+              <li><i>निखारः</i><b>The notebook</b><span>Ayurveda and modern skin science in one ritual: cleanse, treat, protect, repair.</span></li>
+            </ol>
+          </div>
+        </article>
+        <article class="hpanel film">
+          <div class="fwrap">
+            <div class="fframe" role="img" aria-label="Brand film, to be filmed at the shoot"><img src="{{ 'print_family.webp' | asset_url }}" width="1280" height="960" alt="" loading="lazy"><span class="fplay" aria-hidden="true"></span><span class="fsoon">Filmed at the shoot</span></div>
+            <div class="ft"><p class="gera"><span>Brand film</span></p><h3>Three generations, one ritual</h3><p>The family in their own voices: the ledger, the clinic and the notebook.</p></div>
+          </div>
+        </article>
+        <article class="hpanel notep">
+          <figure class="gprint wide"><img src="{{ 'print_family.webp' | asset_url }}" width="1280" height="960" alt="The family together" loading="lazy"><figcaption>The family, today</figcaption></figure>
+          <div class="t"><p class="ph-tag">Draft until the founders send their own note</p><h3>This moment is yours.</h3>
+            <p>Skincare should not feel like a second job. We built Lumiryaa so it would not: four products, decided for you, each pairing time-honoured Ayurveda with modern skin science at doses we print on the front.</p>
+            <p>Our grandfather taught us that a promise on a pack is a promise you keep. Our father taught us to listen to skin before we treat it. We are still learning from both.</p>
+            <p><em>Make it a ritual. For skin that tells your story.</em></p>
+            <p class="sig">Abhinn &amp; Vedant<span>Co-founders</span></p></div>
+        </article>
+      </div>
+      <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
+    </div>
+  </section>
+
+  <!-- Skin, up close -->
+  <section id="skin" aria-labelledby="h-skin">
+    <div class="sstage">
+      <div class="sframe">
+        <div class="slayer"><img src="{{ 'skin_1.webp' | asset_url }}" width="1672" height="941" alt="Close-up of an eye and cheek in warm light"></div>
+        <div class="slayer"><img src="{{ 'skin_3.webp' | asset_url }}" width="1672" height="941" alt="A fingertip holding a single golden drop of serum near the cheek"></div>
+        <div class="slayer"><img src="{{ 'skin_2.webp' | asset_url }}" width="1672" height="941" alt="Close-up of fingertips resting on a jawline"></div>
+        <div class="sedge" id="sedge"></div>
+      </div>
+      <div class="scol">
+        <h2 id="h-skin">Skin, up close</h2>
+        <div class="sitems">
+          <div class="sitem"><i></i><h3>Texture</h3><p>Pores and fine lines catch the light. Skinimalism leaves them be.</p><button class="link" type="button" data-open="cleanser">Begin with Velvet Melt</button></div>
+          <div class="sitem"><i></i><h3>Glow</h3><p>One drop of Velvet Radiance, with 4% Kumkumadi.</p><button class="link" type="button" data-open="serum">See the serum</button></div>
+          <div class="sitem"><i></i><h3>Touch</h3><p>Pressed in with the fingertips, not layered on. Four steps, nothing extra.</p><button class="link" type="button" data-open="spf">See Radiance Veil</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Waitlist -->
+  <section class="wait" id="waitlist" aria-labelledby="h-wait">
+    <div class="env" id="env">
+      <img src="{{ 'envelope_b.webp' | asset_url }}" width="1600" height="900" alt="A sealed envelope with a red wax seal stamped with the Lumiryaa monogram">
+      <span class="ring" aria-hidden="true"></span>
+      <div class="letter" aria-hidden="true"><span class="deva">॥ ज्ञान विज्ञान निखारः ॥</span><b>You are on the list.</b><p>First access and priority shipping when we launch.</p></div>
+    </div>
+    <div>
+      <h2 id="h-wait">Something new is sealed.</h2>
+      <p class="lead">Join the waitlist for first access and priority shipping at launch.</p>
+      {%- form 'customer', id: 'early', class: 'form', data-wait: '' -%}
+        <input type="hidden" name="contact[tags]" value="waitlist">
+        <label for="contact">Email or WhatsApp number</label>
+        <input id="contact" name="contact[email]" type="text" autocomplete="email" spellcheck="false" autocapitalize="off" placeholder="you@example.com or +91 98…">
+        <button class="btn" type="submit">Join the waitlist</button>
+        <p class="msg" id="msg" role="status">{% if form.posted_successfully? %}You are on the list.{% elsif form.errors %}Please check the email address and try again.{% endif %}</p>
+        <small>We write only about the launch, and you can unsubscribe at any time. <a href="/pages/privacy-policy">Privacy policy</a></small>
+      {%- endform -%}
+    </div>
+  </section>
+
+<script>window.LUM_SEQ = {% render 'lum-seq' %};</script>
+<script src="{{ 'lumiryaa-film.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Homepage film",
+  "class": "lum-film",
+  "settings": [
+    { "type": "paragraph", "content": "The scroll film and the sections under it are the approved design. Product names, prices and links come from the products; frame bundles and films come from Files." }
+  ],
+  "presets": [{ "name": "Homepage film" }]
+}
+{% endschema %}

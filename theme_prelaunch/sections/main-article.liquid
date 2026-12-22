@@ -1,0 +1,70 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+    else
+      assign pl_lit = 'none' | split: ','
+  endcase
+-%}
+{%- if pl_phase == 'full' -%}
+{%- comment -%}
+  A Journal article, from the prototype's journal-*.html: header, hero image, the article, the product it is about
+  (lumiryaa.product metafield) and three more articles.
+{%- endcomment -%}
+{%- liquid
+  assign p = article.metafields.lumiryaa.product.value
+-%}
+<header class="art-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ blog.url }}">{{ blog.title | escape }}</a> / {{ article.tags.first | escape }}</p><h1>{{ article.title | escape }}</h1>{% if article.excerpt != blank %}<p class="dek">{{ article.excerpt | strip_html }}</p>{% endif %}{% render 'lum-jmeta', article: article %}</header>
+{%- if article.image -%}<figure class="art-fig">{{ article.image | image_url: width: 2000 | image_tag: widths: '700, 1000, 1400, 2000', sizes: '100vw', alt: article.image.alt, fetchpriority: 'high' }}</figure>{%- endif -%}
+<article class="art">
+{{ article.content }}
+</article>
+{%- if p -%}
+  {%- liquid
+    assign pm = p.metafields.lumiryaa
+    assign cut = pm.cutout.value | append: '.webp'
+    if pm.key.value == 'ritual'
+      assign cut = 'pp_ritual.webp'
+    endif
+    case cut
+      when 'pp_night.webp'
+        assign cw = 931
+        assign ch = 705
+      when 'pp_ritual.webp'
+        assign cw = 718
+        assign ch = 360
+      when 'pp_sunscreen.webp'
+        assign cw = 471
+        assign ch = 1092
+      else
+        assign cw = 480
+        assign ch = 1146
+    endcase
+  -%}
+  <aside class="art-prod" aria-label="In this article"><div class="in"><img src="{{ cut | asset_url }}" alt="" loading="lazy" width="{{ cw }}" height="{{ ch }}"><div><b>{{ p.title | escape }}</b><span>{% if pm.actives.value != blank %}{{ pm.actives.value | escape }} · {% endif %}{% render 'lum-inr', n: p.selected_or_first_available_variant.price, cents: true %}</span></div><a class="btn" href="{{ p.url }}">Shop now</a></div></aside>
+{%- endif -%}
+<div class="wrap"><section class="art-more" aria-labelledby="h-more"><div class="sec-h"><h2 id="h-more">Keep reading</h2><a class="btn ghost" href="{{ blog.url }}">All articles</a></div><div class="jgrid">
+  {%- assign shown = 0 -%}
+  {%- for a in blog.articles -%}
+    {%- if a.id != article.id and shown < 3 -%}{% render 'lum-jcard', article: a %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}
+</div></section></div>
+
+{%- else -%}
+  {% render 'lum-sealed-journal', pl_full: pl_full %}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Journal article",
+  "settings": [
+    { "type": "paragraph", "content": "Pick the product an article is about in its Lumiryaa product metafield, and set the read time in minutes." }
+  ]
+}
+{% endschema %}

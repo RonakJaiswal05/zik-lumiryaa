@@ -49,7 +49,7 @@ function film(){
 
   /* ================= frames ================= */
   var scenes = [
-    {id:'opening', file:'seq/opening3.frames.webp', poster:(SEQ.opening && SEQ.opening.poster) || 'img/poster_tear_1.webp'},
+    {id:'opening', file:'seq/opening5.frames.webp', poster:(SEQ.opening && SEQ.opening.poster) || 'img/poster_tear_1.webp'},
     {id:'cleanser', file:'seq/cleanser.world.webp', poster:'img/poster_cleanser_1.webp'},
     {id:'serum', file:'seq/serum.world.webp', poster:'img/poster_serum_1.webp'},
     {id:'sunscreen', file:'seq/sunscreen.world.webp', poster:'img/poster_sunscreen_1.webp'},
@@ -59,6 +59,8 @@ function film(){
   scenes.forEach(function(s){ var d = SEQ[s.id]; if (d && d.loop) { s.file = 'seq/' + s.id + '.loop.webp'; if (d.poster) s.poster = d.poster; if (d.video) s.vsrc = (window.innerWidth < 820 && d.video_m) ? d.video_m : d.video; s.still = !!d.still; } });
   var LAB_IDS = ['lab1','lab2','lab3','lab4'], ORB_IDS = ['orb1','orb2','orb3','orb4'];
   var SMALL = window.innerWidth < 820;
+  // phones: the opening film at 1280 x 720, decoded as it is, so a phone holds a third of the memory (setup/apply_opening4.py)
+  if (SMALL && SEQ.opening && SEQ.opening.moff) { SEQ.opening.off = SEQ.opening.moff; scenes[0].file = 'seq/opening5.m.frames.webp'; scenes[0].mob = true; }
   LAB_IDS.concat(ORB_IDS).forEach(function(id){ var d = SEQ[id]; if (!d) return; var f = 'seq/' + id + (d.hd ? '.hd.webp' : '.webp'); if (SMALL && d.moff) { d.off = d.moff; f = 'seq/' + id + '.m.webp'; } scenes.push({id:id, file:f, poster:d.poster || null}); });
   // each world's product is its own layer: a transparent turntable that only turns when it is held
   var PROD_IDS = ['p_cleanser','p_serum','p_sunscreen','p_nightcream'];
@@ -127,7 +129,7 @@ function film(){
     }
     return -1;
   }
-  var cache = new Map(), pending = new Set(), inflight = 0, MAX = 64, INFLIGHT = 6, DEC = {film:1920, lab:SMALL ? 1280 : 1920};
+  var cache = new Map(), pending = new Set(), inflight = 0, MAX = SMALL ? 28 : 64, INFLIGHT = SMALL ? 4 : 6, DEC = {film:1920, lab:SMALL ? 1280 : 1920};
   var STATS = /[?&]stats/.test(location.search) ? (window.__lumStats = {exact:0, near:0, none:0}) : null;
   function key(si, fr){ return si * 10000 + fr; }
   function touch(si, fr){ var k = key(si, fr), b = cache.get(k); if (b) { cache.delete(k); cache.set(k, b); } return b; }
@@ -143,7 +145,7 @@ function film(){
     var dw = s.lab ? DEC.lab : DEC.film;
     // the lab footage (1600 or 1100 px) is decoded at its own size: Chrome resizes an ImageBitmap on the main thread
     // (about 50 ms a frame here), while the canvas enlarges it on the GPU for free
-    var opts = s.alpha ? {premultiplyAlpha:'premultiply'} : s.lab ? {} : {resizeWidth:dw, resizeHeight:Math.round(dw * 9 / 16), resizeQuality:'high'};
+    var opts = s.alpha ? {premultiplyAlpha:'premultiply'} : (s.lab || s.mob) ? {} : {resizeWidth:dw, resizeHeight:Math.round(dw * 9 / 16), resizeQuality:'high'};
     createImageBitmap(new Blob([s.buf.subarray(a, b)], {type:'image/webp'}), opts).then(function(bmp){
       cache.set(k, bmp);
       while (cache.size > MAX) { var old = cache.keys().next().value; var ob = cache.get(old); cache.delete(old); if (ob.close) ob.close(); }
@@ -174,11 +176,57 @@ function film(){
     var w = iw * r, h = ih * r;
     C.ctx.drawImage(img, (cw - w) / 2, (ch - h) * 0.42, w, h);
   }
+  // the opening film fits the screen (setup/apply_opening4.py): on screens at least 1.45:1 the text sits on the paper right of the
+  // tear and the picture slides left as the tear opens; on narrower screens the picture sits above a panel in the colour of its
+  // own bottom edge, and the text sits in that panel, never over her
+  var FL = {stacked:false, pf:0}, edgeMemo = new WeakMap(), ec = document.createElement('canvas'), ectx;
+  ec.width = ec.height = 1; ectx = ec.getContext('2d', {willReadFrequently:true});
+  function filmLayout(){
+    var w = window.innerWidth, h = window.innerHeight, st = $('stage');
+    FL.stacked = w / h < 1.45; FL.pf = 0;
+    st.classList.toggle('stacked', FL.stacked);
+    if (!FL.stacked) return;
+    var need = 0;
+    all('#stage .peek, #stage .thesis').forEach(function(el){ need = Math.max(need, el.offsetHeight + (parseFloat(getComputedStyle(el).bottom) || 0)); });
+    FL.pf = clamp((need + 32) / h, 0.28, 0.5);
+  }
+  function edgeColour(img, sx, sw, ih){
+    var c = edgeMemo.get(img);
+    if (!c) {
+      try { ectx.clearRect(0, 0, 1, 1); ectx.drawImage(img, sx, ih * 0.88, sw, ih * 0.12, 0, 0, 1, 1); var d = ectx.getImageData(0, 0, 1, 1).data; c = d[0] + ',' + d[1] + ',' + d[2]; }
+      catch (e) { c = '230,217,198'; }
+      edgeMemo.set(img, c);
+    }
+    return c;
+  }
+  var PC = null, PCt = 0;
+  function panelColour(c){
+    var v = c.split(',').map(Number), now = performance.now(), k = PC ? Math.min(1, (now - PCt) / 160) : 1;
+    PC = PC ? PC.map(function(p, i){ return p + (v[i] - p) * k; }) : v; PCt = now;
+    return PC.map(Math.round).join(',');
+  }
+  function coverFilm(img, scale, f){
+    var iw = img.videoWidth || img.width || img.naturalWidth, ih = img.videoHeight || img.height || img.naturalHeight;
+    var cw = C.cv.width, ch = C.cv.height, open = ease(clamp((f - OPEN_START) / Math.max(1, PEEK - OPEN_START)));
+    if (!FL.stacked) {
+      var r = Math.max(cw / iw, ch / ih) * scale, w = iw * r, h = ih * r;
+      C.ctx.drawImage(img, (cw - w) * (0.5 + 0.5 * open), (ch - h) * 0.42, w, h);
+      return;
+    }
+    var bh = Math.round(ch * (1 - FL.pf)), r2 = Math.max(cw / iw, bh / ih) * scale, w2 = iw * r2, h2 = ih * r2;
+    var x = clamp(cw / 2 - (0.5 - 0.09 * open) * w2, cw - w2, 0), y = (bh - h2) * 0.42;
+    C.ctx.drawImage(img, x, y, w2, h2);
+    var c = panelColour(edgeColour(img, -x / r2, cw / r2, ih)), fade = Math.round(ch * 0.1), g = C.ctx.createLinearGradient(0, bh - fade, 0, bh);
+    g.addColorStop(0, 'rgba(' + c + ',0)'); g.addColorStop(1, 'rgba(' + c + ',1)');
+    C.ctx.fillStyle = g; C.ctx.fillRect(0, bh - fade, cw, fade);
+    C.ctx.fillStyle = 'rgb(' + c + ')'; C.ctx.fillRect(0, bh, cw, ch - bh);
+  }
   function drawScene(si, f, alpha, scale){
     var s = scenes[si], L = s.n, wrap = s.loop;
+    var cov = si === 0 ? function(im, sc){ coverFilm(im, sc, f); } : cover;   // the opening film fits the screen
     if (s.video) {
       var src = s.video.readyState >= 2 ? s.video : (s.img && s.img.complete && s.img.naturalWidth ? s.img : null);
-      if (src) { C.ctx.globalAlpha = alpha; cover(src, scale); }
+      if (src) { C.ctx.globalAlpha = alpha; cov(src, scale); }
       return;
     }
     f = wrap ? ((f % L) + L) % L : clamp(f, 0, L - 1);
@@ -188,13 +236,13 @@ function film(){
     if (STATS) STATS[lo === i0 ? 'exact' : (lo >= 0 || hi >= 0) ? 'near' : 'none']++;
     if (lo < 0 && hi < 0) {
       var nb = nearestBmp(si, i0) || (s.img && s.img.complete && s.img.naturalWidth ? s.img : null);
-      if (nb) { C.ctx.globalAlpha = alpha; cover(nb, scale); }
+      if (nb) { C.ctx.globalAlpha = alpha; cov(nb, scale); }
       return;
     }
-    if (lo < 0 || hi < 0 || hi === lo) { var only = touch(si, lo >= 0 ? lo : hi); C.ctx.globalAlpha = alpha; cover(only, scale); return; }
+    if (lo < 0 || hi < 0 || hi === lo) { var only = touch(si, lo >= 0 ? lo : hi); C.ctx.globalAlpha = alpha; cov(only, scale); return; }
     var b0 = touch(si, lo), b1 = touch(si, hi), t = (f - (i0 - dl)) / (dl + dh);
-    C.ctx.globalAlpha = alpha; cover(b0, scale);
-    if (t > 0.02) { C.ctx.globalAlpha = alpha * t; cover(b1, scale); }
+    C.ctx.globalAlpha = alpha; cov(b0, scale);
+    if (t > 0.02) { C.ctx.globalAlpha = alpha * t; cov(b1, scale); }
   }
 
   /* ================= the film: eight states, one scroll each ================= */
@@ -242,9 +290,9 @@ function film(){
     if (a === 0 && b === 1) return {type:'play', f0:OPEN_START, f1:PEEK, dur:3500};
     if (a === 1 && b === 0) return {type:'play', f0:PEEK, f1:0, dur:1600};
     if (a === 1 && b === 2) {
-      // hands pull (0-1.6 s of film) briskly, the wall falls (1.6-3.8 s) slowly, she settles (3.8 s on) quicker
-      var fps = (OPEN_END - PEEK) / 7.9;
-      return {type:'play', f0:PEEK, f1:OPEN_END, dur:3600, warp:ramp3([0, 0.24, 0.66, 1], [PEEK, PEEK + 1.6 * fps, PEEK + 3.8 * fps, OPEN_END])};
+      // 24 fps film (opening5): she tears the paper (33 frames) at real speed, it shreds and flies out of frame (23 frames)
+      // a little slowed so the pieces read, she walks back and settles (40 frames) at real speed
+      return {type:'play', f0:PEEK, f1:OPEN_END, dur:4200, warp:ramp3([0, 0.33, 0.6, 1], [PEEK, PEEK + 33, PEEK + 56, OPEN_END])};
     }
     if (a === 2 && b === 1) return {type:'play', f0:OPEN_END, f1:PEEK, dur:1500};
     if (b === LAST) return {type:'shelfIn', dur:1500};
@@ -371,7 +419,7 @@ function film(){
     ctx.globalAlpha = 1;
     filmUI(F.tr, split, now);
   }
-  var dna = $('dna'), stageEl = $('stage');
+  var dna = $('dna') || document.createElement('i'), stageEl = $('stage');   // the drawings are in the film now
   function filmUI(tr, split, now){
     wordSplit(split);
     css(dna, 'opacity', (F.state <= 1 || (tr && tr.a <= 1 && tr.b <= 2)) ? paperness.toFixed(3) : '0');
@@ -927,6 +975,7 @@ function film(){
   }
   function layout(){
     VH = window.innerHeight;
+    filmLayout();
     fitCanvas(cv, ctx, 1920, 1080); fitCanvas(lcv, lctx, 1920, 1080); fitCanvas(pcv, pctx, 1920, 1080); pctx.imageSmoothingQuality = 'high'; P.key = '';
     layoutShelf();
     zones = [];
@@ -997,8 +1046,9 @@ function film(){
   window.__lumLocked = locked;
 
   /* ================= waitlist ================= */
+  // runs before Shopify's own listener on this form (capture), and stops it for anything that is not an email address
   $('early').addEventListener('submit', function(e){
-    e.preventDefault();
+    e.preventDefault(); e.stopImmediatePropagation();
     var form = this, input = $('contact'), val = input.value.trim(), msg = $('msg'), btn = form.querySelector('button[type=submit]');
     if (!val) { msg.textContent = 'Enter an email address or a WhatsApp number.'; input.focus(); return; }
     var digits = val.replace(/[^0-9]/g, '');
@@ -1011,12 +1061,17 @@ function film(){
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { msg.textContent = 'Please check the email address, or enter a WhatsApp number.'; input.focus(); return; }
     btn.disabled = true; msg.textContent = 'Adding you…';
     LUM.sendForm(form).then(function(res){
-      if (res === 'challenge') return;
+      // still here after a few seconds: Shopify's spam check is showing its picture puzzle, or it was closed
+      if (res === 'challenge') { msg.textContent = 'Finish the quick check to join the list.'; return; }
       if (res === 'ok') { msg.textContent = 'You are on the list.'; $('env').classList.add('open'); form.reset(); }
       else msg.textContent = 'Please check the email address and try again.';
     }).catch(function(){ msg.textContent = 'Something went wrong. Please try again.'; }).then(function(){ btn.disabled = false; });
-  });
-  if (/[?&]customer_posted=true/.test(location.search)) $('env').classList.add('open');
+  }, true);
+  // back from Shopify: the envelope opens for the waitlist, not for the footer's newsletter
+  if (/[?&]customer_posted=true/.test(location.search)) {
+    if (location.hash === '#news') $('msg').textContent = '';
+    else $('env').classList.add('open');
+  }
 }
 var L = window.LUM = window.LUM || {};
 if (L.addFlow) film(); else (L.ready = L.ready || []).push(film);

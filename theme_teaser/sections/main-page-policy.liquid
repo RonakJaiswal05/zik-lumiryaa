@@ -1,0 +1,35 @@
+{%- comment -%}
+  Policy pages (privacy, terms, refunds, shipping, cookies, disclaimer), in the prototype's policy layout.
+  The text is the page's own content: each <section id="..."> with an <h2> becomes an entry in "On this page".
+{%- endcomment -%}
+{%- liquid
+  assign lede = page.metafields.lumiryaa.lede.value
+  assign parts = page.content | split: '<section id="'
+-%}
+<div class="pol">
+  <header class="pol-h wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p><h1>{{ page.title | escape }}</h1>{% if lede != blank %}<p class="pol-lede">{{ lede | escape }}</p>{% endif %}</header>
+  <div class="pol-body wrap">
+    {%- if parts.size > 2 -%}
+      <nav class="pol-nav" aria-label="On this page">
+        {%- for part in parts offset: 1 -%}
+          {%- liquid
+            assign sid = part | split: '"' | first
+            assign h = part | split: '<h2>'
+            assign label = h[1] | split: '</h2>' | first | strip_html
+          -%}
+          {%- if label != blank -%}<a href="#{{ sid }}">{{ label }}</a>{%- endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+    <article class="pol-art rte">{{ page.content }}</article>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Policy page",
+  "settings": [
+    { "type": "paragraph", "content": "Write the policy in the page editor. Wrap each part in a section with an id and an h2 heading to list it under On this page. The line under the title is the page's Lumiryaa lede metafield." }
+  ]
+}
+{% endschema %}

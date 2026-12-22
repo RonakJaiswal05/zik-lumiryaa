@@ -1,0 +1,37 @@
+I've unzipped a folder called "Lumiryaa M5 render kit" (from Lumiryaa_M5_render_kit.zip, probably in my Downloads). It's a 3D render job for my friend's design studio: the product layer of four short product films for a skincare brand's website, rendered with Blender on this Mac's GPU. They have a hard deadline today (about 6:30-7 pm my time), so it has to be done right the first time. If there is an older copy of this kit or an older out/ folder from an earlier test, ignore it and use this new folder.
+
+Please do this, in order:
+
+1. Find the folder and read CONTEXT_FOR_CLAUDE.md inside it, completely, before running anything. It is the full instruction for this job. Follow it exactly and don't edit any of the kit's files (film.py, nc_kit.py, packs.py, comp.py, run_on_mac.sh, assets/).
+
+2. Check the Mac as section 3 says:
+   - Mac model and chip, memory, macOS version, free disk space (need 6 GB or more), and whether it's on the charger.
+   - Whether Blender 5.x is in Applications. If it's missing or older, ask me before installing Blender 5.3 (Apple Silicon).
+   - If I'm on battery, tell me to plug in before you continue. Remind me to keep the lid open and close heavy apps.
+
+3. Run the test as section 4 says, in the background with nohup, from inside the kit folder:
+   nohup bash run_on_mac.sh test > out_test_console.txt 2>&1 &
+   Check on it every minute or two until it prints ALL_DONE test and Done. It renders 16 frames: 4 products (night, cleanser, serum, spf) x desktop and phone x 2 angles.
+
+4. Check the test as section 4 says, point by point:
+   - Every CYCLES_DEVICE line says METAL, not CPU. If any says CPU, stop and tell me.
+   - Every FRAMING line is right: desk centre=0.530, phone centre=0.340 (give or take 0.003), and the pack sizes section 4 lists.
+   - Open the eight comp_0000.png files in out/check/<product>/desk and out/check/<product>/phone (the frame laid on its crimson background) and really look at them: one sharp red pack, centred, with a soft shadow to the right of its foot, and the label text readable as section 4 lists for each product.
+   - Look at the comp_0050.png frames too: the same pack turned about 30 degrees.
+
+5. Tell me, in plain words:
+   - whether the test passed, product by product, and anything that looks wrong;
+   - the seconds per frame for each product, desk and phone (use the frame 0050 times; the very first frame includes a one-time GPU compile);
+   - the estimated time as section 4 explains (each product = 101 x (desk + phone seconds) + about 2 minutes), for "film" (final) and "film fast": for Night Cream alone and for all four, as hours and minutes and as the clock time each would finish if I started now;
+   - which you recommend for my 6:30-7 pm deadline, by the rules in section 5;
+   - my Mac model, chip and memory;
+   - that ~/Desktop/lumiryaa_test_out.zip is ready for me to send back (small enough for WhatsApp as a document).
+
+6. Then STOP and wait for me. Don't start the films until I say go, because the studio checks the test frames first. When I do, follow section 5 of CONTEXT_FOR_CLAUDE.md:
+   - Run the exact command I give you (or the one you recommended, if I just say go), in the background with nohup, so it survives.
+   - Watch the progress and keep me posted every 15-20 minutes: which product, frames done, time left, and the finish time.
+   - After each product finishes, tell me; the zip on the Desktop is refreshed after every product, so I can send what is done at any time.
+   - When it finishes, check as section 5 says: 101 frames in each finished folder, and a few frames from the middle look right.
+   - Tell me when ~/Desktop/lumiryaa_film_out.zip (the 8 finished videos) is ready to send.
+
+If anything fails, don't change code: show me the command, the last 40 lines of the log and the Mac details, as section 6 says.

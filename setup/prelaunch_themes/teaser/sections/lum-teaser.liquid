@@ -1,0 +1,185 @@
+{%- comment -%}
+  The teaser, 25 to 31 December: the red room at night, four arched niches across the width,
+  one product silhouette in each, and the countdown to midnight standing under the niches.
+  Rendered from layout/theme.liquid on every address of the store, so its settings are shared by every page.
+{%- endcomment -%}
+{%- liquid
+  assign open_s = section.settings.open_at | date: '%s' | plus: 0
+  if open_s < 1700000000
+    assign open_s = 1798741800
+  endif
+  assign keys = 'cleanser,serum,spf,night' | split: ','
+  assign units = 'days,hours,minutes,seconds' | split: ','
+-%}
+<div class="tz" id="tz" data-open="{{ open_s }}" style="--wall:url({{ 'tz_wall.webp' | asset_url }})">
+  <div class="tz-bg" aria-hidden="true">
+    {%- if section.settings.film != blank -%}
+      {{ section.settings.film | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: 'tz-film', image_size: '1600x' }}
+    {%- else -%}
+      <div class="tz-wall"></div>
+    {%- endif -%}
+    <canvas class="tz-dust" id="tzDust"></canvas>
+  </div>
+
+  <header class="tz-top">
+    <img class="tz-logo" src="{{ 'lockup-ivory.webp' | asset_url }}" width="520" height="210" alt="Lumiryaa">
+    <h1 class="tz-when">{{ section.settings.line | escape }}</h1>
+  </header>
+
+  <div class="tz-grid" role="timer" aria-label="{{ section.settings.timer_label | escape }}">
+    {%- for k in keys -%}
+      <div class="tz-col" style="--i:{{ forloop.index0 }}">
+        <div class="tz-bay" aria-hidden="true">
+          <img class="tz-sil tz-{{ k }}" src="{{ 'pl_sil_' | append: k | append: '.webp' | asset_url }}" alt="" width="{% if k == 'night' %}931{% else %}481{% endif %}" height="{% if k == 'night' %}705{% else %}1147{% endif %}">
+          <img class="tz-sil tz-{{ k }} tz-catch" src="{{ 'pl_sil_' | append: k | append: '.webp' | asset_url }}" alt="" width="{% if k == 'night' %}931{% else %}481{% endif %}" height="{% if k == 'night' %}705{% else %}1147{% endif %}">
+        </div>
+        <p class="tz-n"><b data-u="{{ forloop.index0 }}">00</b><span>{{ units[forloop.index0] }}</span></p>
+      </div>
+    {%- endfor -%}
+    <p class="tz-open" id="tzOpen" aria-live="polite"></p>
+  </div>
+
+  <footer class="tz-foot">
+    <p class="tz-pitch"><b>{{ section.settings.pitch_a | escape }}</b> <span>{{ section.settings.pitch_b | escape }}</span></p>
+    {%- if section.settings.signup -%}
+      {%- form 'customer', class: 'tz-form', id: 'tzForm' -%}
+        <input type="hidden" name="contact[tags]" value="waitlist,teaser">
+        <label class="tz-vh" for="tzEmail">Your email</label>
+        {%- if form.posted_successfully? -%}
+          <p class="tz-msg" role="status">{{ section.settings.thanks | escape }}</p>
+        {%- else -%}
+          <input id="tzEmail" name="contact[email]" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" required placeholder="you@example.com"{% if form.errors %} aria-invalid="true" aria-describedby="tzErr"{% endif %}>
+          <button type="submit">{{ section.settings.button | escape }}</button>
+          {%- if form.errors -%}<p class="tz-msg" id="tzErr" role="alert">Please check the email address and try again.</p>{%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    {%- endif -%}
+    <p class="tz-fine"><a href="/policies/privacy-policy">Privacy policy</a></p>
+  </footer>
+
+  {%- if request.design_mode and section.settings.film == blank -%}
+    <p class="tz-ph">Placeholder: the teaser film plays behind the niches. Add it in this section's settings.</p>
+  {%- endif -%}
+</div>
+
+<style>
+.tz{--edge:clamp(18px,5.4vw,104px);--gap:clamp(10px,3vw,52px);--cw:calc((100vw - 2 * var(--edge) - 3 * var(--gap)) / 4);--brass:#F0C98A;--ivory:#F4ECE1;--ivory2:#E3D2BD;--deep:#1d0505;position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(14px,3.2svh,40px);padding:clamp(20px,4svh,40px) var(--edge) clamp(18px,3.4svh,36px);color:var(--ivory);background:#2a0807;overflow:hidden;isolation:isolate;font:400 15px/1.5 "Aspekta",system-ui,sans-serif}
+.tz-bg{position:absolute;inset:0;z-index:-1}
+.tz-wall,.tz-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--wall) 10% 35%/cover no-repeat;filter:brightness(.86) saturate(1.05)}
+.tz-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 95% at 20% 30%,transparent 38%,rgba(29,5,5,.5) 80%),linear-gradient(to bottom,rgba(29,5,5,.4),transparent 20%,transparent 60%,rgba(29,5,5,.84))}
+.tz-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tz-top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.tz-logo{height:clamp(40px,4.6vw,62px);width:auto}
+.tz-when{margin:0;font:400 clamp(17px,1.7vw,24px)/1.2 "Marcellus",serif;color:var(--ivory);text-align:right;text-wrap:balance;max-width:16ch}
+
+.tz-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gap);align-content:center;align-items:end}
+.tz-col{display:grid;grid-template-rows:auto auto;row-gap:clamp(10px,2.2svh,24px);min-width:0}
+.tz-bay{position:relative;height:clamp(200px,46svh,520px);container-type:size;border-radius:calc(var(--cw) / 2) calc(var(--cw) / 2) 4px 4px;background:radial-gradient(90% 50% at 50% 94%,rgba(214,104,52,.34),transparent 70%),linear-gradient(to bottom,rgba(30,5,4,.78),rgba(52,12,9,.5) 55%,rgba(40,8,6,.66));-webkit-backdrop-filter:blur(2px) brightness(.8);backdrop-filter:blur(2px) brightness(.8);box-shadow:inset 0 22px 46px rgba(16,2,2,.62),inset 10px 0 26px rgba(16,2,2,.38),inset -10px 0 26px rgba(16,2,2,.38),0 0 0 1px rgba(240,201,138,.16),0 1px 0 1px rgba(255,214,160,.07);overflow:hidden}
+.tz-bay::before{content:"";position:absolute;left:8%;right:8%;bottom:9cqh;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(240,201,138,.75) 18%,rgba(255,226,180,.95) 50%,rgba(240,201,138,.75) 82%,transparent);box-shadow:0 0 14px 2px rgba(240,170,100,.35)}
+.tz-bay::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:9cqh;background:linear-gradient(to bottom,rgba(20,3,3,.25),rgba(20,3,3,.6))}
+.tz-sil{position:absolute;left:50%;bottom:9cqh;height:58cqh;width:auto;max-width:86cqw;object-fit:contain;object-position:bottom;translate:-50% 0;filter:drop-shadow(0 6px 10px rgba(12,1,1,.55))}
+.tz-sil.tz-night{height:auto;width:min(84cqw,calc(37cqh * 1.32))}
+.tz-catch{filter:brightness(2.1) saturate(1.15);opacity:0;mix-blend-mode:screen}
+.tz-n{margin:0;display:grid;justify-items:center;text-align:center}
+.tz-n b{font:400 clamp(34px,6.4vw,104px)/1 "Marcellus",serif;color:var(--brass);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tz-n span{margin-top:clamp(2px,.8svh,8px);font-size:clamp(12px,1vw,14.5px);color:var(--ivory2)}
+.tz-open{position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;font:400 clamp(40px,6.4vw,104px)/1.05 "Marcellus",serif;color:var(--brass);opacity:0;pointer-events:none}
+
+.tz-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:clamp(16px,4vw,64px);row-gap:6px;border-top:1px solid rgba(240,201,138,.24);padding-top:clamp(14px,2.4svh,24px)}
+.tz-pitch{margin:0;font-size:clamp(14px,1.1vw,16px);color:var(--ivory2);text-wrap:pretty}
+.tz-pitch b{font:400 clamp(17px,1.5vw,21px) "Marcellus",serif;color:var(--ivory);margin-right:.35em}
+.tz-form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tz-form input[type=email]{width:min(300px,62vw);min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(240,201,138,.42);background:rgba(29,5,5,.5);color:var(--ivory);font:inherit;font-size:16px}
+.tz-form input::placeholder{color:rgba(244,236,225,.62)}
+.tz-form input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.tz-form button{min-height:46px;padding:0 24px;border:0;border-radius:999px;background:var(--brass);color:var(--deep);font:500 15px "Aspekta",sans-serif;cursor:pointer;transition:background-color .15s ease-out,scale .15s ease-out}
+.tz-form button:hover{background:#f6d7a4}
+.tz-form button:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+.tz-form button:not(:disabled):active{scale:.96}
+.tz-msg{flex-basis:100%;margin:0;text-align:right;font-size:14px;color:var(--brass)}
+.tz-fine{grid-column:1/-1;margin:0;font-size:12.5px;color:rgba(244,236,225,.7)}
+.tz-fine a{color:inherit;text-underline-offset:3px;display:inline-block;padding:12px 0;margin:-12px 0}
+.tz-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tz-ph{position:absolute;left:var(--edge);top:clamp(84px,12svh,120px);margin:0;padding:5px 12px;border:1px dashed var(--brass);border-radius:999px;font-size:12.5px;color:var(--brass);background:rgba(29,5,5,.6)}
+.tz.done .tz-n b,.tz.done .tz-n span{opacity:0;transition:opacity .4s ease-out}
+.tz.done .tz-open{opacity:1;transition:opacity .9s ease-out .3s}
+.tz.done .tz-catch{opacity:.9;transition:opacity 1.2s ease-out}
+
+@media (prefers-reduced-motion:no-preference){
+  .tz-wall{animation:tzDrift 26s ease-in-out infinite alternate}
+  .tz-catch{animation:tzCatch 12s ease-in-out infinite;animation-delay:calc(var(--i) * 1.1s + 1s)}
+  .tz.done .tz-catch{animation:none}
+}
+@keyframes tzDrift{from{scale:1.02;background-position:8% 34%}to{scale:1.08;background-position:14% 38%}}
+@keyframes tzCatch{0%,62%,100%{opacity:0}74%{opacity:.62}86%{opacity:.08}}
+
+@media (max-width:760px){
+  .tz{grid-template-rows:auto 1fr auto;gap:18px}
+  .tz-when{font-size:16px}
+  .tz-bay{height:clamp(180px,32svh,300px)}
+  .tz-foot{grid-template-columns:1fr}
+  .tz-form{justify-content:stretch}
+  .tz-form input[type=email]{flex:1 1 180px;width:auto}
+  .tz-form button{flex:0 0 auto}
+  .tz-msg{text-align:left}
+}
+</style>
+
+<script>
+(function(){
+  var root = document.getElementById('tz'); if (!root) return;
+  var at = +root.getAttribute('data-open') * 1000, els = root.querySelectorAll('[data-u]'), open = document.getElementById('tzOpen');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, last = -1, done = false;
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function tick(){
+    var ms = at - Date.now(), s = Math.max(0, Math.floor(ms / 1000));
+    if (s !== last) {
+      last = s;
+      var v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+      for (var i = 0; i < 4; i++) els[i].textContent = pad(v[i]);
+    }
+    if (ms <= 0 && !done) {
+      done = true; root.classList.add('done'); open.textContent = {{ section.settings.open_text | json }};
+      // the new site goes live at midnight: look for it every 20 seconds
+      setInterval(function(){ location.reload(); }, 20000);
+    }
+  }
+  tick(); setInterval(tick, 250);
+
+  var c = document.getElementById('tzDust'); if (reduce || !c) return;
+  var x = c.getContext('2d'), w = 0, h = 0, dpr = Math.min(2, window.devicePixelRatio || 1), run = true, raf = 0;
+  var pts = []; for (var i = 0; i < 64; i++) pts.push({ x: (i * 97 % 100) / 100, y: (i * 53 % 100) / 100, r: .5 + (i % 5) * .32, s: .00010 + (i % 7) * .000028, p: i });
+  function size(){ w = c.width = c.offsetWidth * dpr; h = c.height = c.offsetHeight * dpr; }
+  size(); addEventListener('resize', size);
+  function draw(t){
+    x.clearRect(0, 0, w, h);
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i], px = ((p.x + Math.sin(t * p.s * 3 + p.p) * .02 + t * p.s * .2) % 1) * w, py = (((p.y - t * p.s * .45) % 1) + 1) % 1 * h;
+      var g = Math.max(0, 1 - Math.hypot(px / w - .22, py / h - .36) * 2);
+      x.fillStyle = 'rgba(255,226,180,' + (.12 + g * .55).toFixed(3) + ')'; x.beginPath(); x.arc(px, py, p.r * dpr, 0, 6.283); x.fill();
+    }
+    if (run) raf = requestAnimationFrame(draw);
+  }
+  raf = requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange', function(){ run = !document.hidden; if (run) raf = requestAnimationFrame(draw); else cancelAnimationFrame(raf); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Teaser",
+  "class": "lum-teaser",
+  "settings": [
+    { "type": "text", "id": "open_at", "label": "Site opens at", "default": "2027-01-01T00:00:00+05:30", "info": "Date and time with the India offset, for example 2027-01-01T00:00:00+05:30" },
+    { "type": "video", "id": "film", "label": "Teaser film", "info": "Plays silently behind the niches. Leave empty to show the red room." },
+    { "type": "text", "id": "line", "label": "Headline", "default": "Opens at midnight, 1 January" },
+    { "type": "text", "id": "timer_label", "label": "Countdown label for screen readers", "default": "Time until Lumiryaa opens, at midnight on 1 January, India time" },
+    { "type": "text", "id": "open_text", "label": "Shown when the countdown ends", "default": "We’re open" },
+    { "type": "text", "id": "pitch_a", "label": "Sign-up line", "default": "Four steps. One ritual." },
+    { "type": "text", "id": "pitch_b", "label": "Sign-up line, continued", "default": "Leave your email and we’ll write the moment the doors open." },
+    { "type": "checkbox", "id": "signup", "label": "Show the email sign-up", "default": true },
+    { "type": "text", "id": "button", "label": "Button", "default": "Tell me first" },
+    { "type": "text", "id": "thanks", "label": "After signing up", "default": "You’re on the list. We’ll write at midnight." }
+  ]
+}
+{% endschema %}

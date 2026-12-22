@@ -1,0 +1,76 @@
+{%- comment -%}
+  Rebuilds the prototype's window.LUM data object (assets/data.js) from Shopify:
+  products, prices and variant ids from the catalogue, copy from lumiryaa.* metafields,
+  store settings from the theme settings. Every script reads only this object.
+{%- endcomment -%}
+{%- liquid
+  assign base_a = 'lockup-red.webp' | asset_url | split: 'lockup-red.webp' | first
+  assign base_f = 'opening3.frames.lfr' | file_url | split: 'opening3.frames.lfr' | first
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+-%}
+<script>
+window.LUM = window.LUM || {};
+LUM.A = {{ base_a | json }};
+LUM.F = {{ base_f | json }};
+// versioned, so a new upload is picked up at once instead of waiting out the CDN cache
+LUM.SPIN = {{ 'lum-spin.json' | asset_url | json }};
+LUM.CONFIG = {
+  currency: '₹',
+  freeShipFrom: {{ settings.free_ship_from | default: 999 }},
+  standardShip: {{ settings.standard_ship | default: 79 }},
+  expressShip: {{ settings.express_ship | default: 149 }},
+  codFee: 0,
+  returnsDays: {{ settings.returns_days | default: 7 }},
+  care: { email: {{ settings.care_email | json }}, phone: {{ settings.care_phone | json }}, tel: {{ care_tel | json }} },
+  company: {{ settings.company_name | json }},
+  address: {{ settings.company_address | json }}
+};
+LUM.R = {
+  root: {{ routes.root_url | json }}, cart: {{ routes.cart_url | json }}, add: {{ routes.cart_add_url | json }},
+  change: {{ routes.cart_change_url | json }}, checkout: '/checkout', account: {{ routes.account_url | json }},
+  shop: {{ routes.all_products_collection_url | json }}, search: {{ routes.search_url | json }},
+  story: '/pages/our-story', founders: '/pages/founders', ingredients: '/pages/ingredients', journal: '/blogs/journal',
+  help: '/pages/help', contact: '/pages/contact', track: '/pages/track-order', cookies: '/pages/cookie-policy'
+};
+LUM.PRODUCTS = {}; LUM.H = {}; LUM.ORDER = [];
+{%- for p in collections.all.products -%}
+  {%- assign m = p.metafields.lumiryaa -%}
+  {%- assign k = m.key.value -%}
+  {%- if k == blank -%}{%- continue -%}{%- endif -%}
+  {%- unless pl_phase == 'full' or pl_lit contains k -%}{%- continue -%}{%- endunless -%}
+  {%- assign v = p.selected_or_first_available_variant -%}
+  LUM.H[{{ p.handle | json }}] = {{ k | json }};
+  {%- if k == 'ritual' %}
+LUM.RITUAL = { id: 'ritual', name: {{ p.title | json }}, short: {{ m.short_name.value | default: p.title | json }}, size: {{ m.size.value | default: 'All four steps' | json }}, price: {{ v.price | times: 0.01 }}, compare: {{ v.compare_at_price | default: 0 | times: 0.01 }}, url: {{ p.url | json }}, handle: {{ p.handle | json }}, vid: {{ v.id }}, avail: {{ p.available }}{% if p.media[0] %}, img: {{ p.media[0].preview_image | image_url: width: 600 | json }}, thumb: {{ p.media[0].preview_image | image_url: width: 160 | json }}{% endif %}{% if p.media[1] %}, wide: {{ p.media[1].preview_image | image_url: width: 1100 | json }}{% endif %} };
+  {%- else -%}
+    {%- liquid
+      assign ay = m.ayurveda_active.value | default: ''
+      assign cl = m.clinical_active.value | default: ''
+      assign ay_a = ay | split: ' ' | first
+      assign ay_b = ay | remove_first: ay_a | strip
+      assign cl_a = cl | split: ' ' | first
+      assign cl_b = cl | remove_first: cl_a | strip
+    -%}
+LUM.PRODUCTS[{{ k | json }}] = {
+  id: {{ k | json }}, handle: {{ p.handle | json }}, url: {{ p.url | json }}, vid: {{ v.id }}, avail: {{ p.available }},
+  {%- if p.media[0] %} img: {{ p.media[0].preview_image | image_url: width: 600 | json }}, thumb: {{ p.media[0].preview_image | image_url: width: 160 | json }},{% endif %}
+  {%- if p.media[1] %} img2: {{ p.media[1].preview_image | image_url: width: 600 | json }},{% endif %}
+  step: {{ m.step.value | default: 0 }}, verb: {{ m.verb.value | json }}, name: {{ p.title | json }}, short: {{ m.short_name.value | default: p.title | json }},
+  size: {{ m.size.value | json }}, price: {{ v.price | times: 0.01 }},
+  actives: {{ m.actives.value | json }}, withs: {{ m.with_line.value | json }}, benefits: {{ m.benefits.value | json }}, kind: {{ m.kind.value | json }},
+  line: {{ m.tagline.value | json }},
+  world: { bg: "{{ m.world_colour.value | default: '#2A0707' }}", ink: "{{ m.world_ink.value | default: '#F7ECE2' }}", accent: "{{ m.world_accent.value | default: '#F0C98A' }}", video: {{ m.world_video.value | json }}, tx: {{ m.texture_image.value | json }} },
+  pair: { a: [{{ ay_a | json }}, {{ ay_b | json }}], b: [{{ cl_a | json }}, {{ cl_b | json }}], aNote: {{ m.ayurveda_note.value | json }}, bNote: {{ m.clinical_note.value | json }} },
+  spin: {{ m.spin_key.value | json }}, wide: {% if k == 'night' %}true{% else %}false{% endif %}, cut: {{ m.cutout.value | json }},
+  formulated: {{ m.formulated.value | json }}, directions: {{ m.how_to_use.value | json }}, does: {{ m.does.value | json }},
+  badges: {{ m.badges.value | json }}, badgeNote: {{ m.badge_note.value | json }}, inci: {{ m.ingredients.value | json }},
+  precaution: {{ m.precautions.value | json }}, storage: {{ m.storage.value | json }}, concern: {{ m.concern.value | json }}, faq: {% if pl_phase == 'full' %}{{ m.faq.value | json }}{% else %}{{ m.faq.value | json | replace: 'Radiance Veil', 'our SPF step, revealed with the full ritual,' }}{% endif %}
+};
+  {%- endif -%}
+{%- endfor %}
+Object.keys(LUM.PRODUCTS).forEach(function(k){ var p = LUM.PRODUCTS[k]; ["benefits","does","badges","concern","faq"].forEach(function(f){ p[f] = p[f] || []; }); });
+LUM.ORDER = Object.keys(LUM.PRODUCTS).sort(function(a, b){ return LUM.PRODUCTS[a].step - LUM.PRODUCTS[b].step; });
+if (!LUM.RITUAL) LUM.RITUAL = { id: 'ritual', name: 'The Ritual', short: 'The Ritual', size: 'All four steps', price: 0, url: {{ routes.all_products_collection_url | json }} };
+LUM.RITUAL.full = LUM.ORDER.reduce(function(s, k){ return s + LUM.PRODUCTS[k].price; }, 0);
+LUM.CART = {{ cart | json }};
+</script>

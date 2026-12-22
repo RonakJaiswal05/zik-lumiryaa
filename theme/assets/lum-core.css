@@ -98,3 +98,5 @@ html.lock{overflow:hidden}
   .lum-cookie div{flex-direction:column;gap:6px}
   .lum-cookie .btn{min-height:32px;padding:0 10px;font-size:12px}
 }
+/* phones: form fields at 16px or more, so iOS does not zoom the page when one is tapped */
+@media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}

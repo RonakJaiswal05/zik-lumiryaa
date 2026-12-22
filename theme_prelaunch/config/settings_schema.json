@@ -1,0 +1,260 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Lumiryaa",
+    "theme_version": "1.0.0",
+    "theme_author": "ZIK Digital",
+    "theme_documentation_url": "https://lumiryaa.com",
+    "theme_support_url": "https://lumiryaa.com/pages/contact"
+  },
+  {
+    "name": "Store details",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Delivery and returns"
+      },
+      {
+        "type": "number",
+        "id": "free_ship_from",
+        "label": "Free delivery from (₹)",
+        "default": 999,
+        "info": "Match the free-shipping rate in Settings > Shipping and delivery."
+      },
+      {
+        "type": "number",
+        "id": "standard_ship",
+        "label": "Standard delivery fee (₹)",
+        "default": 79
+      },
+      {
+        "type": "number",
+        "id": "express_ship",
+        "label": "Express delivery fee (₹)",
+        "default": 149
+      },
+      {
+        "type": "number",
+        "id": "returns_days",
+        "label": "Returns window (days)",
+        "default": 7
+      },
+      {
+        "type": "header",
+        "content": "Customer care"
+      },
+      {
+        "type": "text",
+        "id": "care_email",
+        "label": "Care email",
+        "default": "care@lumiryaa.com"
+      },
+      {
+        "type": "text",
+        "id": "care_phone",
+        "label": "Care phone",
+        "default": "+91 79764 25348"
+      },
+      {
+        "type": "text",
+        "id": "care_hours",
+        "label": "Care hours",
+        "default": "Monday to Saturday, 10 am to 6 pm IST"
+      },
+      {
+        "type": "header",
+        "content": "Company"
+      },
+      {
+        "type": "text",
+        "id": "company_name",
+        "label": "Registered company name",
+        "default": "TASV Cosmeceuticals Pvt. Ltd."
+      },
+      {
+        "type": "textarea",
+        "id": "company_address",
+        "label": "Registered address",
+        "default": "629-B, 1st Floor, Shastri Nagar, Dadabari, Kota, Rajasthan 324009"
+      },
+      {
+        "type": "text",
+        "id": "company_street",
+        "label": "Address: street",
+        "default": "629-B, 1st Floor, Shastri Nagar, Dadabari"
+      },
+      {
+        "type": "text",
+        "id": "company_city",
+        "label": "Address: city",
+        "default": "Kota"
+      },
+      {
+        "type": "text",
+        "id": "company_region",
+        "label": "Address: state",
+        "default": "Rajasthan"
+      },
+      {
+        "type": "text",
+        "id": "company_postcode",
+        "label": "Address: PIN code",
+        "default": "324009"
+      },
+      {
+        "type": "text",
+        "id": "gstin",
+        "label": "GSTIN",
+        "info": "Shown on the policy pages once confirmed."
+      },
+      {
+        "type": "header",
+        "content": "Order tracking"
+      },
+      {
+        "type": "text",
+        "id": "courier_name",
+        "label": "Courier name",
+        "info": "For example Shiprocket. Leave empty until the courier is confirmed."
+      },
+      {
+        "type": "text",
+        "id": "tracking_url",
+        "label": "Tracking page URL",
+        "info": "The courier's tracking page. Use {awb} where the tracking number goes, for example https://shiprocket.co/tracking/{awb}"
+      }
+    ]
+  },
+  {
+    "name": "Homepage",
+    "settings": [
+      {
+        "type": "text",
+        "id": "home_title",
+        "label": "Homepage title",
+        "default": "Skinimalism. Four products, one ritual."
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Icons appear in the footer only for the accounts filled in here."
+      },
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Instagram"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook",
+        "label": "Facebook"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube",
+        "label": "YouTube"
+      },
+      {
+        "type": "url",
+        "id": "social_linkedin",
+        "label": "LinkedIn"
+      }
+    ]
+  },
+  {
+    "name": "Social sharing",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Default share image",
+        "info": "Used when a page has no image of its own. 1200 x 628 px works best."
+      }
+    ]
+  },
+  {
+    "name": "Search and AI answers",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "These feed the brand facts that Google, Bing and AI assistants read from every page."
+      },
+      {
+        "type": "textarea",
+        "id": "brand_description",
+        "label": "Brand description",
+        "default": "Lumiryaa is an Indian skincare brand. Four products make one ritual, and each pairs one Ayurvedic ingredient with one clinical active, with both doses printed on the front of the pack."
+      },
+      {
+        "type": "text",
+        "id": "founder_names",
+        "label": "Founders",
+        "default": "Abhinn, Vedant",
+        "info": "Comma separated, as they should appear to search engines."
+      },
+      {
+        "type": "text",
+        "id": "google_verification",
+        "label": "Google Search Console code",
+        "info": "Only the content value of the google-site-verification meta tag."
+      },
+      {
+        "type": "text",
+        "id": "bing_verification",
+        "label": "Bing Webmaster code",
+        "info": "Only the content value of the msvalidate.01 meta tag. Bing also feeds ChatGPT search and Copilot."
+      }
+    ]
+  },
+  {
+    "name": "Launch",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Each product appears on the site at its reveal time. Until then the shelf, the shop and its page show its step, its Ayurvedic ingredient and its benefits: never its name, its clinical active or its doses."
+      },
+      {
+        "type": "select",
+        "id": "pl_phase",
+        "label": "What the site shows",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Follow the reveal times"
+          },
+          {
+            "value": "brand",
+            "label": "Before the first reveal"
+          },
+          {
+            "value": "night",
+            "label": "Night cream revealed"
+          },
+          {
+            "value": "full",
+            "label": "Every product"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "id": "pl_night_at",
+        "label": "Night cream revealed at",
+        "default": "2027-01-08T12:00:00+05:30",
+        "info": "India time, written as 2027-01-08T12:00:00+05:30"
+      },
+      {
+        "type": "text",
+        "id": "pl_full_at",
+        "label": "Every product revealed at",
+        "default": "2027-01-15T12:00:00+05:30",
+        "info": "India time, written as 2027-01-15T12:00:00+05:30"
+      }
+    ]
+  }
+]

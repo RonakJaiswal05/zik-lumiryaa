@@ -32,7 +32,7 @@
   {{ 'marcellus.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
   {{ 'Aspekta-400.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
   {%- if template.name == 'index' -%}
-    {{ 'poster_open3.webp' | asset_url | preload_tag: as: 'image', fetchpriority: 'high' }}
+    {{ 'poster_open4.webp' | asset_url | preload_tag: as: 'image', fetchpriority: 'high' }}
   {%- endif -%}
   {%- comment -%} Styles are inlined so no stylesheet request holds up the first paint (built by setup/build_inline_css.mjs from assets/*.css) {%- endcomment -%}
   <style>

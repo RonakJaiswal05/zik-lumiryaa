@@ -1,0 +1,241 @@
+{%- comment -%}
+  Product page, rebuilt from the prototype's product.html (which drew it in the browser) as server-rendered markup.
+  One section for every product: the four steps read their copy from lumiryaa.* metafields;
+  The Ritual (template product.ritual, or lumiryaa.key = ritual) shows the set layout.
+  Behaviour (gallery, 3D spin, quantity, sticky buy bar) lives in assets/lum-product.js.
+{%- endcomment -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign k = m.key.value | default: product.handle
+  assign is_set = false
+  if k == 'ritual' or template.suffix == 'ritual'
+    assign is_set = true
+  endif
+  assign v = product.selected_or_first_available_variant
+  assign short = m.short_name.value | default: product.title
+  assign ritual = all_products['the-ritual']
+  assign rv = ritual.selected_or_first_available_variant
+
+  comment
+    the four steps in ritual order, for the ritual list, the cards and the full price of the set
+  endcomment
+  assign steps = ''
+  assign full = 0
+  for i in (1..4)
+    for p in collections.all.products
+      if p.metafields.lumiryaa.step.value == i and p.metafields.lumiryaa.key.value != 'ritual'
+        assign steps = steps | append: p.handle | append: ','
+        assign full = full | plus: p.selected_or_first_available_variant.price
+      endif
+    endfor
+  endfor
+  assign step_handles = steps | split: ','
+  if full == 0
+    assign full = rv.compare_at_price | default: rv.price
+  endif
+-%}
+{%- capture icon_minus -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>{%- endcapture -%}
+{%- capture icon_plus -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>{%- endcapture -%}
+{%- capture price_txt -%}{% render 'lum-inr', n: v.price, cents: true %}{%- endcapture -%}
+
+<div class="wrap"><p class="crumbs" style="padding-top:24px"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ routes.all_products_collection_url }}">Shop</a> / {% if is_set %}The Ritual{% else %}{{ short | escape }}{% endif %}</p></div>
+
+<div class="wrap pdp" data-pdp data-key="{{ k }}"{% if is_set %} data-set{% endif %}>
+  {%- comment -%} ---------- gallery ---------- {%- endcomment -%}
+  <div class="gal">
+    <div class="thumbs">
+      {%- assign gi = 0 -%}
+      {%- unless is_set -%}
+        <button type="button" data-gi="0" aria-label="Show 3D view" aria-current="true"><span class="t3d">3D</span></button>
+        {%- assign gi = 1 -%}
+      {%- endunless -%}
+      {%- for media in product.media -%}
+        <button type="button" data-gi="{{ gi }}" aria-label="Show {{ media.alt | default: product.title | escape }}" aria-current="{% if gi == 0 %}true{% else %}false{% endif %}">{{ media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 76, height: 76 }}</button>
+        {%- assign gi = gi | plus: 1 -%}
+      {%- endfor -%}
+      {%- if is_set == false and m.world_video.value != blank -%}
+        <button type="button" data-gi="{{ gi }}" aria-label="Show the film" aria-current="false"><span class="tv">Film</span></button>
+      {%- endif -%}
+    </div>
+    <div class="stage" data-stage>
+      {%- unless is_set -%}
+        <canvas class="on" tabindex="0" data-spin="{{ m.spin_key.value }}" width="1000" height="1000" aria-label="3D view of {{ product.title | escape }}. Drag or use the arrow keys to turn it."></canvas>
+        {%- liquid
+          assign sk = m.spin_key.value
+          assign pw = 900
+          assign ph = 1200
+          if sk == 'p_nightcream'
+            assign pw = 1200
+            assign ph = 900
+          endif
+        -%}
+        {%- if sk != blank -%}<img class="spin-poster" src="{{ sk | append: '.poster.webp' | asset_url }}" alt="" width="{{ pw }}" height="{{ ph }}" fetchpriority="high" aria-hidden="true">{%- endif -%}
+      {%- endunless -%}
+      {%- for media in product.media -%}
+        {%- liquid
+          assign cls = ''
+          if is_set and forloop.first
+            assign cls = 'on'
+          endif
+          # the first photo is on screen only for the set; behind the 3D view it can wait
+          assign lazy = 'lazy'
+          if is_set and forloop.index < 2
+            assign lazy = 'eager'
+          endif
+        -%}
+        {{ media.preview_image | image_url: width: 1600 | image_tag: widths: '500, 750, 1000, 1300, 1600', sizes: '(min-width: 990px) 52vw, 100vw', alt: media.alt, class: cls, loading: lazy }}
+      {%- endfor -%}
+      {%- if is_set == false and m.world_video.value != blank -%}
+        {%- assign wp = m.world_video.value | append: '.webp' -%}
+        <video data-v="{{ m.world_video.value }}" muted loop playsinline preload="none" poster="{{ wp | asset_url }}" aria-hidden="true"></video>
+      {%- endif -%}
+      {%- unless is_set -%}<span class="hint" data-hint>Drag to turn it</span>{%- endunless -%}
+    </div>
+  </div>
+
+  {%- comment -%} ---------- buy column ---------- {%- endcomment -%}
+  <div class="info">
+    {%- if is_set -%}
+      {%- capture full_txt -%}{% render 'lum-inr', n: full, cents: true %}{%- endcapture -%}
+      {%- assign save = full | minus: v.price -%}
+      <p class="eyebrow">Four steps, one ritual</p><h1>{{ product.title | escape }}</h1>
+      <p class="act">Cleanse, treat, protect, repair. <b>Save {% render 'lum-inr', n: save, cents: true %}</b></p>
+      <div class="price-row"><span class="p">{{ price_txt }}</span><s class="s">{{ full_txt }}</s><span class="s">Prices include GST</span></div>
+      <p class="desc">{{ product.description | split: '<ul>' | first | strip_html | strip }}</p>
+      <div class="ritual-list">
+        {%- for h in step_handles -%}
+          {%- assign q = all_products[h] -%}{%- assign qm = q.metafields.lumiryaa -%}
+          <a href="{{ q.url }}">{{ q.featured_media.preview_image | image_url: width: 120 | image_tag: alt: '', loading: 'lazy', width: 56, height: 56 }}<div><b style="font-weight:500">{{ qm.short_name.value | escape }}</b><br><span>Step {{ qm.step.value }}, {{ qm.verb.value | downcase }}. {{ qm.actives.value | escape }}</span></div><span>{% render 'lum-inr', n: q.selected_or_first_available_variant.price, cents: true %}</span></a>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="eyebrow">Step {{ m.step.value }}, {{ m.verb.value | downcase }}<span style="color:var(--muted);font-weight:400">{{ m.kind.value | escape }}</span></p>
+      <h1>{{ product.title | escape }}</h1><p class="act"><b>{{ m.actives.value | escape }}</b><br>{{ m.with_line.value | escape }}</p>
+      <div class="price-row"><span class="p">{{ price_txt }}</span><span class="s">{{ m.size.value | escape }}. Prices include GST</span></div>
+      <p class="desc">{{ m.tagline.value | escape }}</p>
+      <div class="bens">{% for b in m.benefits.value %}<span>{{ b | escape }}</span>{% endfor %}</div>
+    {%- endif -%}
+
+    {%- form 'product', product, class: 'buy', data-buyform: '' -%}
+      <input type="hidden" name="id" value="{{ v.id }}">
+      <input type="hidden" name="quantity" value="1" data-qin>
+      <div class="qty lg" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="One less">{{ icon_minus }}</button><output data-qv aria-live="polite">1</output><button type="button" data-q="1" aria-label="One more">{{ icon_plus }}</button></div>
+      {%- if v.available -%}
+        <button class="btn" type="submit" data-buy>{% if is_set %}Add the ritual, {% else %}Add to bag, {% endif %}{{ price_txt }}</button>
+      {%- else -%}
+        <button class="btn" type="button" disabled>Sold out</button>
+      {%- endif -%}
+    {%- endform -%}
+
+    {%- if is_set -%}
+      <div class="badges"><span>Dermatologically tested</span><span>Doses printed on every pack</span><span>Cash on delivery available</span><span>Free delivery on this set</span></div>
+      {%- capture how_ritual -%}<ul>{% for h in step_handles %}{% assign qm = all_products[h].metafields.lumiryaa %}<li><b>{{ qm.step.value }}. {{ qm.verb.value }} with {{ qm.short_name.value | escape }}.</b> {{ qm.how_to_use.value | escape }}</li>{% endfor %}</ul>{%- endcapture -%}
+      {%- capture inside -%}<ul>{% for h in step_handles %}{% assign q = all_products[h] %}{% assign qm = q.metafields.lumiryaa %}<li><b>{{ q.title | escape }}</b>, {{ qm.size.value | escape }}. {{ qm.actives.value | escape }}.</li>{% endfor %}</ul>{%- endcapture -%}
+      {%- assign night = all_products['repair-reset-night-cream'] -%}
+      {%- capture prec -%}<p>{{ night.metafields.lumiryaa.precautions.value | escape }}</p><p style="margin-top:10px">Use Radiance Veil every morning; the serum and night cream contain brightening and renewing actives.</p>{%- endcapture -%}
+      <div>
+        {% render 'lum-acc', title: 'How to use the ritual', body: how_ritual, open: true %}
+        {% render 'lum-acc', title: 'What is inside', body: inside %}
+        {% render 'lum-acc', title: 'Precautions', body: prec %}
+      </div>
+    {%- else -%}
+      {%- if ritual -%}
+        {%- capture rfull -%}{% render 'lum-inr', n: full, cents: true %}{%- endcapture -%}
+        <div class="setbox">{{ ritual.featured_media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 76, height: 76 }}<div><b>Get all four steps</b><span>The Ritual for {% render 'lum-inr', n: rv.price, cents: true %} instead of {{ rfull }}</span></div><a class="btn ghost sm" href="{{ ritual.url }}">See the ritual</a></div>
+      {%- endif -%}
+      <div class="badges">{% for b in m.badges.value %}<span>{{ b | escape }}</span>{% endfor %}</div>
+      {%- if m.badge_note.value != blank -%}<p class="fine" style="margin-top:-10px">{{ m.badge_note.value | escape }}</p>{%- endif -%}
+      {%- assign free_from = settings.free_ship_from | times: 100 -%}
+      <div class="deliv"><span>{% if v.price >= free_from %}Free delivery on this product.{% else %}Free delivery on orders from {% render 'lum-inr', n: settings.free_ship_from %}.{% endif %} Cash on delivery available.</span><span>Unopened products can be returned within {{ settings.returns_days | default: 7 }} days. <a class="lnk" href="{{ routes.root_url | append: '/pages/help#returns' | replace: '//', '/' }}">Returns</a></span></div>
+      {%- capture does -%}<ul>{% for d in m.does.value %}<li><b>{{ d[0] | escape }}</b>: {{ d[1] | escape }}</li>{% endfor %}</ul>{%- endcapture -%}
+      {%- capture inci -%}<p class="inci">{{ m.ingredients.value | escape }}</p><button class="lnk lbl" type="button" data-back style="border:0;background:none;padding:0;cursor:pointer">See the back of the pack</button>{%- endcapture -%}
+      {%- capture prec -%}<p>{{ m.precautions.value | escape }}</p><p style="margin-top:10px">{{ m.storage.value | escape }}</p>{%- endcapture -%}
+      <div>
+        {% render 'lum-acc', title: 'Formulated for', body: m.formulated.value, para: true, open: true %}
+        {% render 'lum-acc', title: 'What it does', body: does %}
+        {% render 'lum-acc', title: 'How to use', body: m.how_to_use.value, para: true %}
+        {% render 'lum-acc', title: 'Full ingredients', body: inci %}
+        {% render 'lum-acc', title: 'Precautions and storage', body: prec %}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment -%} ---------- below the fold ---------- {%- endcomment -%}
+<div data-below>
+  {%- if is_set -%}
+    <section class="sec lab"><div class="wrap"><div class="sec-h"><div><p class="eyebrow" style="color:var(--brass)">Inside the ritual</p><h2>Four worlds, four textures</h2></div></div><div class="pairs">
+      {%- for h in step_handles -%}
+        {%- assign q = all_products[h] -%}{%- assign qm = q.metafields.lumiryaa -%}{%- assign tx = qm.texture_image.value | append: '.webp' -%}
+        <a class="pair" href="{{ q.url }}"><div class="pair-m"><img src="{{ tx | asset_url }}" alt="" loading="lazy" width="800" height="800"></div><div class="pair-eq"><div><span>Step {{ qm.step.value }}</span><b>{{ qm.short_name.value | escape }}</b><em>{{ qm.tagline.value | escape }}</em></div></div><div class="pair-to"><span>{{ qm.actives.value | escape }}</span><span>{% render 'lum-inr', n: q.selected_or_first_available_variant.price, cents: true %}</span></div></a>
+      {%- endfor -%}
+    </div></div></section>
+  {%- else -%}
+    {%- liquid
+      assign wv = m.world_video.value
+      assign wpi = wv | append: '.webp'
+      assign does_list = m.does.value
+    -%}
+    <section class="band" style="background:{{ m.world_colour.value | default: '#2A0707' }}" aria-labelledby="h-band"><img class="wp" src="{{ wpi | asset_url }}" alt="" loading="lazy" width="1600" height="900"><video data-v="{{ wv }}" muted loop playsinline preload="none" poster="{{ wpi | asset_url }}" aria-hidden="true"></video>
+      <div class="band-in"><div><p class="eyebrow" style="color:{{ m.world_accent.value | default: '#F0C98A' }}">From leaf to lab</p><h2 id="h-band">{{ m.ayurveda_active.value | escape }} meets {{ m.clinical_active.value | escape }}</h2></div>
+      <ul>{% for d in does_list limit: 4 %}<li><b>{{ d[0] | escape }}</b>{{ d[1] | escape }}</li>{% endfor %}</ul></div></section>
+  {%- endif -%}
+
+  <section class="sec"><div class="wrap"><div class="sec-h"><div><p class="eyebrow">The ritual</p><h2>{% if is_set %}Or start with one step{% else %}Where it sits in the ritual{% endif %}</h2></div>
+    {%- if rv.available -%}<button class="btn ghost" type="button" data-addritual>All four for {% render 'lum-inr', n: rv.price, cents: true %}</button>{%- endif -%}</div>
+    <div class="how">
+      {%- for h in step_handles -%}
+        {%- assign q = all_products[h] -%}
+        {%- if q.handle == product.handle -%}{% render 'lum-card', product: q, btn: true, cur: true %}{%- else -%}{% render 'lum-card', product: q, btn: true %}{%- endif -%}
+      {%- endfor -%}
+    </div></div></section>
+
+  {%- unless is_set -%}
+    {%- if m.faq.value.size > 0 -%}
+      <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-h"><h2>Questions</h2></div><div class="qa">
+        {%- for q in m.faq.value -%}
+          {% render 'lum-acc', title: q[0], body: q[1], para: true %}
+        {%- endfor -%}
+      </div></div></section>
+    {%- endif -%}
+  {%- endunless -%}
+  {%- liquid
+    assign reads = ''
+    for a in blogs.journal.articles limit: 50
+      if a.metafields.lumiryaa.product.value.id == product.id
+        assign reads = reads | append: a.handle | append: ','
+      endif
+    endfor
+    assign reads = reads | split: ','
+  -%}
+  {%- if reads.size > 0 -%}
+    <section class="sec p-reads" style="padding-top:0" aria-labelledby="h-reads"><div class="wrap"><div class="sec-h"><h2 id="h-reads">From the Journal</h2><a class="btn ghost" href="{{ blogs.journal.url }}">All articles</a></div><div class="jgrid">
+      {%- assign shown = 0 -%}
+      {%- for a in blogs.journal.articles limit: 50 -%}
+        {%- if reads contains a.handle and shown < 3 -%}{% render 'lum-jcard', article: a %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+      {%- endfor -%}
+    </div></div></section>
+  {%- endif -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}<div class="wrap lum-app" {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}
+  {%- endfor -%}
+</div>
+
+<div class="sticky-buy" data-sticky aria-hidden="true" inert>
+  {{ product.featured_media.preview_image | image_url: width: 120 | image_tag: alt: '', loading: 'lazy', width: 44, height: 44 }}<span><b>{% if is_set %}The Ritual{% else %}{{ short | escape }}{% endif %}</b>{{ price_txt }}</span>
+  {%- if v.available -%}<button class="btn sm" type="button" data-sbuy>Add to bag</button>{%- endif -%}
+</div>
+
+<script src="{{ 'lum-product.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Product page",
+  "class": "lum-product",
+  "settings": [
+    { "type": "paragraph", "content": "Copy, actives, colours and questions come from the product's Lumiryaa metafields. Photos come from the product's media, in this order: front, angle, back of pack, from above." },
+    { "type": "paragraph", "content": "App blocks, such as product reviews, appear below the questions." }
+  ],
+  "blocks": [{ "type": "@app" }]
+}
+{% endschema %}

@@ -1,0 +1,27 @@
+{%- comment -%}
+  Rupees with Indian digit grouping, as the prototype's L.money(): ₹999, ₹1,499, ₹1,00,000.
+  n: amount in rupees (not paise). cents: true when n is in paise (a Shopify price).
+{%- endcomment -%}
+{%- liquid
+  assign v = n | default: 0
+  if cents
+    assign v = v | divided_by: 100.0
+  endif
+  assign v = v | round | abs
+  assign s = v | append: ''
+  if s.size > 3
+    assign cut = s.size | minus: 3
+    assign grouped = s | slice: cut, 3
+    assign rest = s | slice: 0, cut
+    for i in (1..6)
+      if rest.size > 2
+        assign cut = rest.size | minus: 2
+        assign pair = rest | slice: cut, 2
+        assign grouped = pair | append: ',' | append: grouped
+        assign rest = rest | slice: 0, cut
+      endif
+    endfor
+    assign s = rest | append: ',' | append: grouped
+  endif
+-%}
+₹{{ s -}}

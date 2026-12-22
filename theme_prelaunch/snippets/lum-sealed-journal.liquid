@@ -1,0 +1,12 @@
+{%- doc -%}
+  The Journal before every product is revealed: its articles name the products and doses they discuss,
+  so it opens with the full ritual.
+  @param {number} pl_full - when every product is revealed, in seconds since 1970
+{%- enddoc -%}
+<div class="pl-jr">
+  <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Journal</p>
+  <h1>The Journal opens {{ pl_full | date: '%A %-d %B' }}</h1>
+  <p>Every article names the products and the doses it talks about, so the Journal opens with the full ritual.</p>
+  {% render 'lum-count', at: pl_full, label: 'Time until the Journal opens' %}
+  <a class="pl-btn" href="{{ routes.root_url }}#waitlist">Tell me when it opens</a>
+</div>

@@ -1,0 +1,52 @@
+[
+  {
+    "created_at": "2026-12-22T06:03:09.533128Z",
+    "display_name": "Seedance 2.5",
+    "id": "9d4b1957-0cec-4a81-be03-c2ccf3d92cb6",
+    "job_type": "seedance_2_5",
+    "min_result_url": null,
+    "params": {
+      "aspect_ratio": "16:9",
+      "bitrate_mode": "standard",
+      "draft": true,
+      "draft_job_id": null,
+      "duration": 6,
+      "extension_mode": null,
+      "generate_audio": false,
+      "genre": "auto",
+      "height": 480,
+      "medias": [
+        {
+          "data": {
+            "id": "ad97192a-a922-465b-a727-e2d462474cfa",
+            "type": "media_input",
+            "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/ad97192a-a922-465b-a727-e2d462474cfa.png"
+          },
+          "role": "start_image"
+        },
+        {
+          "data": {
+            "id": "077a594c-e1cd-4f7d-9854-77182ca54160",
+            "type": "media_input",
+            "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/077a594c-e1cd-4f7d-9854-77182ca54160_resize.jpg"
+          },
+          "role": "end_image"
+        }
+      ],
+      "model": "default",
+      "multi_prompt": [],
+      "multi_shot_mode": "custom",
+      "multi_shots": false,
+      "prompt": "One continuous 6-second shot that carries straight on from the first frame. The camera is locked off on a tripod: no zoom, no pan, no cuts. It looks like real footage: soft daylight from a window on the left, fine film grain, real handmade paper, real skin, unhurried natural motion.\n\n0-2.5 s: her fingers with oxblood-red nails stay hooked over the torn edges of the hole. She pulls her hands wide apart and keeps tearing. The thick ivory paper rips slowly with stringy cotton fibres: one tear runs all the way up to the top edge of the frame and another runs all the way down to the bottom edge, until the whole sheet is torn into a left half and a right half. The crocus drawing stays on the left half and the DNA drawing on the right half.\n2.5-3.5 s: she pushes the two halves aside; they fold outward and fall out of the frame to the left and to the right, and no paper is left in the frame. Behind it is a dark oxblood plaster room, and she wears a red silk camisole.\n3.5-6 s: she takes two slow steps back and settles, standing still and looking into the lens, ending exactly on the last frame.\n\nHer face, sleek hair, gold nose stud and red drop earring stay the same throughout. No text, no floating particles, no sparkles, no glow.",
+      "prompt_language": "en",
+      "reference_elements": [],
+      "resolution": "480p",
+      "seed": 2010365292,
+      "speedramp": "auto",
+      "width": 854
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/hf_20261222_060309_9d4b1957-0cec-4a81-be03-c2ccf3d92cb6.mp4",
+    "status": "completed",
+    "thumbnail_url": "https://cdn.higgsfield.ai/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/hf_20261222_060309_9d4b1957-0cec-4a81-be03-c2ccf3d92cb6_thumbnail.webp"
+  }
+]

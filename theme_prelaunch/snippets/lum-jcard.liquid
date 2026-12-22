@@ -1,0 +1,7 @@
+{%- doc -%}
+  Journal card, as in the prototype's journal grid.
+  @param {article} article - The article
+  @example
+  {% render 'lum-jcard', article: article %}
+{%- enddoc -%}
+<a class="jcard" href="{{ article.url }}" data-tag="{{ article.tags.first | escape }}"><span class="m">{%- if article.image -%}{{ article.image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 990px) 31vw, (min-width: 750px) 50vw, 100vw', alt: '', loading: 'lazy' }}{%- endif -%}</span>{% render 'lum-jmeta', article: article %}<h3>{{ article.title | escape }}</h3><p>{{ article.excerpt | strip_html }}</p></a>

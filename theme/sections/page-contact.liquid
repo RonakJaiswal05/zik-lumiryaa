@@ -15,7 +15,7 @@
     <a class="ct-card" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><b>WhatsApp</b><span>{{ settings.care_phone }}</span><em>Order help and product advice</em></a>
   </div>
   <section id="form"><h2>Write to us</h2>
-    {%- form 'contact', class: 'ct-form', data-ajaxform: '', data-ok: 'Thank you. We reply within one working day.' -%}
+    {%- form 'contact', id: 'ct-form', class: 'ct-form', data-ajaxform: '', data-ok: 'Thank you. We reply within one working day.' -%}
       <label>Name<input name="contact[name]" required autocomplete="name"></label>
       <label>Email<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
       <label>Order number <span class="opt">(optional)</span><input name="contact[order]" placeholder="#1001"></label>

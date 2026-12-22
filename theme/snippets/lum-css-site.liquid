@@ -222,7 +222,7 @@ body.has-hero:not(.scrolled) .cnt{background:var(--ivory);color:var(--red)}
 .ft-bot{margin-top:40px;display:flex;flex-direction:column;gap:22px}
 .ft-word{width:100%;height:auto;opacity:.95}
 .ft-legal{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:rgba(246,240,230,.6)}
-.ft-legal a{text-decoration:none}
+.ft-legal a{text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
 .ft-legal a:hover{color:var(--ivory)}
 
 /* ================= SHOP ================= */
@@ -230,7 +230,7 @@ body.has-hero:not(.scrolled) .cnt{background:var(--ivory);color:var(--red)}
 .pg-h h1{font-size:clamp(48px,6vw,96px)}
 .pg-h p{color:var(--muted);max-width:52ch;margin-top:14px;font-size:17px}
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:18px}
-.crumbs a{text-decoration:none}
+.crumbs a{text-decoration:none;display:inline-block;padding:10px 2px;margin:-10px -2px}
 .crumbs a:hover{text-decoration:underline}
 .filt{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px}
 .filt label{font-size:14px;display:flex;align-items:center;gap:8px}
@@ -581,3 +581,5 @@ html,body{overflow-x:clip}
   .cmp .sec-h p::after{content:" Swipe the table to compare.";color:var(--muted)}
   .chip,.filters button,.tabs button{min-height:40px}
 }
+/* phones: the header logo link gets a 44px tall tap area without moving the logo */
+@media (max-width:820px){.hd-logo{padding-block:10px;margin-block:-10px}}

@@ -1,0 +1,37 @@
+{%- comment -%}
+  Contact us, from the prototype's contact.html, with Shopify's contact form (messages go to the store's email).
+  Shopify needs an email address to send a message, so the form asks for email; phone and WhatsApp are the cards above.
+{%- endcomment -%}
+{%- liquid
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+  assign wa = care_tel | remove: '+'
+  assign lede = page.metafields.lumiryaa.lede.value | default: 'Questions about a product, an order or your skin routine. A real person answers.'
+-%}
+<div class="pol">
+  <header class="pol-h wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Contact</p><h1>{{ page.title | default: 'Contact us' | escape }}</h1><p class="pol-lede">{{ lede | escape }}</p></header>
+  <div class="pol-body wrap"><article class="pol-art"><div class="ct-grid">
+    <a class="ct-card" href="mailto:{{ settings.care_email }}"><b>Email</b><span>{{ settings.care_email }}</span><em>Replies within one working day</em></a>
+    <a class="ct-card" href="tel:{{ care_tel }}"><b>Call</b><span>{{ settings.care_phone }}</span><em>{{ settings.care_hours | default: 'Mon to Sat, 10am to 6pm IST' }}</em></a>
+    <a class="ct-card" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><b>WhatsApp</b><span>{{ settings.care_phone }}</span><em>Order help and product advice</em></a>
+  </div>
+  <section id="form"><h2>Write to us</h2>
+    {%- form 'contact', id: 'ct-form', class: 'ct-form', data-ajaxform: '', data-ok: 'Thank you. We reply within one working day.' -%}
+      <label>Name<input name="contact[name]" required autocomplete="name"></label>
+      <label>Email<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
+      <label>Order number <span class="opt">(optional)</span><input name="contact[order]" placeholder="#1001"></label>
+      <label>Topic<select name="contact[topic]"><option>Product advice</option><option>My order</option><option>Return or refund</option><option>Wholesale or press</option><option>Something else</option></select></label>
+      <label class="full">Message<textarea name="contact[body]" rows="5" required></textarea></label>
+      <button class="btn" type="submit">Send message</button><p class="fine" data-formmsg role="status">{% if form.posted_successfully? %}Thank you. We reply within one working day.{% elsif form.errors %}Please check your name, email and message.{% endif %}</p>
+    {%- endform -%}
+  </section>
+  <section id="office"><h2>Registered office</h2><p>{{ settings.company_name | escape }}<br>{{ settings.company_address | escape | newline_to_br }}, India{% if settings.gstin != blank %}<br>GSTIN {{ settings.gstin | escape }}{% endif %}</p></section></article></div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact",
+  "settings": [
+    { "type": "paragraph", "content": "Email, phone, hours and the registered office come from the theme settings (Store details)." }
+  ]
+}
+{% endschema %}

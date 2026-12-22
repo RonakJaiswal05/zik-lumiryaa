@@ -1,0 +1,156 @@
+# LUMIRYAA: handoff (updated 22 Dec 2026, 18:00 IST, office laptop)
+
+Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
+handover (store, themes, scripts); this file is the current state of the work.
+
+## The project in one paragraph
+
+LUMIRYAA is a premium Indian skincare brand (client: Abhinn Mittal; WhatsApp group
+"LUMIRYAA x ZIK"). We (ZIK Digital) rebuilt its site as a Shopify OS 2.0 theme on
+**bbvjit-ng.myshopify.com** (IST).
+- **Live theme:** Lumiryaa 192910295318. Pushes to it hit the live site, so they need `LUM_ALLOW_LIVE=1`.
+- **Rollback:** Horizon 192563249430.
+- **Unpublished, scheduled for the launch:** Countdown 193257734422 and Pre-launch 193258455318.
+- The source of every theme change is `theme/`. The countdown and pre-launch themes are built
+  from it (`setup/build_teaser_theme.py`, `setup/build_prelaunch_theme.py`, output in
+  `theme_teaser/` and `theme_prelaunch/`).
+
+**Launch timeline** (nothing may appear before its social reveal, not even in page code):
+- 25 Dec: teaser.
+- 1 Jan 2027 00:00: site opens.
+- Fri 8 Jan 12:00: Night Cream reveal.
+- Fri 15 Jan 12:00: Cleanser, Serum and SPF reveal.
+
+## Done today (22 Dec)
+
+1. **Banner tear film live** (opening5, a model tearing through paper) on all 3 themes. Frames:
+   `website_source/seq/opening5.*`.
+2. **9:16 reel for Flow/Instagram** done with Higgsfield Seedance 2.5 (56 credits). The balance is
+   now 1336.49, **below the 1400 floor**, so no more Higgsfield spend without the user's yes.
+   - Files are in `setup/reel/`: the 720p take, a 1080x1920 upscale, the frames used and the prompt.
+   - The tear and shred are right; the ending is face-on, not the planned last-frame pose.
+3. **The four homepage product films are being remade in real 3D (Blender)** from the real packs.
+   No AI footage and no Higgsfield for these, as the user ruled. Details below. This is the main
+   open job.
+
+## Product films: where they stand
+
+Everything is in **`setup/nightcream_film/`**, and that folder is a complete render kit.
+
+**How a film is made**
+1. Blender 5.3 (Cycles) renders the real pack plus its soft shadow on a transparent background:
+   `film.py`, `packs.py`, `nc_kit.py`.
+   - Packs: the Night Cream jar is measured from the real jar. Cleanser, Serum and SPF come from
+     the client's mock-ups via `prep_packs.py`.
+   - The floor is a shadow catcher that still bounces the room colour onto the pack.
+2. `film.py ... finish` lays each frame onto a background "plate", mirrors the frames and encodes
+   the MP4s with Blender's own encoder.
+3. Plates:
+   - `assets/plates/`: the approved Codex concept frames (`refs/codex/`) with the Codex pack and
+     text removed by `plates2.py`. This is the scarlet "Codex crimson" set.
+   - `assets/plates_banner/`: the same plates graded by `banner_tone.py` to the oxblood wall
+     behind the model at the end of the banner (`refs/banner_end_frame.png`).
+   - Every film is finished on **both** sets, giving `lumiryaa_<product>_<desk|phone>.mp4` and
+     `..._banner.mp4`. Switching sets only needs `finish` re-run, never a re-render.
+4. **Decision:** the user asked which background is better. I recommended the **banner tone** and
+   the user went with it ("work harder if we can make it better"). The client still has to see it.
+   - Comparison sheets: `setup/nightcream_film/look/banner_tone_vs_crimson_desk.jpg` and `banner_tone_phone.jpg`.
+   - Suggested client message: "We matched the product backgrounds to the wall colour behind the
+     model in the banner, so the homepage flows as one shoot, and the packs stand out more."
+
+**The standard (same for all four)**
+- **Motion:** a ±30° sine sway, 8 s, 25 fps, 200 frames, seamless. Only 101 frames are unique and
+  rendered; `finish` fills in the rest.
+- **Desk** 1920x1080: box_h 0.76, box_w 0.32, centre 0.53.
+- **Phone** 1080x1920: box_h 0.35, box_w 0.55, centre 0.34.
+- Tall packs fill the box height; the jar fills its width.
+- The camera looks down 8.5°, with a 100 mm lens. The Night Cream uses `elev` 4 so only a sliver of
+  the cap top shows, as in Codex.
+- **Room colour** (since this evening, in film.py `LOOK`): set (0.031, 0.0068, 0.0062) and world
+  (0.0077, 0.0017, 0.0015). That is the banner oxblood, so no pink bounce glow on the packs.
+- **Per-product looks** are in `assets/look_<product>.json`: lights, materials and shadow, tuned by
+  agents against Codex and then re-tuned for the banner room.
+
+**Quality presets** (last argument):
+- `ultra`: 2x supersampled (4K), 512 spp, HQ denoise. This is the one for tonight.
+- `high`: the same at 256 spp, about half the time.
+- `final`, `fast`, `draft`.
+
+**Status at 18:00**
+- Round 1 (Codex match, 4 product agents + 1 plate agent): merged.
+- Round 2 (re-tune for the banner room) was running in scratchpad workspaces on the office
+  laptop, with a hard stop at 18:20:
+  - **SPF:** done and merged (`look_spf.json`).
+  - **Night, Cleanser, Serum:** still running.
+  - **Painted backdrop for `plates_banner`** (texture of the banner's canvas wall, plus an H.264
+    banding check): still running.
+  - If this file still says "still running" when you read it, those results were not merged.
+    The repo then holds round 1 for those three and the plain graded banner plates. That is still
+    a good render, just not the final polish.
+- Kit zip for other machines: `C:\Users\HP\Downloads\Lumiryaa_M5_render_kit.zip` (office laptop
+  only). The repo folder `setup/nightcream_film/` is the same kit, kept current.
+
+## Next steps
+
+1. **Tonight, home PC** (RTX 3060 Ti, Ryzen 7 7700X, 16 GB):
+   - Install Blender 5.3 if it's missing.
+   - Pause Windows Update for a week, so it can't restart the PC overnight.
+   - Then, from `setup/nightcream_film/`, run the test:
+     ```powershell
+     powershell -NoProfile -ExecutionPolicy Bypass -File .\run_on_pc.ps1 test ultra
+     ```
+     It prints `GPU back-end used: OPTIX` (stop if CPU), the s/frame, the total and the finish
+     time. Look at `out\check\*\*\comp_banner_0000.png`.
+   - Then run the films (the PC stays awake by itself):
+     ```powershell
+     Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File',"$PWD\run_on_pc.ps1",'film','ultra'
+     ```
+     Or double-click `PC test.bat`, then `PC film.bat`. Full guide: `PC_GUIDE_FOR_CLAUDE.md`.
+   - If ultra would run past the morning, use `high`.
+   - The run is resumable: run the same command again after any stop.
+   - Output: `out\site\lumiryaa_<p>_<desk|phone>[_banner].mp4` (16 files), also zipped to
+     `Desktop\lumiryaa_films.zip`.
+   - The Mac (a friend's M5 Air) is the backup: `run_on_mac.sh`, `CONTEXT_FOR_CLAUDE.md`, `PROMPT_TO_PASTE_IN_CLAUDE.txt`.
+2. **Before relying on the run,** check the test pictures for every product: one sharp pack, no
+   patch or edge around it, a soft shadow, a crisp label.
+3. **Tomorrow, putting the films on the site:**
+   - The homepage film plays each world as `vid/w_<id>.mp4`, plus `_m` for mobile, with posters
+     `img/w_<id>.webp`, all set in `theme/snippets/lum-seq.liquid`.
+     - ids: cleanser, serum, sunscreen, nightcream.
+   - Use the `_banner` MP4s. Remux them with `+faststart`, make the posters and update `lum-seq`.
+   - Fix `PROD_K` in `theme/assets/lumiryaa-film.js`: the sizes are inconsistent (night 0.36 vs
+     tubes 0.6), and the new films need one standard.
+   - **Reveal rules:** the Night Cream film may appear only from 8 Jan 12:00, the other three only
+     from 15 Jan 12:00.
+     - That includes page code: the pre-launch and countdown themes must not reference them before then.
+   - Rebuild and push the countdown and pre-launch themes, and live with `LUM_ALLOW_LIVE=1`.
+     Publish only on the user's word.
+4. Send the client the banner-tone comparison (and the reel).
+5. Older open items:
+   - delete the failed Higgsfield jobs from history;
+   - test the phone waitlist;
+   - make the theme switches for 25 Dec and 1 Jan.
+
+## How to check a look quickly (no GPU needed)
+
+```bash
+python setup/nightcream_film/tools/lookcheck_b.py --kit setup/nightcream_film --product serum --framing desk --scale 30 --tag t1
+```
+This renders a draft on the CPU and lays it on the banner plate. It writes a sheet with ours on
+top and, below, the banner frame and the Codex pack crop. `lookcheck.py` does the same against
+the Codex crimson.
+
+## Rules that stay in force
+
+- **Publishing:** never publish or switch themes without the user's explicit yes. Pushes to
+  192910295318 are live.
+- **Git:** daily work goes to `wip` only; never push main.
+- **Secrets:** no `.env`, passwords or API keys in the repo. Never enter passwords; the user signs in.
+- **Content:** no AI-made label text and no fabricated reviews.
+- **PRODUCT.md:** "Nothing that looks AI-generated. No black backgrounds behind products." No
+  product before its reveal, in page code too.
+- **Higgsfield:** price first, get a yes, keep the 1400 floor. None for the 3D films.
+- **Paid video finishes:** show a draft before paying for one.
+- Don't use the mock-up folder's `AI_Generations`.
+- Don't modify the public "Lumiryaa Homepage" artifact (8091ec2a-…).
+- Don't repeat the client's phone number anywhere.

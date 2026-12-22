@@ -1,0 +1,34 @@
+{%- doc -%}
+  Prints the launch phase and the two reveal times, as phase|night|full (seconds since 1970):
+  brand = open, no product shown yet; night = Repair & Reset revealed; full = every product.
+  Follows Theme settings > Launch. On an unpublished copy of the theme, the homepage alternates
+  ?view=brand, ?view=night and ?view=full preview each phase; the published theme ignores them.
+{%- enddoc -%}
+{%- liquid
+  assign night_s = settings.pl_night_at | default: '2027-01-08T12:00:00+05:30' | date: '%s' | plus: 0
+  if night_s < 1700000000
+    assign night_s = 1799389800
+  endif
+  assign full_s = settings.pl_full_at | default: '2027-01-15T12:00:00+05:30' | date: '%s' | plus: 0
+  if full_s < 1700000000
+    assign full_s = 1799994600
+  endif
+  assign ph = settings.pl_phase | default: 'auto'
+  if ph == 'auto'
+    assign now_s = 'now' | date: '%s' | plus: 0
+    if now_s >= full_s
+      assign ph = 'full'
+    elsif now_s >= night_s
+      assign ph = 'night'
+    else
+      assign ph = 'brand'
+    endif
+  endif
+  if template.name == 'index' and theme.role == 'unpublished'
+    case template.suffix
+      when 'brand', 'night', 'full'
+        assign ph = template.suffix
+    endcase
+  endif
+  echo ph | append: '|' | append: night_s | append: '|' | append: full_s
+-%}

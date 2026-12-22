@@ -1,0 +1,49 @@
+{%- doc -%}
+  The steps still to come, as arches that open their step card, with a countdown to the next reveal.
+  Shown on the shop, search, ingredients and product pages until every product is revealed.
+  @param {object} pl_lit - the product keys already revealed
+  @param {string} pl_phase - brand, night or full
+  @param {number} pl_night - when Repair & Reset is revealed, in seconds since 1970
+  @param {number} pl_full - when every product is revealed, in seconds since 1970
+  @param {string} [title] - the heading
+{%- enddoc -%}
+{%- liquid
+  assign keys = 'cleanser,serum,spf,night' | split: ','
+  assign next = pl_night
+  if pl_phase == 'night'
+    assign next = pl_full
+  endif
+  assign next_day = next | date: '%A %-d %B, %-l %P'
+-%}
+<section class="pl-soonw" aria-labelledby="pl-soon-h">
+  <div class="pl-soonh">
+    <div>
+      <h2 id="pl-soon-h">{{ title | default: 'Still to come' }}</h2>
+      <p>{% if pl_phase == 'night' %}Cleanse, treat and protect arrive {{ next_day }}.{% else %}The first step is revealed {{ next_day }}, the other three a week later.{% endif %} Select a step to see what is in it.</p>
+    </div>
+    {% render 'lum-count', at: next, label: 'Time until the next reveal' %}
+  </div>
+  <div class="pl-soon">
+    {%- for k in keys -%}
+      {%- unless pl_lit contains k -%}
+        {%- liquid
+          case k
+            when 'cleanser'
+              assign v = 'Step 1: Cleanse'
+            when 'serum'
+              assign v = 'Step 2: Treat'
+            when 'spf'
+              assign v = 'Step 3: Protect'
+            else
+              assign v = 'Step 4: Repair'
+          endcase
+          assign at = pl_full
+          if k == 'night'
+            assign at = pl_night
+          endif
+        -%}
+        <button class="pl-soonc" type="button" data-step="{{ k }}"><span class="pl-arch" aria-hidden="true"><img src="{{ 'pl_sil_' | append: k | append: '.webp' | asset_url }}" alt="" loading="lazy" width="{% if k == 'night' %}931{% else %}481{% endif %}" height="{% if k == 'night' %}705{% else %}1147{% endif %}"{% if k == 'night' %} class="wide"{% endif %}></span><b>{{ v }}</b><span>Revealed {{ at | date: '%-d %B' }}</span></button>
+      {%- endunless -%}
+    {%- endfor -%}
+  </div>
+</section>

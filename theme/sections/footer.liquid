@@ -73,7 +73,7 @@
 <div id="ftr">
 <footer class="ft"><div class="ft-top">
   <div class="ft-news"><p class="deva" lang="sa">॥ ज्ञान विज्ञान निखारः ॥</p><h2>{{ section.settings.news_title }}</h2><p>{{ section.settings.news_text }}</p>
-    {%- form 'customer', class: 'news', data-news: '' -%}
+    {%- form 'customer', id: 'news', class: 'news', data-news: '' -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
       <label class="vh" for="fn-email">Email</label><input id="fn-email" type="email" name="contact[email]" required placeholder="Email address" autocomplete="email" spellcheck="false"><button class="btn" type="submit">Subscribe</button>
       {%- liquid

@@ -1,0 +1,42 @@
+{%- comment -%}
+  "Which step does what": the prototype's comparison table, one column per ritual step, read from the lumiryaa.* metafields.
+{%- endcomment -%}
+{%- liquid
+  assign cols = ''
+  for i in (1..4)
+    for p in collections.all.products
+      if p.metafields.lumiryaa.step.value == i and p.metafields.lumiryaa.key.value != 'ritual'
+        assign cols = cols | append: p.handle | append: ','
+      endif
+    endfor
+  endfor
+  assign handles = cols | split: ','
+-%}
+<div class="wrap">
+  <section class="cmp" aria-labelledby="h-cmp-{{ section.id }}">
+    <div class="sec-h"><div><h2 id="h-cmp-{{ section.id }}">{{ section.settings.heading | escape }}</h2><p>{{ section.settings.text | escape }}</p></div></div>
+    <table>
+      <thead><tr><th><span class="vh">Compare</span></th>{% for h in handles %}{% assign p = all_products[h] %}<th scope="col"><a href="{{ p.url }}" style="text-decoration:none">{{ p.metafields.lumiryaa.short_name.value | escape }}</a></th>{% endfor %}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Step</th>{% for h in handles %}{% assign m = all_products[h].metafields.lumiryaa %}<td>{{ m.step.value }}, {{ m.verb.value | downcase }}</td>{% endfor %}</tr>
+        <tr><th scope="row">What it is</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.kind.value | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Key actives</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.actives.value | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Best for</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.concern.value | join: ', ' | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Size</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.size.value | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Price</th>{% for h in handles %}<td>{% render 'lum-inr', n: all_products[h].selected_or_first_available_variant.price, cents: true %}</td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </section>
+  <div style="height:96px"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Compare the steps",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Which step does what" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Every product works on its own. Used in order, each one prepares skin for the next." }
+  ],
+  "presets": [{ "name": "Compare the steps" }]
+}
+{% endschema %}

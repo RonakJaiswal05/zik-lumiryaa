@@ -186,17 +186,22 @@
   }
   document.addEventListener('input', function(e){ if (e.target.matches('[data-q]')) search(e.target.value); });
 
-  /* ---------- newsletter and waitlist: Shopify customer form, sent without leaving the page ---------- */
+  /* ---------- newsletter, waitlist and contact forms: handed to Shopify's spam check, which submits them ----------
+     Shopify rejects (HTTP 400) a customer or contact form posted without its hCaptcha token, and the token only exists
+     once its own submit has run, so these forms are never sent with fetch. Shopify brings the visitor back to the page
+     with ?customer_posted=true or ?contact_posted=true and the form's #id, where the Liquid prints the result.
+     See https://shopify.dev/docs/storefronts/themes/trust-security/captcha */
   L.sendForm = function(form){
-    var fd = new FormData(form);
-    return fetch(form.action, {method:'POST', body:fd, headers:{'Accept':'text/html'}}).then(function(r){
-      // Shopify may ask for a captcha on a new sender: hand the form over to a normal submit
-      if (/\/challenge/.test(r.url)) { form.removeAttribute('data-ajax'); form.submit(); return 'challenge'; }
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      // Shopify redirects a stored form to ?customer_posted=true / ?contact_posted=true; otherwise it re-renders with errors
-      return /(customer|contact)_posted=true/.test(r.url) ? 'ok' : 'error';
-    });
+    var C = window.Shopify && window.Shopify.captcha;
+    if (C && typeof C.protect === 'function') C.protect(form, function(){ form.submit(); });
+    else HTMLFormElement.prototype.submit.call(form);
+    // the page is about to change; if it has not after a while (a captcha puzzle was closed), let the form be used again
+    return new Promise(function(res){ setTimeout(function(){ res('challenge'); }, 8000); });
   };
+  // two customer forms can share a page (the footer and the homepage waitlist): only the one that was sent says so
+  if (/[?&]customer_posted=true/.test(location.search) && location.hash !== '#news') {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-newsmsg]'), function(m){ m.textContent = ''; });
+  }
   document.addEventListener('submit', function(e){
     var f = e.target; if (!f.matches('[data-news]')) return;
     e.preventDefault();

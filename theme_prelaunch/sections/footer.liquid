@@ -1,0 +1,140 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+    else
+      assign pl_lit = 'none' | split: ','
+  endcase
+-%}
+{%- comment -%}
+  Two footers, as in the prototype: the homepage's .foot (home.src.html) and every other page's .ft (assets/site.js footer()).
+  The newsletter is a Shopify customer form: the address becomes a customer tagged "newsletter" who accepts email marketing.
+{%- endcomment -%}
+{%- liquid
+  assign year = 'now' | date: '%Y'
+  assign company = settings.company_name | default: shop.name
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+  assign by_step = collections.all.products
+  assign u_cleanser = '/products/velvet-melt-cleanser'
+  assign u_serum = '/products/velvet-radiance-serum'
+  assign u_spf = '/products/radiance-veil-spf-50'
+  assign u_night = '/products/repair-reset-night-cream'
+  assign u_ritual = '/products/the-ritual'
+  for p in by_step
+    case p.metafields.lumiryaa.key.value
+      when 'cleanser'
+        assign u_cleanser = p.url
+      when 'serum'
+        assign u_serum = p.url
+      when 'spf'
+        assign u_spf = p.url
+      when 'night'
+        assign u_night = p.url
+      when 'ritual'
+        assign u_ritual = p.url
+    endcase
+  endfor
+-%}
+{%- capture socials -%}
+  {%- if settings.social_instagram != blank -%}<a href="{{ settings.social_instagram }}" aria-label="Lumiryaa on Instagram" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>{%- endif -%}
+  {%- if settings.social_facebook != blank -%}<a href="{{ settings.social_facebook }}" aria-label="Lumiryaa on Facebook" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a>{%- endif -%}
+  {%- if settings.social_youtube != blank -%}<a href="{{ settings.social_youtube }}" aria-label="Lumiryaa on YouTube" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>{%- endif -%}
+  {%- if settings.social_linkedin != blank -%}<a href="{{ settings.social_linkedin }}" aria-label="Lumiryaa on LinkedIn" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>{%- endif -%}
+{%- endcapture -%}
+
+{%- if template.name == 'index' -%}
+<footer class="foot" id="foot">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <img src="{{ 'lockup-ivory.webp' | asset_url }}" alt="Lumiryaa" width="1200" height="251" loading="lazy">
+      <p>{{ section.settings.home_blurb }}</p>
+      {%- if socials != blank -%}<div class="socials">{{ socials }}</div>{%- endif -%}
+    </div>
+    <div class="ft-col"><h3>Shop</h3><ul>
+      {%- if pl_lit contains 'cleanser' %}
+      <li><a href="{{ u_cleanser }}">Velvet Melt Cleanser</a></li>
+      {%- endif %}
+      {%- if pl_lit contains 'serum' %}
+      <li><a href="{{ u_serum }}">Velvet Radiance Serum</a></li>
+      {%- endif %}
+      {%- if pl_lit contains 'spf' %}
+      <li><a href="{{ u_spf }}">Radiance Veil</a></li>
+      {%- endif %}
+      {%- if pl_lit contains 'night' %}
+      <li><a href="{{ u_night }}">Repair &amp; Reset</a></li>
+      {%- endif %}
+      {%- if pl_phase == 'full' %}<li><a href="{{ u_ritual }}">The full ritual</a></li>{% endif -%}<li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+    </ul></div>
+    <div class="ft-col"><h3>Explore</h3><ul>
+      <li><a href="/pages/our-story">Our story</a></li>
+      <li><a href="/pages/founders">Founders</a></li>
+      <li><a href="/blogs/journal">Journal</a></li>
+      <li><a href="/pages/ingredients">Ingredients</a></li>
+      <li><a href="#skin">Skin, up close</a></li>
+      <li><a href="#waitlist">Waitlist</a></li>
+    </ul></div>
+    <div class="ft-col"><h3>Help</h3><ul>
+      <li><a href="/pages/shipping-policy">Shipping &amp; returns</a></li>
+      <li><a href="/pages/terms">Terms &amp; conditions</a></li>
+      <li><a href="/pages/privacy-policy">Privacy policy</a></li>
+      <li><a href="/pages/refund-policy">Refund policy</a></li>
+      <li><a href="/pages/contact">Contact us</a></li>
+      <li><a href="/pages/help">Help and FAQ</a></li>
+    </ul></div>
+  </div>
+  <div class="ft-word" aria-hidden="true"><img src="{{ 'wordmark-ivory.webp' | asset_url }}" alt="" width="2029" height="286" loading="lazy"></div>
+  <div class="ft-bottom"><span>© {{ year }} {{ company }}</span><span class="deva" lang="sa">॥ ज्ञान विज्ञान निखारः ॥</span></div>
+</footer>
+{%- else -%}
+<div id="ftr">
+<footer class="ft"><div class="ft-top">
+  <div class="ft-news"><p class="deva" lang="sa">॥ ज्ञान विज्ञान निखारः ॥</p><h2>{{ section.settings.news_title }}</h2><p>{{ section.settings.news_text }}</p>
+    {%- form 'customer', id: 'news', class: 'news', data-news: '' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <label class="vh" for="fn-email">Email</label><input id="fn-email" type="email" name="contact[email]" required placeholder="Email address" autocomplete="email" spellcheck="false"><button class="btn" type="submit">Subscribe</button>
+      {%- liquid
+        if form.posted_successfully?
+          assign news_msg = 'Subscribed. Watch your inbox for the first letter.'
+        elsif form.errors
+          assign news_msg = 'Please check the email address and try again.'
+        endif
+      -%}
+    {%- endform -%}
+    <p class="fine" data-newsmsg role="status">{{ news_msg }}</p></div>
+  <nav class="ft-cols" aria-label="Footer">
+    <div><h3>Shop</h3>
+      {%- for i in (1..4) -%}
+        {%- for p in by_step -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
+          {%- assign m = p.metafields.lumiryaa -%}
+          {%- if m.step.value == i and m.key.value != 'ritual' -%}<a href="{{ p.url }}">{{ m.short_name.value | default: p.title | escape }}</a>{%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {%- if pl_phase == 'full' %}<a href="{{ u_ritual }}">The Ritual</a>{% endif -%}<a href="{{ routes.all_products_collection_url }}">Shop all</a></div>
+    <div><h3>Lumiryaa</h3><a href="/pages/our-story">Our story</a><a href="/pages/founders">Founders</a><a href="/blogs/journal">Journal</a><a href="/pages/ingredients">Ingredients</a><a href="/pages/contact">Contact us</a><a href="{{ routes.root_url }}#waitlist">Join the waitlist</a></div>
+    <div><h3>Help</h3><a href="/pages/track-order">Track your order</a><a href="/pages/shipping-policy">Shipping</a><a href="/pages/refund-policy">Returns and refunds</a><a href="/pages/help#faq">FAQ</a><a href="{{ routes.account_url }}">Account</a></div>
+  </nav></div>
+  <div class="ft-care"><p>Care: <a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a>, <a href="tel:{{ care_tel }}">{{ settings.care_phone }}</a></p><p class="pay">{{ section.settings.pay_line }}</p></div>
+  {%- if socials != blank -%}<div class="ft-soc">{{ socials }}</div>{%- endif -%}
+  <div class="ft-bot"><img src="{{ 'wordmark-ivory.webp' | asset_url }}" alt="Lumiryaa" class="ft-word" width="2029" height="286" loading="lazy"><div class="ft-legal"><span>© {{ year }} {{ company }}</span><a href="/pages/privacy-policy">Privacy</a><a href="/pages/terms">Terms</a><a href="/pages/refund-policy">Refunds</a><a href="/pages/shipping-policy">Shipping policy</a><a href="/pages/cookie-policy">Cookies</a><a href="/pages/disclaimer">Disclaimer</a></div></div></footer>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "lum-footer",
+  "settings": [
+    { "type": "textarea", "id": "home_blurb", "label": "Homepage footer line", "default": "Rooted in wisdom. Made to shine. Four products, one ritual, every dose on the front." },
+    { "type": "text", "id": "news_title", "label": "Newsletter heading", "default": "Letters from Lumiryaa" },
+    { "type": "text", "id": "news_text", "label": "Newsletter text", "default": "New launches, restocks and how to use each step. No spam." },
+    { "type": "text", "id": "pay_line", "label": "Payment line", "default": "UPI, cards, net banking, wallets and cash on delivery" }
+  ]
+}
+{% endschema %}

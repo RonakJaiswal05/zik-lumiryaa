@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="{% if request.locale.iso_code == 'en' %}en-IN{% else %}{{ request.locale.iso_code }}{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="{% if template.name == 'index' %}#EFEBE3{% else %}#F5EDE2{% endif %}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <link rel="icon" type="image/png" href="{{ 'favicon.png' | asset_url }}">
+  {%- liquid
+    assign page_kind = template.name
+    if template.suffix != blank
+      assign page_kind = template.name | append: '.' | append: template.suffix
+    endif
+  -%}
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+    else
+      assign pl_lit = 'none' | split: ','
+  endcase
+-%}
+  {%- liquid
+    assign pl_sealed = false
+    if pl_phase != 'full'
+      if template.name == 'product'
+        unless pl_lit contains product.metafields.lumiryaa.key.value
+          assign pl_sealed = true
+        endunless
+      elsif template.name == 'article' or template.name == 'blog'
+        assign pl_sealed = true
+      endif
+    endif
+    assign pl_next = 0
+    if pl_phase == 'brand'
+      assign pl_next = pl_night
+    elsif pl_phase == 'night'
+      assign pl_next = pl_full
+    endif
+    assign pl_now = 'now' | date: '%s' | plus: 0
+    assign pl_until = pl_full | plus: 1209600
+  -%}
+  <title>
+    {%- if pl_sealed -%}{% if template.name == 'product' %}Coming soon{% else %}Journal{% endif %} | {{ shop.name }}
+    {%- elsif template.name == 'index' -%}{{ shop.name }} | {{ settings.home_title | default: 'Skinimalism. Four products, one ritual.' }}
+    {%- elsif template.name == 'cart' -%}Your bag | {{ shop.name }}
+    {%- elsif template.name == '404' -%}Page not found | {{ shop.name }}
+    {%- else -%}{{ page_title }}{% if current_page != 1 %}, page {{ current_page }}{% endif %} | {{ shop.name }}{%- endif -%}
+  </title>
+  {%- liquid
+    # Articles: Shopify's page_description falls back to the opening of the body, so prefer the SEO description, then the summary
+    assign meta_desc = page_description
+    if template.name == 'article'
+      assign meta_desc = article.metafields.global.description_tag.value | default: article.excerpt | default: page_description
+    endif
+    assign meta_desc = meta_desc | default: settings.brand_description | strip_html | strip_newlines | strip
+    if pl_sealed
+      assign meta_desc = settings.brand_description | strip_html | strip_newlines | strip
+    endif
+  -%}
+  {%- if meta_desc != blank -%}<meta name="description" content="{{ meta_desc | escape }}">{%- endif -%}
+  {%- if pl_sealed -%}<meta name="robots" content="noindex">{%- else -%}{% render 'lum-meta', meta_desc: meta_desc, pl_phase: pl_phase, pl_lit: pl_lit %}{%- endif -%}
+
+  {{ 'marcellus.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  {{ 'Aspekta-400.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  {%- if template.name == 'index' -%}
+    {{ 'poster_open4.webp' | asset_url | preload_tag: as: 'image', fetchpriority: 'high' }}
+  {%- endif -%}
+  {%- comment -%} Styles are inlined so no stylesheet request holds up the first paint (built by setup/build_inline_css.mjs from assets/*.css) {%- endcomment -%}
+  <style>
+  {%- if template.name == 'index' -%}
+    {% render 'lum-css-home' %}{% render 'lum-css-core' %}{% render 'lum-css-shopify' %}
+  {%- else -%}
+    {% render 'lum-css-core' %}{% render 'lum-css-site' %}
+    {%- if template.name == 'blog' or template.name == 'article' or template.suffix == 'founders' -%}{% render 'lum-css-journal' %}{%- endif -%}
+    {% render 'lum-css-shopify' %}
+  {%- endif -%}
+  {% render 'lum-css-prelaunch' %}
+  </style>
+
+  <script>window.LUM_PL = { phase: {{ pl_phase | json }}, lit: {{ pl_lit | json }}, next: {{ pl_next }}, night: {{ pl_night }}, full: {{ pl_full }}, fresh: {% if pl_now < pl_until %}true{% else %}false{% endif %} };</script>
+  {% render 'lum-data', pl_phase: pl_phase, pl_lit: pl_lit %}
+  {{ content_for_header }}
+</head>
+<body{% unless template.name == 'index' %} data-page="{{ page_kind | handle }}"{% endunless %} class="tpl-{{ page_kind | handle }}">
+  <a class="vh skip-link" href="#{% if template.name == 'index' %}top{% else %}main{% endif %}">Skip to content</a>
+  {% sections 'header-group' %}
+  <main id="{% if template.name == 'index' %}top{% else %}main{% endif %}"{% if template.name == 'index' %} tabindex="-1"{% endif %}>
+    {{ content_for_layout }}
+  </main>
+  {% sections 'footer-group' %}
+  {%- unless pl_phase == 'full' -%}
+    {%- assign pl_keys = 'cleanser,serum,spf,night,ritual' | split: ',' -%}
+    {%- for k in pl_keys -%}
+      {%- unless pl_lit contains k -%}
+        {%- if k == 'night' -%}{%- assign pl_at = pl_night -%}{%- else -%}{%- assign pl_at = pl_full -%}{%- endif -%}
+        {%- assign pl_day = pl_at | date: '%A %-d %B, %-l %P' -%}
+        <template id="pl-card-{{ k }}">{% render 'lum-step', k: k, day: pl_day %}<a class="pl-btn" href="{{ routes.root_url }}#waitlist" style="margin-top:20px">Tell me first</a></template>
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endunless -%}
+  <script src="{{ 'lum-site.js' | asset_url }}" defer></script>
+  <script src="{{ 'lum-prelaunch.js' | asset_url }}" defer></script>
+</body>
+</html>

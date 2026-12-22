@@ -1,0 +1,32 @@
+You are making ROUGH CONCEPT FRAMES (not final art) for a premium Indian skincare website, LUMIRYAA. Use your image generation tool. Do not write code, do not edit any other files.
+
+WHAT THIS IS
+The homepage has four product "worlds" that appear one after another after the opening film: 1 Cleanse, 2 Treat, 3 Protect, 4 Repair. The current worlds (see site_layout_desktop_now.jpg and site_layout_phone_now.jpg) are busy AI-looking scenes with cream splashing out of the jar. The client dislikes them. They will be replaced by calm, real-looking product films shot on a red set. I need still frames showing how each world will roughly look, on desktop and on a phone.
+
+THE LOOK (all eight frames share it, so the four read as one series)
+- A seamless studio sweep in the brand red (#A62825, deep crimson), tone-on-tone: red floor curving into a red wall. Red background only. No black, no props, no plants, no windows, no cream, nothing splashing, packs always closed.
+- Real studio product photography, not glossy CGI: soft key light from the left, thin rim lights behind that outline the pack, a soft warm glow on the wall behind the product falling off to darker maroon at the edges and corners, a soft contact shadow on the floor. Shallow depth of field on the wall. red_set_look_3d_proof.png shows the intended light on the Night Cream jar.
+- One product per frame, standing upright, centred, the hero. The packs must match the references exactly in shape, colour and finish:
+  1 Cleanse = Velvet Melt Cleanser, red squeeze tube standing on its cap (cleanser_pack_design.png)
+  2 Treat = Velvet Radiance Serum, matte red bottle with silver collar and white dropper bulb (serum_pack_design.png)
+  3 Protect = Radiance Veil Moisturiser + Sunscreen SPF 50, red tube standing on its cap (spf_pack_design.png)
+  4 Repair = Repair & Reset Night Cream, squat jar: matte anodised red aluminium cap, frosted deep-maroon glass base, ivory print (night_cream_real_front.jpg and night_cream_real_front2.jpg are the REAL jar; copy it faithfully)
+- Keep pack text minimal and as close to the references as you can; it is a rough concept, so small text may be approximate, but the brand name LUMIRYAA and the product name should be readable.
+
+DESKTOP FRAMES (16:9, 1920x1080)
+Match the layout of site_layout_desktop_now.jpg: a thin top bar with the LUMIRYAA wordmark at left, menu in the middle (Shop, The ritual, Ingredients, Our story, Journal), bag at right. Product centred and a little low. Bottom-left, in ivory: a small line "Step N · Verb", under it the product name in an elegant thin serif, under that the two hero ingredients in a small sans. Plenty of calm red space.
+
+PHONE FRAMES (9:16, 1080x1920, a phone screen)
+This is the fix for mobile: today the phone crops the film and cuts the pack off (see site_layout_phone_now.jpg). In the new phone frames the WHOLE pack is visible in the upper half, framed for portrait, with the red floor below it acting as the text area: "Step N · Verb", the product name in the thin serif, the ingredient line, and a small rounded "Shop" button. Thin top bar with the wordmark at left and a menu icon at right.
+
+WORDS FOR EACH WORLD
+1 "Step 1 · Cleanse" / "Velvet Melt Cleanser" / "5% Niacinamide + 2% Neem"
+2 "Step 2 · Treat" / "Velvet Radiance Serum" / "1% Cica Exosomes + 4% Kumkumadi"
+3 "Step 3 · Protect" / "Radiance Veil SPF 50" / "5% Niacinamide + 2% Amla"
+4 "Step 4 · Repair" / "Repair & Reset Night Cream" / "0.3% Retinol + 2% Saffron"
+
+OUTPUT
+Generate eight images and save them as PNG files in the folder ./out (relative to your working directory), named exactly:
+desk_1_cleanse.png, desk_2_treat.png, desk_3_protect.png, desk_4_repair.png,
+phone_1_cleanse.png, phone_2_treat.png, phone_3_protect.png, phone_4_repair.png
+If your tool saves images elsewhere, copy them into ./out with these names. When done, list the files in ./out with their pixel sizes.

@@ -1,0 +1,85 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+    else
+      assign pl_lit = 'none' | split: ','
+  endcase
+-%}
+{%- liquid
+  assign pl_order = 'Cleanse with Velvet Melt, treat with Velvet Radiance, protect with Radiance Veil in the morning, and repair with Repair & Reset at night.'
+  unless pl_phase == 'full'
+    assign pl_nd = pl_night | date: '%-d %B'
+    assign pl_fd = pl_full | date: '%-d %B'
+    assign pl_order = 'Cleanse, then treat, then protect in the morning, and repair at night. The repair step is revealed on ' | append: pl_nd | append: ', the other three on ' | append: pl_fd | append: '.'
+  endunless
+-%}
+{%- comment -%}
+  Help and FAQ, from the prototype's help.html. Delivery and returns figures come from the theme settings,
+  the questions from each product's lumiryaa.faq metafield, and the form is Shopify's contact form.
+{%- endcomment -%}
+{%- liquid
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+  assign wa = care_tel | remove: '+'
+-%}
+{%- capture free_from -%}{% render 'lum-inr', n: settings.free_ship_from %}{%- endcapture -%}
+{%- capture std -%}{% render 'lum-inr', n: settings.standard_ship %}{%- endcapture -%}
+{%- capture exp -%}{% render 'lum-inr', n: settings.express_ship %}{%- endcapture -%}
+<div class="wrap">
+  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Help</p><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.intro | escape }}</p></header>
+  <div class="help">
+    <nav aria-label="Help topics"><a href="#shipping">Delivery</a><a href="#returns">Returns</a><a href="#payments">Payments</a><a href="#faq">Using the ritual</a><a href="#contact">Contact</a></nav>
+    <div>
+      <section id="shipping">{% if section.settings.show_drafts %}<span class="draft">Draft: Lumiryaa to confirm the delivery terms</span>{% endif %}<h2>Delivery</h2>
+        <p>Standard delivery is free on orders above {{ free_from }} and {{ std }} below that. Express delivery is {{ exp }} where the courier offers it. Cash on delivery is available.</p><p>Orders ship across India. You get a tracking link by email and WhatsApp as soon as your parcel leaves us.</p></section>
+      <section id="returns">{% if section.settings.show_drafts %}<span class="draft">Draft: Lumiryaa to confirm the returns terms</span>{% endif %}<h2>Returns</h2>
+        <p>Unopened products in their original packaging can be returned within {{ settings.returns_days }} days of delivery. For hygiene reasons, opened skincare cannot be returned unless it arrived damaged or wrong.</p><p>If anything arrives damaged or wrong, write to us with your order number and a photo within 48 hours and we will replace it.</p></section>
+      <section id="payments"><h2>Payments</h2><p>Pay with UPI, credit or debit card, net banking, wallets, or cash on delivery. Card and UPI payments are handled on the payment provider's secure page; we never see or store your card details.</p></section>
+      <section id="faq"><h2>Using the ritual</h2><div class="qa" data-faq>
+        {% render 'lum-acc', title: 'In what order do I use the four steps?', body: pl_order, para: true %}
+        {%- for i in (1..4) -%}
+          {%- for p in collections.all.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
+            {%- assign m = p.metafields.lumiryaa -%}
+            {%- if m.step.value == i and m.key.value != 'ritual' -%}
+              {%- for q in m.faq.value -%}
+                {%- capture qt -%}{{ m.short_name.value }}: {{ q[0] }}{%- endcapture -%}
+                {%- assign pl_a = q[1] -%}{%- unless pl_phase == 'full' -%}{%- assign pl_a = pl_a | replace: 'Radiance Veil', 'our SPF step, revealed with the full ritual,' -%}{%- endunless -%}
+                {% render 'lum-acc', title: qt, body: pl_a, para: true %}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div></section>
+      <section id="contact"><h2>Contact</h2>
+        <div class="cards2"><a href="mailto:{{ settings.care_email }}"><span class="fine">Email</span><b>{{ settings.care_email }}</b></a><a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><span class="fine">Phone and WhatsApp</span><b>{{ settings.care_phone }}</b></a></div>
+        {%- form 'contact', id: 'help-form', data-ajaxform: '', data-ok: 'Thank you. We reply within one working day.' -%}
+          <input type="hidden" name="contact[source]" value="Help page">
+          <label class="fld">Name<input name="contact[name]" required autocomplete="name"></label>
+          <label class="fld">Email<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
+          <label class="fld full">Order number, if you have one<input name="contact[order]"></label>
+          <textarea name="contact[body]" required aria-label="Your message" placeholder="How can we help?"></textarea>
+          <button class="btn" type="submit">Send message</button>
+          <p class="fine" data-formmsg role="status" style="grid-column:1/-1">{% if form.posted_successfully? %}Thank you. We reply within one working day.{% elsif form.errors %}Please check your name, email and message.{% endif %}</p>
+        {%- endform -%}
+      </section>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Help and FAQ",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How can we help?" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Orders, delivery, returns and how to use each step. If you cannot find an answer, write to us." },
+    { "type": "checkbox", "id": "show_drafts", "label": "Show the draft notes on delivery and returns", "default": true, "info": "Turn off once Lumiryaa has confirmed the delivery and returns terms." }
+  ]
+}
+{% endschema %}

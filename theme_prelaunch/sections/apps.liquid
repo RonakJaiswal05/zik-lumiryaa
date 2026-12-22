@@ -1,0 +1,19 @@
+{%- comment -%}
+  A place for app blocks (reviews carousels, Instagram feeds, back-in-stock forms) on any page, inside the site's width.
+{%- endcomment -%}
+<div class="wrap lum-app"{% if section.settings.pad %} style="padding-block:clamp(40px,7vh,80px)"{% endif %}>
+  {%- for block in section.blocks -%}{% render block %}{%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Apps",
+  "tag": "section",
+  "class": "lum-apps",
+  "settings": [
+    { "type": "checkbox", "id": "pad", "label": "Add space above and below", "default": true }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Apps" }]
+}
+{% endschema %}

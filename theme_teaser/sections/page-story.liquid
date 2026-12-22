@@ -1,0 +1,139 @@
+{%- comment -%}
+  Our story: three generations, the law ledger, the dermatologist's desk and the formulation notebook.
+  Built by setup/build_pages.py from the approved prototype; rebuild rather than editing by hand.
+{%- endcomment -%}
+<style>
+.sth{position:relative;min-height:calc(100svh - var(--ann) - var(--hd));display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,88px);align-items:center;padding:clamp(32px,6vh,64px) 0}
+.sth .deva{color:var(--red);font-size:20px;margin-bottom:18px}
+.sth h1{font-size:clamp(54px,7.4vw,124px);line-height:.95}
+.sth p.l{font-family:var(--display);font-size:clamp(22px,2vw,30px);line-height:1.3;margin-top:24px;max-width:24ch}
+.sth figure{margin:0;position:relative}
+.sth figure img{aspect-ratio:4/5;object-fit:cover;width:100%;border-radius:2px}
+.sth figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+.tri{background:var(--lacquer);color:var(--ivory)}
+.tri-g{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-l)}
+.tri-g div{padding:32px 28px 8px 0}
+.tri-g .deva{font-size:clamp(34px,3.4vw,52px);color:var(--brass);line-height:1.2}
+.tri-g b{display:block;font-family:var(--display);font-weight:400;font-size:26px;margin:10px 0 8px}
+.tri-g p{color:rgba(246,240,230,.74);max-width:30ch}
+.tri h2{font-size:clamp(36px,4vw,60px);max-width:18ch}
+.chap .q{font-family:var(--display);font-size:clamp(22px,2vw,28px);line-height:1.35;color:var(--red);margin-top:18px;max-width:30ch}
+.pill3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,22px)}
+.pill3 div{background:var(--card);padding:28px;border-radius:2px;display:flex;flex-direction:column;gap:10px}
+.pill3 b{font-family:var(--display);font-weight:400;font-size:28px}
+.pill3 p{color:var(--muted)}
+.promise{font-family:var(--display);font-size:clamp(28px,3vw,44px);line-height:1.25;max-width:30ch}
+.film{position:relative;aspect-ratio:16/9;background:#1a0607 url({{ 'print_family.webp' | asset_url }}) center/cover;border-radius:2px;overflow:hidden;display:grid;place-items:center}
+.film::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(26,6,7,.85),rgba(26,6,7,.35))}
+.film > div{position:relative;text-align:center;color:var(--ivory);display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px}
+.film .pl{width:72px;height:72px;border-radius:50%;border:1px solid rgba(246,240,230,.6);display:grid;place-items:center}
+.film .pl::after{content:"";border-left:16px solid var(--ivory);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
+.film h3{font-size:clamp(28px,3vw,44px)}
+.film p{color:rgba(246,240,230,.75);max-width:44ch}
+.note2{max-width:760px;margin:0 auto}
+.note2 h2{font-size:clamp(40px,4.6vw,72px);font-style:italic;margin-bottom:28px}
+.note2 p{font-size:19px;line-height:1.7;margin-bottom:18px}
+.note2 em{font-family:var(--display);font-size:24px}
+.note2 .sig{font-family:var(--display);font-size:22px;color:var(--red);margin-top:28px}
+@media (max-width:900px){.sth{grid-template-columns:1fr;min-height:0}.tri-g,.pill3{grid-template-columns:1fr}}
+</style>
+  <div class="wrap">
+    <section class="sth">
+      <div>
+        <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Our story</p>
+        <p class="deva">॥ ज्ञानं विज्ञानं निखारः ॥</p>
+        <h1>Three generations of care</h1>
+        <p class="l">The skincare a family of three generations built, so you would never have to guess again.</p>
+      </div>
+      <figure><img src="{{ 'print_family.webp' | asset_url }}" width="1280" height="960" alt="The family behind Lumiryaa"><figcaption>The family behind every jar.</figcaption></figure>
+    </section>
+  </div>
+
+  <section class="sec tri" aria-labelledby="h-tri">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="h-tri">Our name, in three words</h2><p style="color:rgba(246,240,230,.7)">The line under our logo is the whole idea. Knowledge became science. Science became care.</p></div>
+      <div class="tri-g">
+        <div><span class="deva">ज्ञानं</span><b>Knowledge</b><p>Ayurveda, time-honoured and handed down, in every step.</p></div>
+        <div><span class="deva">विज्ञानं</span><b>Science</b><p>Clinical actives, chosen for a reason and set at a dose that matters.</p></div>
+        <div><span class="deva">निखारः</span><b>Radiance</b><p>Skin that looks cared for. Skin that tells your story.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <article class="chap" id="law">
+      <div class="chap-m"><img src="{{ 'print_grandfather.webp' | asset_url }}" width="840" height="1050" alt="Our grandfather" loading="lazy"></div>
+      <div><span class="n">First generation</span><h2>The law ledger</h2><h3>Our grandfather</h3>
+        <p>He gave his working life to drug and cosmetic law. To him, a claim on a pack was a promise, and a promise had to be kept.</p>
+        <p class="q">His rule still decides what we print: if it cannot be proved, it is not said.</p>
+        <p class="ph">To come from the family: his name, his years, and one story in their words.</p></div>
+    </article>
+    <article class="chap" id="clinic">
+      <div class="chap-m"><img src="{{ 'print_father.webp' | asset_url }}" width="960" height="1200" alt="Our father" loading="lazy"></div>
+      <div><span class="n">Second generation</span><h2>The dermatologist's desk</h2><h3>Our father</h3>
+        <p>He has spent decades as a dermatologist and cosmetologist, listening to skin: what it needs, what it does not, and the dose at which an ingredient begins to matter.</p>
+        <p class="q">His clinic still decides what goes into every formula, and how much.</p>
+        <p class="ph">To come from the family: his practice, and what he saw in his patients that led here.</p></div>
+    </article>
+    <article class="chap" id="notebook">
+      <div class="chap-m"><img src="{{ 'print_founders.webp' | asset_url }}" width="984" height="1230" alt="Abhinn and Vedant" loading="lazy"></div>
+      <div><span class="n">Third generation</span><h2>The formulation notebook</h2><h3>Abhinn and Vedant</h3>
+        <p>We grew up between two kinds of care: the remedies our family trusted, and the science on our father's desk. Lumiryaa is how we keep both.</p>
+        <p class="q">One Ayurvedic ingredient and one clinical active in every step, at a dose you can read on the front.</p></div>
+    </article>
+  </div>
+
+  <section class="sec result" aria-labelledby="h-res">
+    <div class="wrap">
+      <div class="sec-h"><div><p class="eyebrow" style="color:var(--brass)">What they decided</p><h2 id="h-res">Four products, decided by three generations</h2></div><a class="btn light" href="/products/the-ritual">Shop the ritual</a></div>
+      <div class="result-g">
+        <div><b>The law</b><p>Every claim on the pack can be proved.</p></div>
+        <div><b>The clinic</b><p>Every formula is set at a dose a dermatologist stands behind.</p></div>
+        <div><b>The notebook</b><p>Ancient wisdom and modern science in one ritual: cleanse, treat, protect, repair.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-h"><div><p class="eyebrow">How we work</p><h2>Three things we will not trade</h2></div></div>
+      <div class="pill3">
+        <div><b>Pure ritual</b><p>Skincare as a meaningful moment, never a chore. Four steps, decided for you.</p></div>
+        <div><b>Skin conscious</b><p>Formulas that respect skin, with every ingredient chosen for a reason.</p></div>
+        <div><b>The essence of care</b><p>Trust, responsibility and integrity, inherited from two generations and upheld by the third.</p></div>
+      </div>
+      <p class="promise" style="margin-top:clamp(48px,8vh,88px)">Our promise: to keep learning, to keep innovating, and to never compromise on care, quality or integrity.</p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="film" role="img" aria-label="Brand film placeholder"><div><span class="pl" aria-hidden="true"></span><h3>Three generations, one ritual</h3><p>The brand film: the family in their own voices, filmed at the shoot. The ledger, the clinic and the notebook.</p></div></div>
+    </div>
+  </section>
+
+  <section class="sec" style="background:var(--card)">
+    <div class="wrap">
+      <div class="note2">
+        <span class="tag" style="background:var(--paper)">Draft until the founders send their own note</span>
+        <h2>This moment is yours.</h2>
+        <p>Skincare should not feel like a second job. We built Lumiryaa so it would not: four products, decided for you, each pairing time-honoured Ayurveda with modern skin science at doses we print on the front.</p>
+        <p>Our grandfather taught us that a promise on a pack is a promise you keep. Our father taught us to listen to skin before we treat it. We are still learning from both.</p>
+        <p><em>Make it a ritual. For skin that tells your story.</em></p>
+        <p class="sig">Abhinn and Vedant, Co-Founders</p>
+        <p><a class="btn ghost" href="/pages/founders">Meet the founders</a></p>
+      </div>
+    </div>
+  </section>
+
+{% schema %}
+{
+  "name": "Our story",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The approved page design. Founders' own words and photos replace the marked drafts when they arrive."
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,109 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+    else
+      assign pl_lit = 'none' | split: ','
+  endcase
+-%}
+{%- comment -%}
+  Shop page, from the prototype's shop.html: step chips, concern filter and sort over the product cards,
+  four steps in ritual order then The Ritual. Filtering and sorting run in the page (assets/lum-shop.js);
+  without JavaScript every product is listed.
+{%- endcomment -%}
+{%- liquid
+  assign is_all = false
+  if collection.handle == 'all' or collection.handle == blank
+    assign is_all = true
+  endif
+  assign heading = collection.title
+  assign intro = collection.description
+  if is_all
+    assign heading = section.settings.heading
+    assign intro = section.settings.intro
+    unless pl_phase == 'full'
+      assign intro = 'Four steps, each pairing one Ayurvedic ingredient with one clinical active, at doses printed on the pack. Each step goes on sale the moment it is revealed.'
+    endunless
+  endif
+  assign concerns = ''
+-%}
+<div class="wrap">
+  <header class="pg-h">
+    <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {% if is_all %}Shop{% else %}<a href="{{ routes.all_products_collection_url }}">Shop</a> / {{ collection.title | escape }}{% endif %}</p>
+    <h1>{{ heading | escape }}</h1>
+    {%- if intro != blank -%}<p>{{ intro | strip_html }}</p>{%- endif -%}
+  </header>
+
+  {%- paginate collection.products by 48 -%}
+    {%- capture grid -%}
+      {%- for i in (1..4) -%}
+        {%- for p in collection.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
+          {%- assign pm = p.metafields.lumiryaa -%}
+          {%- if pm.step.value == i and pm.key.value != 'ritual' -%}
+            {%- assign pc = pm.concern.value | join: '|' -%}
+            {%- assign concerns = concerns | append: pc | append: '|' -%}
+            {%- comment -%} the first row is on screen at load: no lazy loading, and the first card's image first {%- endcomment -%}
+            {%- if i == 1 -%}
+              {% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw', eager: true, lcp: true %}
+            {%- elsif i <= 3 -%}
+              {% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw', eager: true %}
+            {%- else -%}
+              {% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw' %}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {%- for p in collection.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
+        {%- assign pm = p.metafields.lumiryaa -%}
+        {%- if pm.key.value == blank -%}
+          {% render 'lum-card', product: p, btn: true %}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for p in collection.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
+        {%- if p.metafields.lumiryaa.key.value == 'ritual' -%}{% render 'lum-card', product: p %}{%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign concern_list = concerns | split: '|' | uniq | sort_natural -%}
+
+    <div class="filt"{% unless pl_phase == 'full' %} hidden{% endunless %}>
+      <div class="chips" role="group" aria-label="Filter by step" data-filter>
+        <button class="chip" type="button" aria-pressed="true" data-f="all">All</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="cleanse">Cleanse</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="treat">Treat</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="protect">Protect</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="repair">Repair</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="set">Sets</button>
+      </div>
+      <div class="filt-r">
+        {%- if section.settings.show_concern and concern_list.size > 0 -%}
+          <label>Concern <select data-concern><option value="">All concerns</option>{% for c in concern_list %}{% if c != blank %}<option value="{{ c | escape }}">{{ c | escape }}</option>{% endif %}{% endfor %}</select></label>
+        {%- endif -%}
+        <label>Sort <select data-sort><option value="order">Ritual order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+      </div>
+    </div>
+    <h2 class="vh">Products</h2>{%- comment -%} for screen readers: the cards' h3s need an h2 above them {%- endcomment -%}
+    <div class="shop-grid" data-grid>{{ grid }}</div>
+    {%- unless pl_phase == 'full' -%}{% render 'lum-soon', pl_lit: pl_lit, pl_phase: pl_phase, pl_night: pl_night, pl_full: pl_full %}{%- endunless -%}
+    <p class="fine shop-none" data-none hidden>Nothing matches that filter. <button class="lnk" type="button" data-reset style="border:0;background:none;padding:0;cursor:pointer">Show everything</button></p>
+    {%- if paginate.pages > 1 -%}{% render 'lum-pagination', paginate: paginate %}{%- endif -%}
+  {%- endpaginate -%}
+</div>
+<script src="{{ 'lum-shop.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Shop grid",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading on Shop all", "default": "Shop the ritual" },
+    { "type": "textarea", "id": "intro", "label": "Intro on Shop all", "default": "Four steps, one Ayurvedic ingredient and one clinical active in each, at doses printed on the pack. Buy a step, or all four together and save." },
+    { "type": "checkbox", "id": "show_concern", "label": "Show the concern filter", "default": true }
+  ]
+}
+{% endschema %}

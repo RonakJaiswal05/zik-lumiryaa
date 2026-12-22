@@ -1,0 +1,26 @@
+LUMIRYAA render kit: the four homepage product films
+(Night Cream, Velvet Melt Cleanser, Velvet Radiance Serum, Radiance Veil SPF 50)
+
+The easy way, with Claude:
+  Open the Claude desktop app, go to the Code tab, pick this folder, and paste
+  the text in PROMPT_TO_PASTE_IN_CLAUDE.txt. Claude does the rest and tells you
+  what to send back.
+
+By hand:
+1. Install Blender 5.3 for macOS (Apple Silicon) from https://www.blender.org/download/
+   and drag it into Applications. Open it once, then quit it.
+2. Plug the Mac into its charger, keep the lid open, close heavy apps.
+3. Open Terminal, type   cd   and a space, drag this folder into the window, and press Return.
+4. Test (about 5-15 minutes):        bash run_on_mac.sh test
+   Send back ~/Desktop/lumiryaa_test_out.zip and wait for the go.
+5. The films (a few hours):          bash run_on_mac.sh film
+   (or, if time is short:            bash run_on_mac.sh film fast)
+   Night Cream renders first. After each product its two videos are made and the
+   zip on the Desktop is updated, so you can send what is finished at any time.
+   If it stops, run the same command again: it carries on where it stopped.
+6. Send back ~/Desktop/lumiryaa_film_out.zip (the finished videos).
+
+Nothing is uploaded anywhere, and nothing keeps running afterwards.
+
+ON A WINDOWS PC WITH AN NVIDIA CARD (faster, best quality): see PC_GUIDE_FOR_CLAUDE.md,
+or double-click "PC test.bat", then "PC film.bat".

@@ -1,0 +1,33 @@
+[
+  {
+    "created_at": "2026-12-18T10:14:07.478335Z",
+    "display_name": "Nano Banana 3",
+    "id": "3246703b-638a-4440-85b7-cdb6f169f3b8",
+    "job_type": "nano_banana_3",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/hf_20261218_101407_3246703b-638a-4440-85b7-cdb6f169f3b8_min.ba943e16fafdc5b51e2150156ef7e2df99e321acdbcd3e56a5e2ca5a3a327cd3.webp",
+    "params": {
+      "aspect_ratio": "16:9",
+      "background": "auto",
+      "batch_size": 4,
+      "height": 1530,
+      "medias": [
+        {
+          "data": {
+            "id": "6b1edada-4076-4266-95cc-6ecf9ecd2aea",
+            "type": "media_input",
+            "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/6b1edada-4076-4266-95cc-6ecf9ecd2aea.png"
+          },
+          "role": "image"
+        }
+      ],
+      "output_format": "png",
+      "prompt": "A real photograph, 16:9. One large sheet of thick handmade cotton-rag paper, warm ivory, hangs taut and fills the whole frame edge to edge, 85 cm in front of the camera. The paper is not new: soft creases, a few faint foxing spots, a gentle wave across the sheet, cotton fibres visible in its surface. A tall window on the left throws soft daylight across the front of the sheet at a low angle, so its grain, creases and waves show as fine highlights and shadows, and the sheet falls slightly darker toward the right.\n\nA hole has been torn through the sheet. Its centre sits 42% from the left edge and 47% from the top; it is about 30% of the frame wide and 55% of the frame tall, ragged and irregular, following the grain of the paper. The torn edge is thick and feathered with loose white cotton fibres; three or four flaps curl back toward the camera and cast small soft shadows on the sheet. The left rim of the hole catches the window light; the right rim is in shadow.\n\nThrough the hole, 10-15 cm behind the paper, is the woman in the attached image. Keep her face exactly: the same bone structure, eyes, brows, nose, lips, skin tone, makeup, sleek centre-parted hair and tiny gold nose stud. Her face fills the hole: the torn edge crops across her forehead and just below her chin. She looks straight into the lens, calm, composed and unsmiling. Because she is behind the paper, she is darker than the sheet: daylight reaches the left side of her face, the right side falls into soft shadow, and the torn edge casts a ragged shadow across her cheek. Behind her the room is deep red-brown, close to black. Her hands are not visible.\n\nHer skin is real and unretouched: visible pores, fine facial hair catching the light, a soft natural sheen.\n\nFull-frame camera, 50mm lens at f/4, focus on her eyes, the paper's surface slightly softer. Natural colour, fine grain, deep shadows, soft highlight roll-off.\n\nThe paper is completely blank: no drawings, marks or writing anywhere. The right third of the frame is plain paper.\n\nNO: text, letters, logo, watermark, border, frame, sparkles, glow, halo, lens flare, plastic or airbrushed skin, hands or fingers, flat even lighting, a cut-out or pasted-in look, flakes or particles in the air, CGI-looking paper.",
+      "reference_elements": [],
+      "resolution": "2k",
+      "thinking_level": "high",
+      "width": 2720
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/hf_20261218_101407_3246703b-638a-4440-85b7-cdb6f169f3b8.6590e6d9319ae3cc3e7f76d007fd35b173952226af8fde919176b5ef4705b5a1.png",
+    "status": "completed"
+  }
+]

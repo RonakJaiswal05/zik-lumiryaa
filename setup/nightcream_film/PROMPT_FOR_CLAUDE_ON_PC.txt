@@ -1,0 +1,25 @@
+I have a folder called "Lumiryaa M5 render kit" (unzipped from Lumiryaa_M5_render_kit.zip). It renders four product films for my studio's client with Blender on this PC's NVIDIA RTX 3060 Ti. It runs overnight and I want the highest quality.
+
+Please:
+
+1. Find the folder and read PC_GUIDE_FOR_CLAUDE.md in it completely before running anything. Follow it exactly and don't edit any kit file.
+
+2. Check the PC as step 1 of the guide says: GPU and driver, CPU, RAM, free disk, and whether Blender 5.x is installed. Ask me before installing Blender 5.3 if it's missing. Remind me to pause Windows Update for a week and to plug in.
+
+3. Run the test as step 2 says:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\run_on_pc.ps1 test ultra
+   Then:
+   - check that the GPU back-end is OPTIX or CUDA (stop if CPU) and that the FRAMING lines are right;
+   - open and really look at the comp_*.png pictures (crimson set and banner-coloured set), product by product, against the list in the guide.
+
+4. Tell me in plain words:
+   - pass or fail for each product;
+   - the seconds per frame;
+   - the estimated total time and the clock time the films would finish for ultra;
+   - which quality you recommend for an overnight run.
+
+5. Wait for my go. Then start the films as step 3 says, in their own window, so they keep running overnight. Check the first few frames, and tell me the expected finish time.
+
+6. When I come back (or when it's done): check the result as the guide says, and tell me where the 16 MP4s are (out\site\ and Desktop\lumiryaa_films.zip).
+
+If anything fails, don't change code: show me the command, the last 40 lines of the log and the PC details.

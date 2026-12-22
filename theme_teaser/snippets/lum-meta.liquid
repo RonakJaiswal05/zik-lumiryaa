@@ -1,0 +1,292 @@
+{%- comment -%}
+  Social cards and structured data for search engines and AI answer engines.
+  Every page carries the brand (Organization) and the site (WebSite); each template adds what it is about:
+  Product (offers, delivery cost, returns, actives, FAQ), CollectionPage + ItemList, Blog, Article, WebPage,
+  and FAQPage on the help page. Breadcrumbs everywhere below the homepage. No ratings until real reviews exist.
+  Facts come from theme settings and product metafields, so the markup always matches what the page shows.
+{%- endcomment -%}
+{%- liquid
+  assign og_type = 'website'
+  assign og_title = page_title
+  if template.name == 'index'
+    assign og_title = shop.name | append: ' | ' | append: settings.home_title
+  endif
+  assign og_desc = meta_desc | default: page_description | default: shop.description | default: settings.brand_description
+  if page_image
+    assign og_img = page_image | image_url: width: 1200
+  elsif settings.share_image
+    assign og_img = settings.share_image | image_url: width: 1200
+  else
+    assign og_img = 'ritual_wide.webp' | asset_url
+  endif
+  if template.name == 'product'
+    assign og_type = 'product'
+  elsif template.name == 'article'
+    assign og_type = 'article'
+  endif
+  assign logo = 'lockup-red.webp' | asset_url
+  assign site = request.origin | append: routes.root_url | remove_last: '/'
+  assign org_id = site | append: '/#organization'
+  assign web_id = site | append: '/#website'
+  assign here = request.origin | append: request.path
+  assign cur = cart.currency.iso_code
+  assign free_from = settings.free_ship_from | times: 100
+  assign refund_url = routes.root_url | append: '/pages/refund-policy' | replace: '//', '/' | prepend: request.origin
+-%}
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ og_title | escape }}">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:description" content="{{ og_desc | escape }}">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="https:{{ og_img | remove_first: 'https:' }}">
+<meta property="og:image:secure_url" content="https:{{ og_img | remove_first: 'https:' }}">
+{%- if template.name == 'product' -%}
+<meta property="product:price:amount" content="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
+<meta property="product:price:currency" content="{{ cur }}">
+<meta property="product:brand" content="{{ product.vendor | default: shop.name | escape }}">
+<meta property="product:availability" content="{% if product.available %}in stock{% else %}out of stock{% endif %}">
+{%- elsif template.name == 'article' -%}
+<meta property="article:published_time" content="{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' }}">
+<meta property="article:modified_time" content="{{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' }}">
+{%- for t in article.tags -%}<meta property="article:tag" content="{{ t | escape }}">{%- endfor -%}
+{%- endif -%}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title | escape }}">
+<meta name="twitter:description" content="{{ og_desc | escape }}">
+<meta name="twitter:image" content="https:{{ og_img | remove_first: 'https:' }}">
+<meta name="geo.region" content="IN">
+{%- if settings.google_verification != blank -%}<meta name="google-site-verification" content="{{ settings.google_verification | escape }}">{%- endif -%}
+{%- if settings.bing_verification != blank -%}<meta name="msvalidate.01" content="{{ settings.bing_verification | escape }}">{%- endif -%}
+
+{%- unless template.name == 'password' or template.name == 'gift_card' -%}
+{%- capture same_as -%}{% if settings.social_instagram != blank %}{{ settings.social_instagram | json }},{% endif %}{% if settings.social_facebook != blank %}{{ settings.social_facebook | json }},{% endif %}{% if settings.social_youtube != blank %}{{ settings.social_youtube | json }},{% endif %}{% if settings.social_linkedin != blank %}{{ settings.social_linkedin | json }},{% endif %}{%- endcapture -%}
+{%- capture founders -%}{%- assign fs = settings.founder_names | split: ',' -%}{%- for f in fs -%}{%- assign fn = f | strip -%}{%- if fn != blank -%}{ "@type": "Person", "name": {{ fn | json }} },{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- capture returns -%}{ "@type": "MerchantReturnPolicy", "applicableCountry": "IN", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": {{ settings.returns_days | default: 7 }}, "returnMethod": "https://schema.org/ReturnByMail", "returnFees": "https://schema.org/FreeReturn", "merchantReturnLink": {{ refund_url | json }} }{%- endcapture -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ org_id | json }},
+      "name": {{ shop.name | json }},
+      "legalName": {{ settings.company_name | json }},
+      "url": {{ site | json }},
+      "logo": { "@type": "ImageObject", "url": {{ 'https:' | append: logo | json }} },
+      "description": {{ settings.brand_description | json }},
+      "slogan": {{ settings.home_title | json }},
+      "areaServed": { "@type": "Country", "name": "India" },
+      "knowsAbout": ["Ayurvedic skincare", "Niacinamide", "Retinol", "Kumkumadi", "Cica", "Sunscreen", "Skincare routine"],
+      {%- if founders != blank %}
+      "founder": [{{ founders | remove_last: ',' }}],
+      {%- endif %}
+      {%- if settings.company_address != blank %}
+      "address": { "@type": "PostalAddress", "streetAddress": {{ settings.company_street | default: settings.company_address | json }}, "addressLocality": {{ settings.company_city | json }}, "addressRegion": {{ settings.company_region | json }}, "postalCode": {{ settings.company_postcode | json }}, "addressCountry": "IN" },
+      {%- endif %}
+      {%- if settings.gstin != blank %}
+      "taxID": {{ settings.gstin | json }},
+      {%- endif %}
+      "email": {{ settings.care_email | json }},
+      "telephone": {{ settings.care_phone | json }},
+      "contactPoint": { "@type": "ContactPoint", "contactType": "customer service", "email": {{ settings.care_email | json }}, "telephone": {{ settings.care_phone | json }}, "areaServed": "IN", "availableLanguage": ["en", "hi"] }
+      {%- if same_as != blank -%}, "sameAs": [{{ same_as | remove_last: ',' }}]{%- endif %}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ web_id | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ site | json }},
+      "inLanguage": "en-IN",
+      "publisher": { "@id": {{ org_id | json }} }
+    }
+
+{%- case template.name -%}
+{%- when 'product' -%}
+  {%- liquid
+    assign v = product.selected_or_first_available_variant
+    assign m = product.metafields.lumiryaa
+    assign ship = settings.standard_ship | times: 100
+    if v.price >= free_from
+      assign ship = 0
+    endif
+  -%}
+    ,{
+      "@type": "Product",
+      "@id": {{ request.origin | append: product.url | append: '#product' | json }},
+      "name": {{ product.title | json }},
+      "url": {{ request.origin | append: product.url | json }},
+      "description": {{ product.description | strip_html | strip_newlines | truncate: 600 | json }},
+      {%- if product.featured_image %}
+      "image": [{% for img in product.images limit: 4 %}{{ img | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+      {%- endif %}
+      {%- if v.sku != blank %}
+      "sku": {{ v.sku | json }},
+      {%- endif %}
+      {%- if v.barcode != blank %}
+      "gtin": {{ v.barcode | json }},
+      {%- endif %}
+      {%- if product.type != blank %}
+      "category": {{ product.type | json }},
+      {%- endif %}
+      "brand": { "@type": "Brand", "name": {{ product.vendor | default: shop.name | json }} },
+      "manufacturer": { "@id": {{ org_id | json }} },
+      {%- if m.size.value != blank %}
+      "size": {{ m.size.value | json }},
+      {%- endif %}
+      "additionalProperty": [
+        {%- if m.ayurveda_active.value != blank -%}{ "@type": "PropertyValue", "name": "Ayurvedic active", "value": {{ m.ayurveda_active.value | json }} },{%- endif -%}
+        {%- if m.clinical_active.value != blank -%}{ "@type": "PropertyValue", "name": "Clinical active", "value": {{ m.clinical_active.value | json }} },{%- endif -%}
+        {%- if m.step.value != blank -%}{ "@type": "PropertyValue", "name": "Ritual step", "value": {{ m.step.value | append: ' of 4: ' | append: m.verb.value | json }} },{%- endif -%}
+        { "@type": "PropertyValue", "name": "Prices", "value": "Inclusive of GST" }
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": {{ request.origin | append: v.url | json }},
+        "priceCurrency": {{ cur | json }},
+        "price": {{ v.price | divided_by: 100.0 | json }},
+        {%- if v.compare_at_price > v.price %}
+        "priceSpecification": { "@type": "UnitPriceSpecification", "priceType": "https://schema.org/StrikethroughPrice", "price": {{ v.compare_at_price | divided_by: 100.0 | json }}, "priceCurrency": {{ cur | json }} },
+        {%- endif %}
+        "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}",
+        "itemCondition": "https://schema.org/NewCondition",
+        "seller": { "@id": {{ org_id | json }} },
+        "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": {{ ship | divided_by: 100.0 | json }}, "currency": {{ cur | json }} }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "IN" } },
+        "hasMerchantReturnPolicy": {{ returns }}
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json }} },
+        { "@type": "ListItem", "position": 2, "name": "Shop", "item": {{ request.origin | append: routes.all_products_collection_url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ product.title | json }}, "item": {{ request.origin | append: product.url | json }} }
+      ]
+    }
+    {%- if m.faq.value.size > 0 -%}
+    ,{
+      "@type": "FAQPage",
+      "@id": {{ request.origin | append: product.url | append: '#faq' | json }},
+      "about": { "@id": {{ request.origin | append: product.url | append: '#product' | json }} },
+      "mainEntity": [
+        {%- for q in m.faq.value -%}{ "@type": "Question", "name": {{ q[0] | strip_html | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ q[1] | strip_html | json }} } }{% unless forloop.last %},{% endunless %}{%- endfor -%}
+      ]
+    }
+    {%- endif -%}
+
+{%- when 'collection' -%}
+    ,{
+      "@type": "CollectionPage",
+      "@id": {{ request.origin | append: collection.url | json }},
+      "url": {{ request.origin | append: collection.url | json }},
+      "name": {{ collection.title | json }},
+      "isPartOf": { "@id": {{ web_id | json }} },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": {{ collection.products.size }},
+        "itemListElement": [
+          {%- for p in collection.products -%}{ "@type": "ListItem", "position": {{ forloop.index }}, "url": {{ request.origin | append: p.url | json }}, "name": {{ p.title | json }} }{% unless forloop.last %},{% endunless %}{%- endfor -%}
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json }} },
+        { "@type": "ListItem", "position": 2, "name": {{ collection.title | json }}, "item": {{ request.origin | append: collection.url | json }} }
+      ]
+    }
+
+{%- when 'blog' -%}
+    ,{
+      "@type": "Blog",
+      "@id": {{ request.origin | append: blog.url | json }},
+      "name": {{ blog.title | json }},
+      "url": {{ request.origin | append: blog.url | json }},
+      "inLanguage": "en-IN",
+      "publisher": { "@id": {{ org_id | json }} },
+      "blogPost": [
+        {%- for a in blog.articles limit: 20 -%}{ "@type": "BlogPosting", "headline": {{ a.title | json }}, "url": {{ request.origin | append: a.url | json }}, "datePublished": {{ a.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }} }{% unless forloop.last %},{% endunless %}{%- endfor -%}
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json }} },
+        { "@type": "ListItem", "position": 2, "name": {{ blog.title | json }}, "item": {{ request.origin | append: blog.url | json }} }
+      ]
+    }
+
+{%- when 'article' -%}
+  {%- assign ap = article.metafields.lumiryaa.product.value -%}
+    ,{
+      "@type": "BlogPosting",
+      "@id": {{ request.origin | append: article.url | append: '#article' | json }},
+      "headline": {{ article.title | json }},
+      "description": {{ og_desc | strip_html | strip_newlines | truncate: 300 | json }},
+      {%- if article.image %}
+      "image": { "@type": "ImageObject", "url": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}, "caption": {{ article.image.alt | json }} },
+      {%- endif %}
+      "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "inLanguage": "en-IN",
+      "author": { "@type": "Organization", "name": {{ article.author | default: shop.name | json }}, "url": {{ site | json }}, "parentOrganization": { "@id": {{ org_id | json }} } },
+      "publisher": { "@id": {{ org_id | json }} },
+      "isPartOf": { "@type": "Blog", "@id": {{ request.origin | append: blog.url | json }}, "name": {{ blog.title | json }} },
+      "mainEntityOfPage": {{ request.origin | append: article.url | json }}
+      {%- if article.metafields.lumiryaa.read_time.value -%}, "timeRequired": "PT{{ article.metafields.lumiryaa.read_time.value }}M"{%- endif -%}
+      {%- if ap -%}, "about": { "@type": "Product", "name": {{ ap.title | json }}, "url": {{ request.origin | append: ap.url | json }} }{%- endif -%}
+      {%- if article.tags.size > 0 -%}, "keywords": {{ article.tags | join: ', ' | json }}, "articleSection": {{ article.tags.first | json }}{%- endif %}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json }} },
+        { "@type": "ListItem", "position": 2, "name": {{ blog.title | json }}, "item": {{ request.origin | append: blog.url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ article.title | json }}, "item": {{ request.origin | append: article.url | json }} }
+      ]
+    }
+
+{%- when 'page' -%}
+  {%- liquid
+    assign page_type = 'WebPage'
+    case template.suffix
+      when 'story', 'founders'
+        assign page_type = 'AboutPage'
+      when 'contact'
+        assign page_type = 'ContactPage'
+      when 'faq'
+        assign page_type = 'FAQPage'
+    endcase
+  -%}
+    ,{
+      "@type": {{ page_type | json }},
+      "@id": {{ here | json }},
+      "url": {{ here | json }},
+      "name": {{ page.title | json }},
+      {%- if page_description %}
+      "description": {{ page_description | json }},
+      {%- endif %}
+      "inLanguage": "en-IN",
+      "isPartOf": { "@id": {{ web_id | json }} },
+      "about": { "@id": {{ org_id | json }} },
+      "datePublished": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+      {%- if page_type == 'FAQPage' -%}
+      , "mainEntity": [
+        {%- assign first_q = true -%}
+        {%- for i in (1..4) -%}{%- for p in collections.all.products -%}{%- if p.metafields.lumiryaa.step.value == i -%}{%- for q in p.metafields.lumiryaa.faq.value -%}{% unless first_q %},{% endunless %}{ "@type": "Question", "name": {{ q[0] | strip_html | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ q[1] | strip_html | json }} } }{%- assign first_q = false -%}{%- endfor -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+      ]
+      {%- endif %}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json }} },
+        { "@type": "ListItem", "position": 2, "name": {{ page.title | json }}, "item": {{ here | json }} }
+      ]
+    }
+{%- endcase %}
+  ]
+}
+</script>
+{%- endunless -%}

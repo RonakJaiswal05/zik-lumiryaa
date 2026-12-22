@@ -1,0 +1,58 @@
+{
+  "created_at": "2026-12-18T10:51:48.253015Z",
+  "display_name": "Seedance 2.5",
+  "id": "b1408fa5-4e16-40b5-8199-53d9bbf21ac3",
+  "job_type": "seedance_2_5",
+  "min_result_url": null,
+  "params": {
+    "aspect_ratio": "16:9",
+    "bitrate_mode": "standard",
+    "draft": true,
+    "draft_job_id": null,
+    "duration": 8,
+    "extension_mode": null,
+    "generate_audio": false,
+    "genre": "auto",
+    "height": 480,
+    "medias": [
+      {
+        "data": {
+          "id": "bcebd803-7d28-4fc9-8512-ba867237b7fd",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/bcebd803-7d28-4fc9-8512-ba867237b7fd_resize.jpg"
+        },
+        "role": "start_image"
+      },
+      {
+        "data": {
+          "id": "b6d54976-f622-47ce-b7eb-64da3398e6f0",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/b6d54976-f622-47ce-b7eb-64da3398e6f0_resize.jpg"
+        },
+        "role": "end_image"
+      },
+      {
+        "data": {
+          "id": "9581ba51-6662-4af0-8508-06b31b958c46",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/9581ba51-6662-4af0-8508-06b31b958c46_resize.jpg"
+        },
+        "role": "image"
+      }
+    ],
+    "model": "default",
+    "multi_prompt": [],
+    "multi_shot_mode": "custom",
+    "multi_shots": false,
+    "prompt": "One continuous 8-second shot. The camera is locked off on a tripod: no zoom, no pan, no cuts. It looks like real footage: soft daylight from a window on the left, fine film grain, real paper, real skin, unhurried natural motion.\n\n0-1.5 s: the sheet of ivory handmade paper hangs still and fills the frame, with the red crocus and DNA drawings inked into it. Only the light shifts a little.\n1.5-2.5 s: behind the paper, left of centre, two fingertips with oxblood-red nails press into it; the paper bulges, splits and the fingers push through.\n2.5-4 s: her hands grip the torn edges and pull them apart. The thick paper rips slowly with stringy cotton fibres and the flaps curl back, opening the hole shown in the reference image, and her face appears in it, looking into the lens.\n4-5 s: she holds still, calm, eyes on the lens, exactly as in the reference image.\n5-6.5 s: she lets go. The whole sheet comes loose from the top and drops straight down out of the frame in one piece, the drawings going with it, revealing her in a dark oxblood plaster room, wearing a red silk camisole.\n6.5-8 s: she takes two slow steps back and settles, ending exactly on the last frame.\n\nHer face, sleek hair, gold nose stud and red drop earring stay the same throughout. No text, no floating particles, no sparkles, no glow.",
+    "prompt_language": "en",
+    "reference_elements": [],
+    "resolution": "480p",
+    "seed": 2050980179,
+    "speedramp": "auto",
+    "width": 854
+  },
+  "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/hf_20261218_105148_b1408fa5-4e16-40b5-8199-53d9bbf21ac3.mp4",
+  "status": "completed",
+  "thumbnail_url": "https://cdn.higgsfield.ai/user_38F0bAXUNMN6i2bjhibRTQ0T0uv/hf_20261218_105148_b1408fa5-4e16-40b5-8199-53d9bbf21ac3_thumbnail.webp"
+}

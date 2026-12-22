@@ -1,0 +1,5 @@
+{"look": {"key": 0.46, "key_az": -74.0, "key_el": 28.0, "key_size": [0.26, 0.32], "strip": 0.15, "rim": 0.12, "top": 0.06, "fill": 0.06, "floor": 0.25,
+          "floor_az": -66.0, "floor_el": 58.0, "floor_dist": 0.40, "floor_size": [0.18, 0.18], "shadow_fill": 0.45,
+          "collar_card": 4.5, "card_az": -55.0, "card_el": 10.0, "card_dist": 0.22, "card_size": [0.30, 0.40],
+          "collar_card2": 0.6, "card2_az": 115.0},
+ "pack": {"body": [0.28, 0.032, 0.039], "body_spec": 0.12, "collar_rough": 0.08, "bulb": [0.50, 0.51, 0.49], "bulb_rough": 0.7}}

@@ -1,0 +1,108 @@
+/* Shopify-only additions to the prototype styles: skip link, image sizing, Shopify policy pages,
+   rich text from the editor, form errors, pagination and the challenge page. Loaded after the prototype CSS. */
+
+/* skip link: hidden until focused (the homepage does not load lum-site.css, so .vh is repeated here) */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link:focus,.skip-link:focus-visible{position:fixed!important;left:16px;top:12px;width:auto;height:auto;clip:auto;overflow:visible;z-index:200;
+  padding:10px 16px;background:var(--red,#A62825);color:var(--ivory,#F6F0E6);font:500 14px/1.2 var(--body,'Aspekta',sans-serif);text-decoration:none;border-radius:2px;outline:2px solid var(--brass,#C79E58);outline-offset:2px}
+
+/* width/height attributes reserve space while images load; the prototype's CSS still decides the size */
+:where(img[width][height]){width:auto;height:auto}
+
+/* Shopify wraps every section in a div: keep it out of layouts */
+.shopify-section.lum-header,.shopify-section.lum-footer{display:contents}
+
+/* footer social icons on inner pages (only when the accounts are set in theme settings) */
+.ft-soc{max-width:var(--max);margin:22px auto 0;padding:0 var(--g);display:flex;gap:10px}
+.ft-soc a{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(246,240,230,.22);border-radius:50%;color:var(--ivory)}
+.ft-soc a:hover{border-color:var(--brass);color:var(--brass)}
+.ft-soc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Shopify's own policy pages (/policies/...) get the prototype's policy look */
+.shopify-policy__container{max-width:calc(72ch + 2 * var(--g,24px))!important;margin:0 auto!important;padding:clamp(40px,7vh,80px) var(--g,24px) clamp(64px,10vh,120px)!important}
+.shopify-policy__title h1{font-family:var(--display);font-weight:400;font-size:clamp(42px,5.4vw,84px);line-height:1;margin:0 0 28px;text-align:left}
+.shopify-policy__body h2,.shopify-policy__body h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.2vw,32px);margin:28px 0 12px;padding-top:28px;border-top:1px solid var(--line)}
+.shopify-policy__body p,.shopify-policy__body li{color:#3E2A24;line-height:1.7}
+.shopify-policy__body a{color:var(--red)}
+
+/* text written in the Shopify editor (pages, articles, product descriptions) */
+.rte > :first-child{margin-top:0}
+.rte img{max-width:100%;height:auto}
+.rte table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15px}
+.rte th,.rte td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+.rte th{font-weight:500;background:var(--card)}
+
+/* form messages */
+.form-msg{font-size:14px;margin:10px 0 0}
+.form-msg.err{color:var(--red)}
+.form-msg.ok{color:#2F5D3A}
+.errors ul{margin:0;padding-left:18px}
+
+/* pagination (journal, search) */
+.lum-pag{display:flex;justify-content:center;align-items:center;gap:8px;margin:40px 0 0;font-size:14px}
+.lum-pag a,.lum-pag span{min-width:40px;height:40px;display:grid;place-items:center;padding:0 12px;border:1px solid var(--line);border-radius:20px;text-decoration:none;color:var(--ink)}
+.lum-pag [aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lum-pag a:hover{border-color:var(--red);color:var(--red)}
+
+/* Shopify's spam check page */
+.shopify-challenge__container{max-width:520px;margin:80px auto;padding:0 var(--g,24px);text-align:center}
+.shopify-challenge__container .btn,.shopify-challenge__button{margin-top:20px}
+
+/* shop: the concern filter sits beside sort (the brief asks for step and concern filters) */
+.filt-r{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.shop-none{margin:8px 0 0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important}
+}
+
+/* search results, plain pages, collections list */
+.sr-f{display:flex;gap:8px;max-width:640px;margin-top:22px}
+.sr-f input{flex:1;min-width:0;height:52px;border:1px solid var(--line);background:var(--paper);padding:0 16px;border-radius:2px;font:inherit;color:var(--ink)}
+.sr-f input:focus-visible{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:2px}
+.sr-grid{margin-bottom:40px}
+.sr-o{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:860px}
+.sr-o li{border-bottom:1px solid var(--line)}
+.sr-o a{display:grid;gap:6px;padding:20px 0;text-decoration:none;color:inherit}
+.sr-o .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.sr-o b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.2}
+.sr-o a span:last-child:not(.k){color:var(--muted);font-size:15px}
+.sr-o a:hover b{text-decoration:underline;text-underline-offset:4px}
+.pg-body{max-width:72ch;font-size:17px;line-height:1.65}
+@media (max-width:599px){.sr-f{flex-direction:column}.sr-f input{flex:none}}
+/* Journal cards on product pages (the same card as the Journal; lum-journal.css only loads on Journal pages) */
+.p-reads .jgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3vw,48px) clamp(16px,2vw,32px)}
+.p-reads .jcard{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:12px}
+.p-reads .jcard .m{display:block;overflow:hidden;border-radius:2px;background:var(--card)}
+.p-reads .jcard img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s var(--ease)}
+.p-reads .jcard:hover img{transform:scale(1.03)}
+.p-reads .jcard h3{font-size:clamp(24px,2vw,30px);line-height:1.12}
+.p-reads .jcard p{color:var(--muted);font-size:15px}
+.p-reads .jmeta{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.p-reads .jmeta .k{color:var(--red);font-weight:500}
+@media (max-width:900px){.p-reads .jgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.p-reads .jgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.p-reads .jcard img{transition:none}.p-reads .jcard:hover img{transform:none}}
+/* stacked newsletter forms: flex:1 in a column would collapse the 52px field to its text height */
+@media (max-width:760px){.news input{flex:none}}
+/* the design's last Journal row runs straight into the footer; give it the same room the Journal page has */
+.art-more{padding-bottom:96px}
+@media (max-width:760px){.art-more{padding-bottom:64px}}
+/* 3D view poster: the first frame, in the canvas's exact box, until the canvas draws */
+.stage > .spin-poster{object-fit:contain;padding:6%;transition:none}
+.stage > canvas.on:not(.drawn) + .spin-poster{opacity:1}
+/* homepage footer: column titles are h3 (they follow the waitlist's h2), drawn exactly as the design's h4 */
+#foot .ft-col > h3{font-family:var(--body);font-size:13px;font-weight:500;line-height:inherit;letter-spacing:normal;text-wrap:wrap;color:var(--brass);margin:0 0 14px}
+/* keep the footer logo's proportions when its column is narrower than the logo */
+#foot .ft-brand img{width:min(201px,100%);height:auto}
+/* "Skin, up close": the items not in focus stay dimmed, but readable (4.5:1 on the dark ground) */
+.sitem{opacity:.68}
+.sitem.on{opacity:1}
+/* interface guidelines pass */
+.srch-f:focus-within{border-bottom-color:var(--brass);box-shadow:0 1px 0 var(--brass)}
+.lum-drawer,.lum-drawer *,.srch,.pz{overscroll-behavior:contain}
+a,button,label,select,summary,input,textarea,[role=button]{touch-action:manipulation}
+html{-webkit-tap-highlight-color:rgba(199,158,88,.2)}
+select{color:var(--ink)}
+body:has(#hdr) main [id]{scroll-margin-top:calc(var(--ann,0px) + var(--hd,68px) + 24px)}
+@media (prefers-reduced-motion:reduce){.lum-drawer,.lum-scrim,.srch,.lum-toast,.lum-cookie{transition-duration:.01ms!important}}
