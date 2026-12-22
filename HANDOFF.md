@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 22 Dec 2026, 18:00 IST, office laptop)
+# LUMIRYAA: handoff (updated 22 Dec 2026, 18:15 IST, office laptop)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -76,19 +76,33 @@ Everything is in **`setup/nightcream_film/`**, and that folder is a complete ren
 - `high`: the same at 256 spp, about half the time.
 - `final`, `fast`, `draft`.
 
-**Status at 18:00**
-- Round 1 (Codex match, 4 product agents + 1 plate agent): merged.
-- Round 2 (re-tune for the banner room) was running in scratchpad workspaces on the office
-  laptop, with a hard stop at 18:20:
-  - **SPF:** done and merged (`look_spf.json`).
-  - **Night, Cleanser, Serum:** still running.
-  - **Painted backdrop for `plates_banner`** (texture of the banner's canvas wall, plus an H.264
-    banding check): still running.
-  - If this file still says "still running" when you read it, those results were not merged.
-    The repo then holds round 1 for those three and the plain graded banner plates. That is still
-    a good render, just not the final polish.
-- Kit zip for other machines: `C:\Users\HP\Downloads\Lumiryaa_M5_render_kit.zip` (office laptop
-  only). The repo folder `setup/nightcream_film/` is the same kit, kept current.
+**Status at 18:15: everything merged and tested. Ready for the overnight render.**
+- **Round 1** (Codex match, 4 product agents + 1 plate agent): merged.
+- **Round 2** (re-tune for the banner room, 4 product agents + 1 plate agent): merged.
+  - **All four looks** were re-tuned for the oxblood room:
+    - a softer key light from camera-left that falls off to a darker right side, like the model's light in the banner;
+    - the pink edge glow is gone;
+    - the Night Cream ink no longer glows (`ink_glow` removed);
+    - the serum bulb is now a neutral off-white;
+    - the cleanser cap is glossy red.
+  - **`plates_banner`** now carries the banner wall's painted, mottled canvas texture (made by
+    `banner_plates2.py` from `refs/banner_end_frame.png`). The phone glow is no longer egg-shaped.
+  - **Grain in film.py `finish` and comp.py** went from σ0.8 to **σ1.6/255**. An H.264 test
+    (`video_test.py`) showed 1-code contour banding on the dark floor at 0.8, and none at 1.6.
+    The cost is about 2x file size.
+- **Final check sheets:** `setup/nightcream_film/look/banner_room_final_desk.jpg` and
+  `banner_room_final_phone.jpg`. Each shows the banner end frame, then the four packs.
+- **Known small things** (agents' notes, all optional):
+  - The serum's polished collar clips to white on its left panel. The Codex frame does the same.
+  - The Night Cream cap is the hottest red in the frame. If it looks too bright beside the model,
+    try `cap` [0.52, 0.05, 0.07].
+  - The cleanser cap shows two small glints. If they look too strong, set `top` to 0.03.
+  - The SPF has no Codex-style highlight band, because it turned pink in this room.
+- **Kit test:** a fresh unzip with `run_on_pc.ps1 test draft` (CPU, NC_SCALE=8) passed: all four
+  products, 16 composites, estimates printed.
+- **Kit zip for other machines:** `C:\Users\HP\Downloads\Lumiryaa_M5_render_kit.zip` (25 MB, office
+  laptop only). The repo folder `setup/nightcream_film/` is the same kit, identical file for file,
+  plus `refs/`, `tools/` and `look/`. On the home PC, just use the repo folder.
 
 ## Next steps
 

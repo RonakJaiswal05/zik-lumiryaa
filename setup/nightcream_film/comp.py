@@ -44,7 +44,7 @@ def composite(render_png, plate_png, seed=0):
     out = rgb * al + plate * (1 - al)                  # straight alpha over, in linear light
     out = srgb(out) * 255
     rng = np.random.default_rng(seed)                  # fine grain, so the gradients never band
-    out = out + rng.normal(0, 0.8, out.shape)
+    out = out + rng.normal(0, 1.6, out.shape)
     return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), 'RGB')
 
 

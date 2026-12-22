@@ -436,7 +436,7 @@ def composite(render_png, product, framing, seed=0, plates=PLATES):
         plate = plate[ys][:, xs]
     out = _srgb(pm + plate * (1 - al))
     rng = np.random.default_rng(seed)          # fine grain, so the gradients never band
-    return np.clip(out + rng.normal(0, 0.8 / 255, out.shape).astype(np.float32), 0, 1)
+    return np.clip(out + rng.normal(0, 1.6 / 255, out.shape).astype(np.float32), 0, 1)
 
 
 def finish(product, framing):
