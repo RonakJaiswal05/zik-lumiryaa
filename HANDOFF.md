@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 24 Dec 2026, 00:20 IST, home PC)
+# LUMIRYAA: handoff (updated 24 Dec 2026, 00:55 IST, home PC)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -50,12 +50,11 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Execut
 **Order (user, 23 Dec):** desktop films first, then phone, then the two Night Cream films again with the real, filled jar,
 then leaf to lab. Quality stays ultra.
 
-| Film | State at 00:20 on 24 Dec |
+| Film | State at 00:55 on 24 Dec |
 |---|---|
 | Serum, Cleanser, SPF desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
-| Serum phone | **Finished and checked**, same folder |
-| Cleanser phone | rendering, ready about 00:55 |
-| SPF phone | queued, about 02:25 |
+| Serum, Cleanser phone | **Finished and checked**, same folder |
+| SPF phone | rendering, ready about 02:20 |
 | Night Cream desk, real jar | queued, about 05:40 |
 | Night Cream phone, real jar | queued, about 08:20 |
 | Leaf to lab, four pairs | queued, about 13:15 |
