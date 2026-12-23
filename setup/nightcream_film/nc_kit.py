@@ -20,6 +20,7 @@ from mathutils import Vector
 
 MM = 0.001
 BRAND_RED = (0.381, 0.021, 0.018)          # #A62825 in linear
+GLASS_TOP, LID_FOOT, LID_TOP = 32.5, 33.45, 52.3      # mm above the table: glass shoulder, underside and top of the lid
 IVORY = (0.72, 0.61, 0.41)                 # printed ink, warm ivory as on the real jar, sRGB ~ (220, 205, 172)
 
 
@@ -201,11 +202,11 @@ def build_jar(assets_dir, name='Jar'):
     """Glass base (with the label), anodised cap and the cream inside, parented to one empty."""
     label = assets_dir.rstrip('/\\') + '/label_mask.png'
     glass_prof = _profile([
-        (0.0, 0.0), (31.0, 0.0), ('f', 2.0),
-        (31.0, 34.0), ('f', 1.3),
-        (27.2, 34.0), ('f', 0.4),
-        (27.2, 41.5), ('f', 0.6),
-        (24.2, 41.5), ('f', 0.6),
+        (0.0, 0.0), (31.0, 0.0), ('f', 3.0),              # heights and roundings measured on the jar photos
+        (31.0, GLASS_TOP), ('f', 1.7),
+        (27.2, GLASS_TOP), ('f', 0.4),
+        (27.2, 40.0), ('f', 0.6),
+        (24.2, 40.0), ('f', 0.6),
         (24.2, 9.0), ('f', 3.0),
         (0.0, 9.0),
     ])
@@ -213,16 +214,16 @@ def build_jar(assets_dir, name='Jar'):
     glass.data.materials.append(glass_material(label))
 
     cap_prof = _profile([
-        (0.0, 51.2), (27.7, 51.2), ('f', 0.5),
-        (27.7, 34.2), ('f', 0.3),
-        (31.2, 34.2), ('f', 0.35),
-        (31.2, 53.0), ('f', 0.9),
-        (0.0, 53.0),
+        (0.0, LID_TOP - 1.8), (27.7, LID_TOP - 1.8), ('f', 0.5),
+        (27.7, LID_FOOT), ('f', 0.3),
+        (30.8, LID_FOOT), ('f', 0.25),
+        (30.8, LID_TOP), ('f', 0.35),                      # a crisp edge that catches a thin line of light
+        (0.0, LID_TOP),
     ])
     cap = _lathe(name + ' cap', cap_prof)
     cap.data.materials.append(cap_material())
 
-    cream_prof = _profile([(0.0, 9.3), (23.9, 9.3), ('f', 2.5), (23.9, 37.5), ('f', 1.0), (0.0, 37.5)])
+    cream_prof = _profile([(0.0, 9.3), (23.9, 9.3), ('f', 2.5), (23.9, 36.0), ('f', 1.0), (0.0, 36.0)])
     cream = _lathe(name + ' cream', cream_prof, segments=96)
     cream.data.materials.append(cream_material())
 

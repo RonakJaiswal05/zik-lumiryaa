@@ -159,6 +159,13 @@ def build(framing, product):
             if mat.name.startswith('NC anodised') and n.type == 'BSDF_PRINCIPLED':
                 n.inputs['Base Color'].default_value = LOOK['cap'] + (1,)
                 n.inputs['Roughness'].default_value = LOOK['cap_rough']
+                if 'cap_edge' in LOOK:              # the dye still tints the light that skims the metal
+                    n.inputs['Specular Tint'].default_value = tuple(LOOK['cap_edge']) + (1,)
+                if 'cap_coat' in LOOK:              # the clear anodised layer: whiter in the light and at the edges
+                    n.inputs['Coat Weight'].default_value = LOOK['cap_coat']
+                    n.inputs['Coat Roughness'].default_value = LOOK.get('cap_coat_rough', LOOK['cap_rough'])
+            if mat.name.startswith('NC anodised') and n.type == 'TEX_NOISE' and 'cap_grain_scale' in LOOK:
+                n.inputs['Scale'].default_value = LOOK['cap_grain_scale']   # finer = a satin, not a leather, finish
             if mat.name.startswith('NC anodised') and n.type == 'BUMP' and 'cap_grain' in LOOK:
                 n.inputs['Strength'].default_value = LOOK['cap_grain']      # the bead-blasted metal's grain
             if mat.name.startswith('NC frosted') and n.type == 'BSDF_PRINCIPLED' and n.name == 'ink':
@@ -223,7 +230,7 @@ def build(framing, product):
         K.area_light('Top', (0.0, 0.02, zc + 0.30), tgt, (0.18, 0.10), 1.5 * L['top'], warm, spread=40),
         K.area_light('Fill', at(55, 10, 0.34), tgt, (0.30, 0.30), 1.5 * L['fill'], warm, spread=80),
     ):
-        only(li, parts, 'LL pack')
+        only(li, [o for o in parts if not any(o.name.endswith(' ' + x) for x in L.get('own', ()))], 'LL pack')
     if L.get('collar_card', 0) > 0:
         # polished collar (serum): soft cards only the collar sees, so it reads bright silver with a dark
         # band like the Codex frame (on the dark set a mirror otherwise reflects only red and black)
@@ -260,6 +267,11 @@ def build(framing, product):
         if col:
             only(collar_wrap(L['collar_wrap'], sum(v.z for v in outline(col)) / len(outline(col)), L.get('wrap_h', 0.16),
                              L.get('wrap_tint', (1.0, 0.9, 0.88))), col, 'LL collar')
+    if L.get('cap_wrap'):                       # the jar's satin metal lid: its soft vertical bands of light
+        lid = [o for o in parts if o.name.endswith(' cap')]
+        lz = [v.z for v in outline(lid)]
+        only(collar_wrap(L['cap_wrap'], (max(lz) + min(lz)) / 2 + L.get('cap_wrap_dz', 0.0), L.get('cap_wrap_h', 0.16),
+                         L.get('cap_wrap_tint', (1.0, 1.0, 1.0))), lid, 'LL lid')
     if L.get('cards'):                          # the tubes: tall studio cards (packs.tube_lights)
         P.tube_lights(L, parts, h, at, only, framing)
     # the light that casts the pack's shadow on the floor: at the key unless the product's look moves it

@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 23 Dec 2026, 21:25 IST, home PC)
+# LUMIRYAA: handoff (updated 24 Dec 2026, 00:20 IST, home PC)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -50,18 +50,27 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Execut
 **Order (user, 23 Dec):** desktop films first, then phone, then the two Night Cream films again with the real, filled jar,
 then leaf to lab. Quality stays ultra.
 
-| Film | State at 21:25 on 23 Dec |
+| Film | State at 00:20 on 24 Dec |
 |---|---|
 | Serum, Cleanser, SPF desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
 | Serum phone | **Finished and checked**, same folder |
-| Cleanser phone | rendering, ready about 22:15 |
-| SPF phone | queued, about midnight |
-| Night Cream desk, real jar | queued, about 03:15 on 24 Dec |
-| Night Cream phone, real jar | queued, about 05:45 on 24 Dec |
+| Cleanser phone | rendering, ready about 00:55 |
+| SPF phone | queued, about 02:25 |
+| Night Cream desk, real jar | queued, about 05:40 |
+| Night Cream phone, real jar | queued, about 08:20 |
+| Leaf to lab, four pairs | queued, about 13:15 |
+
+- The user paused the renders from 21:24 to 23:52 on 23 Dec to use the PC. If they ask again: stop `run_queue.ps1` and its
+  Blender right after a frame is written; it carries on from there.
 
 - **Night Cream was changed on 23 Dec.** The first films matched the Codex frame, which shows a flat dark maroon jar. The user
   said it looks fake and wants the real jar filled with cream: crimson glow through frosted glass, smoky band below, thin ruby
-  foot line, rosy satin lid. They approved the new look at full quality ("Yes, that's it").
+  foot line, rosy satin lid. They approved the new look at full quality ("Yes, that's it"),
+  then asked for it to be "identical" to the real jar. So on 24 Dec the jar was measured on `refs/jar_photos` (p07 and p02):
+  lid, gap, glass and foot heights and roundings (`nc_kit.build_jar`), the size and place of every line of print
+  (`label_bake.py`, `assets/label_blocks.npy`), the pale gold ink, and a satin metal lid with its own light (`cap_*`, `own` in the look).
+  - Not compared yet with the user's own jar video: it is not on the home PC. The cream's colour follows the numbers the laptop took from it.
+  - The last "e" of "radiance" in the tagline is damaged in `label_mask.png`. It sits at the back and never shows in the films.
   - The look is in `setup/nightcream_film/assets/look_night.json`. For this product the real jar beats the Codex match.
   - `lumiryaa_night_desk.mp4` and `lumiryaa_night_desk_banner.mp4` in `out/site/` are **still the old dark jar until the new
     desktop film replaces them. Do not use them.** Other dark-jar files are kept only on the home PC, in `out/dark_jar/`.
