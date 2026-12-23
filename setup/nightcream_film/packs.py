@@ -25,6 +25,8 @@ BRAND_RED = (0.381, 0.021, 0.019)          # #A62825 in linear light
 
 def _load(assets, name):
     d = json.load(open(os.path.join(assets, '%s_profile.json' % name)))
+    if d['kind'] == 'dropper':                # the serum: measured parts, see _serum
+        return d, d['mm_per_px'] / 1000.0, None, None
     prof = d['profile']
     ys = [p[0] for p in prof]
     rs = [p[1] for p in prof]
@@ -53,6 +55,41 @@ def _lathe_rows(name, r_at, z_at, y0, y1, step=4, segments=128):
         pts.append((r_at(y) * 1000, z_at(y) * 1000))
     pts.append((0.0, z_at(y1) * 1000))
     return K._lathe(name, pts, segments=segments)
+
+
+def _curve(pts, n=10):
+    """A smooth line through measured outline points (centripetal Catmull-Rom), n steps between each pair."""
+    P = [tuple(map(float, p)) for p in pts]
+    P = [tuple(2 * a - b for a, b in zip(P[0], P[1]))] + P + [tuple(2 * a - b for a, b in zip(P[-1], P[-2]))]
+    out = []
+    for p0, p1, p2, p3 in zip(P, P[1:], P[2:], P[3:]):
+        t = [0.0]
+        for a, b in ((p0, p1), (p1, p2), (p2, p3)):
+            t.append(t[-1] + max(1e-6, math.dist(a, b)) ** 0.5)
+        for i in range(n):
+            u = t[1] + (t[2] - t[1]) * i / n
+            mix = lambda a, b, ta, tb: tuple((x * (tb - u) + y * (u - ta)) / (tb - ta) for x, y in zip(a, b))  # noqa: E731,B023
+            a1, a2, a3 = mix(p0, p1, t[0], t[1]), mix(p1, p2, t[1], t[2]), mix(p2, p3, t[2], t[3])
+            out.append(mix(mix(a1, a2, t[0], t[2]), mix(a2, a3, t[1], t[3]), t[1], t[2]))
+    return out + [P[-2]]
+
+
+def _serum(d, mpp, pack):
+    """Bottle, collar and bulb from the outline measured on the client's packshot (radius, row)."""
+    mm = mpp * 1000
+    foot = d['foot_row']
+
+    def pt(r, y):
+        return (max(0.0, r) * mm, (foot - y) * mm)
+    R, fr = d['bottle'][0][0], d['foot_r']
+    arc = [pt(R - fr + fr * math.sin(a), foot - fr + fr * math.cos(a)) for a in [math.pi / 2 * i / 16 for i in range(17)]]
+    side = [pt(*p) for p in d['bottle']]               # traced finely, already smooth
+    bottle = K._lathe(pack + ' bottle', [(0.0, 0.0)] + arc + side[1:] + [pt(0, d['bottle'][-1][1])], segments=256)
+    cr, c0, c1 = d['collar']
+    collar = K._lathe(pack + ' collar', K._profile([
+        pt(0, c1), pt(cr, c1), ('f', 0.45), pt(cr, c0), ('f', 0.70), pt(0, c0)]), segments=256)
+    bulb = K._lathe(pack + ' bulb', [pt(0, d['bulb'][0][1] + 4)] + [pt(*p) for p in d['bulb']], segments=192)
+    return bulb, collar, bottle
 
 
 def _tube_body(name, d, r_at, z_at, segments=96):
@@ -187,16 +224,11 @@ def build_pack(assets, pack, ov=None):
         cap.data.materials.append(_plain(pack + ' cap', col['cap'], ov.get('cap_rough', 0.14), coat=ov.get('cap_coat', 0.6)))
         parts = [body, cap]
     else:
-        b0, b1 = d['parts']['bulb']
-        c0, c1 = d['parts']['collar']
-        n0, n1 = d['parts']['bottle']
-        bulb = _lathe_rows(pack + ' bulb', r_at, z_at, b0, b1)
+        bulb, collar, bottle = _serum(d, mpp, pack)
         bulb.data.materials.append(_plain(pack + ' bulb', ov.get('bulb', (0.86, 0.85, 0.83)), ov.get('bulb_rough', 0.6)))
-        collar = _lathe_rows(pack + ' collar', r_at, z_at, c0, c1)
         # satin silver: on the dark red set a mirror finish would only reflect red and read black
         collar.data.materials.append(_plain(pack + ' collar', ov.get('collar', (0.95, 0.95, 0.96)), ov.get('collar_rough', 0.24),
                                             metallic=1.0))
-        bottle = _lathe_rows(pack + ' bottle', r_at, z_at, n0, n1, step=3)
         bottle.data.materials.append(_printed_material(pack + ' bottle', d, mpp, assets, pack, col['body'],
                                                        ov.get('body_rough', 0.62), coat=ov.get('body_coat', 0.0),
                                                        spec=ov.get('body_spec', 0.22), ink_rough=ov.get('ink_rough', 0.55)))

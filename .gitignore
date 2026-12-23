@@ -1,0 +1,7 @@
+# rendered frames, drafts and logs stay on the PC that makes them; the finished films are kept
+setup/nightcream_film/out/**
+setup/lab_films/out/**
+!setup/*/out/**/
+!setup/nightcream_film/out/site/*.mp4
+setup/lab_films/approved/work_backup/
+__pycache__/

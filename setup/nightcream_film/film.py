@@ -159,6 +159,8 @@ def build(framing, product):
             if mat.name.startswith('NC anodised') and n.type == 'BSDF_PRINCIPLED':
                 n.inputs['Base Color'].default_value = LOOK['cap'] + (1,)
                 n.inputs['Roughness'].default_value = LOOK['cap_rough']
+            if mat.name.startswith('NC anodised') and n.type == 'BUMP' and 'cap_grain' in LOOK:
+                n.inputs['Strength'].default_value = LOOK['cap_grain']      # the bead-blasted metal's grain
             if mat.name.startswith('NC frosted') and n.type == 'BSDF_PRINCIPLED' and n.name == 'ink':
                 # the printed ivory ink (Night Cream only): its colour, finish and a faint self-glow
                 if 'ink' in LOOK:
@@ -176,6 +178,21 @@ def build(framing, product):
                     n.inputs['Base Color'].default_value = tuple(LOOK['glass_base']) + (1,)
                 if 'glass_rough' in LOOK:
                     n.inputs['Roughness'].default_value = LOOK['glass_rough']
+                if 'glass_trans' in LOOK:              # how much light the frosted glass lets through (1 = all)
+                    n.inputs['Transmission Weight'].default_value = LOOK['glass_trans']
+                if 'glass_foot' in LOOK:               # the thick clear foot glows red, as on the real jar
+                    nt = mat.node_tree
+                    tc, sp = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSeparateXYZ')
+                    mr, mx = nt.nodes.new('ShaderNodeMapRange'), nt.nodes.new('ShaderNodeMix')
+                    mr.interpolation_type = 'SMOOTHSTEP'
+                    mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = LOOK.get('foot_z', (0.0012, 0.0052))
+                    mx.data_type = 'RGBA'
+                    mx.inputs[6].default_value = tuple(LOOK['glass_foot']) + (1,)
+                    mx.inputs[7].default_value = tuple(LOOK.get('glass_base', (0.1, 0.01, 0.02))) + (1,)
+                    nt.links.new(tc.outputs['Object'], sp.inputs[0])
+                    nt.links.new(sp.outputs['Z'], mr.inputs['Value'])
+                    nt.links.new(mr.outputs['Result'], mx.inputs[0])
+                    nt.links.new(mx.outputs[2], n.inputs['Base Color'])
             if mat.name.startswith('NC frosted') and n.type == 'VOLUME_ABSORPTION':
                 n.inputs['Color'].default_value = LOOK['glass_abs'] + (1,)
                 n.inputs['Density'].default_value = LOOK['glass_density']
@@ -220,6 +237,29 @@ def build(framing, product):
                 li = K.area_light('Collar card 2', at(L.get('card2_az', 110.0), L.get('card_el', 10.0), L.get('card_dist', 0.22), z=cz),
                                   (0, 0, cz), tuple(L.get('card_size', (0.30, 0.40))), L['collar_card2'], (1.0, 1.0, 1.0), spread=180)
                 only(li, col, 'LL collar')
+            if L.get('collar_card3', 0) > 0:     # a low card behind: the collar's top rim reads silver, not black
+                li = K.area_light('Collar card 3', at(180.0, L.get('card3_el', 14.0), 0.24, z=cz), (0, 0, cz), (0.34, 0.12),
+                                  L['collar_card3'], (1.0, 1.0, 1.0), spread=180)
+                li.visible_camera = False
+                only(li, col, 'LL collar')
+    for i, b in enumerate(L.get('lights', ())):
+        # extra lights for one part of the pack only (part = 'bottle', 'bulb', 'collar'): az, el, dist, size, power, colour
+        objs = [o for o in parts if o.name.endswith(' ' + b['part'])]
+        if objs:
+            oz = [v.z for v in outline(objs)]
+            pz = (max(oz) + min(oz)) / 2 + b.get('dz', 0)
+            li = K.area_light('%s light %d' % (b['part'], i), at(b['az'], b['el'], b.get('dist', 0.34), z=pz), (0, 0, pz),
+                              tuple(b['size']), b['power'] * b.get(framing, 1.0) * (1.0 if b.get('sheen') else L.get('gain', {}).get(framing, {}).get(b['part'], 1.0)),
+                              tuple(b.get('rgb', warm)), spread=b.get('spread', 180))
+            li.visible_diffuse = not b.get('sheen')        # a sheen light only shows as a soft gloss
+            if b['part'] in L.get('direct', ()):       # sampled directly: with multiple importance a light's strength hangs on
+                li.data.cycles.use_multiple_importance_sampling = False     # its neighbours, and their edges show as seams
+            only(li, objs, 'LL ' + b['part'])
+    if L.get('collar_wrap'):
+        col = [o for o in parts if o.name.endswith(' collar')]
+        if col:
+            only(collar_wrap(L['collar_wrap'], sum(v.z for v in outline(col)) / len(outline(col)), L.get('wrap_h', 0.16),
+                             L.get('wrap_tint', (1.0, 0.9, 0.88))), col, 'LL collar')
     # the light that casts the pack's shadow on the floor: at the key unless the product's look moves it
     # (higher = a shorter shadow, bigger = softer), as each Codex frame shows
     floor_loc = at(L.get('floor_az', L['key_az']), L.get('floor_el', L['key_el']), L.get('floor_dist', L['key_dist']))
@@ -265,8 +305,58 @@ def build(framing, product):
         sc.render.film_transparent = True
         sc.render.image_settings.file_format = 'PNG'
         sc.render.image_settings.color_mode = 'RGBA'
-    cam = place_camera(sc, fr, pts, hb, zc)
+    # a product may carry its own share of the frame, measured on its Codex frame ('frame' in its look)
+    cam = place_camera(sc, dict(fr, **LOOK.get('frame', {}).get(framing, {})), pts, hb, zc)
+    box = LOOK.get('crop', {}).get(framing)
+    if PLATE and box:
+        # trace only the part of the frame that holds the pack and its shadow (left, right, top, bottom as
+        # fractions): the rest is transparent anyway. The picture stays full size and pixel for pixel the same.
+        rd = sc.render
+        rd.use_border, rd.use_crop_to_border = True, False
+        rd.border_min_x, rd.border_max_x = box[0], box[1]
+        rd.border_min_y, rd.border_max_y = 1 - box[3], 1 - box[2]
     return sc, root, cam
+
+
+def collar_wrap(stops, cz, height, tint, r=0.16, n=360):
+    """A curved, softly graded card all around the polished collar, which only the collar sees: its brightness
+    follows 'stops' [[azimuth, brightness], ...] (0 = camera, negative = left), so the metal shows clean
+    gradients from edge to edge instead of the hard ends of flat cards."""
+    import bisect
+    az = [a for a, _ in stops]
+
+    def level(a):
+        i = min(max(bisect.bisect_right(az, a) - 1, 0), len(az) - 2)
+        t = min(max((a - az[i]) / (az[i + 1] - az[i]), 0.0), 1.0)
+        t = t * t * (3 - 2 * t)
+        return stops[i][1] * (1 - t) + stops[i + 1][1] * t
+    me = bpy.data.meshes.new('Collar wrap')
+    vs, cols = [], []
+    for i in range(n):
+        a = -180.0 + 360.0 * i / n
+        ra = math.radians(a)
+        v = level(a)
+        g = min(1.0, v)                                    # dim parts carry the set's warmth, bright parts are white
+        c = [v * (tint[k] * (1 - g) + g) for k in range(3)]
+        for z in (cz - height / 2, cz + height / 2):
+            vs.append((r * math.sin(ra), -r * math.cos(ra), z))
+            cols += c + [1.0]
+    me.from_pydata(vs, [], [(2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i + 1) for i in range(n)])
+    me.color_attributes.new('glow', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', cols)
+    m = bpy.data.materials.new('Collar wrap')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    at_, em, o = (nt.nodes.new(t) for t in ('ShaderNodeVertexColor', 'ShaderNodeEmission', 'ShaderNodeOutputMaterial'))
+    at_.layer_name = 'glow'
+    nt.links.new(at_.outputs['Color'], em.inputs['Color'])
+    em.inputs['Strength'].default_value = 2.0 ** -LOOK['expo']      # so the stops read as brightness in the picture
+    nt.links.new(em.outputs[0], o.inputs['Surface'])        # solid: the collar mirrors the card, never the floor behind it
+    ob = bpy.data.objects.new('Collar wrap', me)
+    me.materials.append(m)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.visible_camera = ob.visible_shadow = ob.visible_diffuse = ob.visible_transmission = ob.visible_volume_scatter = False
+    return ob
 
 
 def outline(parts):
@@ -414,6 +504,28 @@ def _srgb(x):
 _plate_cache = {}
 
 
+def trim_crop(al, product, framing):
+    """The denoiser leaves a dark hairline along the rim of the traced box (look key 'crop'): clear it.
+    The box is empty there, so only the hairline goes; sides that lie on the picture's own edge are left."""
+    import json
+    p = os.path.join(ASSETS, 'look_%s.json' % product)
+    box = json.load(open(p, encoding='utf-8')).get('look', {}).get('crop', {}).get(framing) if os.path.exists(p) else None
+    if not box:
+        return al
+    h, w = al.shape[:2]
+    k = max(2, round(6 * h / (2 * FRAMING[framing]['h'])))
+    x0, x1, y0, y1 = round(box[0] * w), round(box[1] * w), round(box[2] * h), round(box[3] * h)
+    if box[0] > 0:
+        al[:, :x0 + k] = 0
+    if box[1] < 1:
+        al[:, x1 - k:] = 0
+    if box[2] > 0:
+        al[:y0 + k] = 0
+    if box[3] < 1:
+        al[y1 - k:] = 0
+    return al
+
+
 def composite(render_png, product, framing, seed=0, plates=PLATES):
     """The rendered pack + shadow (straight alpha) over the approved plate, in linear light. A render
     at twice the size is averaged down 2x2 (premultiplied), so edges and print stay clean."""
@@ -423,7 +535,7 @@ def composite(render_png, product, framing, seed=0, plates=PLATES):
         _plate_cache[key] = _lin(_load(os.path.join(plates, 'plate_%s_%s.png' % (product, framing)))[..., :3])
     plate = _plate_cache[key]
     a = _load(render_png)
-    al = a[..., 3:4]
+    al = trim_crop(a[..., 3:4].copy(), product, framing)
     pm = _lin(a[..., :3]) * al                # premultiplied, linear
     H, W = plate.shape[:2]
     h, w = a.shape[:2]

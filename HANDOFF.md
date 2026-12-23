@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 22 Dec 2026, 18:15 IST, office laptop)
+# LUMIRYAA: handoff (updated 23 Dec 2026, 11:20 IST, home PC)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -32,6 +32,41 @@ LUMIRYAA is a premium Indian skincare brand (client: Abhinn Mittal; WhatsApp gro
 3. **The four homepage product films are being remade in real 3D (Blender)** from the real packs.
    No AI footage and no Higgsfield for these, as the user ruled. Details below. This is the main
    open job.
+
+## Render run on the home PC (23 Dec): read this before touching the films
+
+**Do not start `run_on_pc.ps1` on the home PC, and do not edit `setup/nightcream_film` or `setup/lab_films` on another
+computer while this runs.** The renders are run by `setup/lab_films/run_queue.ps1`, which reads
+`setup/lab_films/queue.txt` before every job. It is resumable: after a stop, start it again and it carries on.
+```powershell
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"$PWD\setup\lab_films\run_queue.ps1"
+```
+- Logs: `setup/lab_films/out/queue_log.txt` and `log_<job>.txt`. Finished jobs: `queue_done.txt`.
+- `rest.py` keeps the graphics card at 90 % (the user's limit) and makes all renders take turns. Load it before every GPU render.
+- The PC lost power about 03:22 on 23 Dec and came back at 09:14. Windows shows the same kind of cut on 13, 18, 19 and 20 Dec.
+  Nothing restarts the queue by itself yet (asked the user).
+- Rendered frames, drafts and logs are not in git (`.gitignore`); they exist only on the home PC. Finished films are in git.
+
+**Order (user, 23 Dec):** all desktop films first, then the phone films, then leaf to lab. Quality stays ultra.
+
+| Film | State at 11:30 |
+|---|---|
+| Night Cream desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
+| Serum desk | look approved, rendering |
+| Night Cream phone | paused with 29 of 101 frames, carries on by itself after the desktops |
+| Serum phone | look approved, queued |
+| Cleanser desk and phone | **not approved yet**: edge light and the ribs of the seal were corrected, full-quality proofs are being checked |
+| SPF desk and phone | **not approved yet**: same corrections; the white glare is gone |
+
+- The cleanser and SPF code and looks in `setup/nightcream_film` are still the OLD ones. Do not render from them. The new ones
+  are merged in only after both tubes pass, and night and serum must stay bit-identical.
+- Night Cream on the phone: the kit standard shows the jar at 0.55 of the width, Codex at 0.37.
+  `setup/lab_films/finish_codex_size.py` makes the Codex size from the same frames. The user has to choose.
+
+**"From leaf to lab" (the section below the ritual) is being remade in Blender too**, in `setup/lab_films/`:
+neem, kumkumadi, hibiscus and saffron, 78 frames each, 3200 px. All four looks are approved and queued.
+`node setup/lab_films/pack_labs.mjs` packs the finished frames into the format of `website_source/seq/lab*.webp`
+and `labs.json` (into `out/site`; it does not touch the site).
 
 ## Product films: where they stand
 
@@ -106,7 +141,7 @@ Everything is in **`setup/nightcream_film/`**, and that folder is a complete ren
 
 ## Next steps
 
-1. **Tonight, home PC** (RTX 3060 Ti, Ryzen 7 7700X, 16 GB):
+1. **Home PC: replaced by the render run described above.** The steps below are only for a computer that is not already rendering:
    - Install Blender 5.3 if it's missing.
    - Pause Windows Update for a week, so it can't restart the PC overnight.
    - Then, from `setup/nightcream_film/`, run the test:
