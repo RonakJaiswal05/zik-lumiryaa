@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 24 Dec 2026, 02:20 IST, home PC)
+# LUMIRYAA: handoff (updated 24 Dec 2026, 05:30 IST, home PC)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -50,12 +50,11 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Execut
 **Order (user, 23 Dec):** desktop films first, then phone, then the two Night Cream films again with the real, filled jar,
 then leaf to lab. Quality stays ultra.
 
-| Film | State at 02:20 on 24 Dec |
+| Film | State at 05:30 on 24 Dec |
 |---|---|
-| Serum, Cleanser, SPF desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
+| Serum, Cleanser, SPF, Night Cream desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
 | Serum, Cleanser, SPF phone | **Finished and checked**, same folder |
-| Night Cream desk, real jar | rendering, ready about 05:30 |
-| Night Cream phone, real jar | queued, about 08:10 |
+| Night Cream phone, real jar | rendering, ready about 08:10 |
 | Leaf to lab, four pairs | queued, about 13:00 |
 
 - The user paused the renders from 21:24 to 23:52 on 23 Dec to use the PC. If they ask again: stop `run_queue.ps1` and its
@@ -70,9 +69,10 @@ then leaf to lab. Quality stays ultra.
   - Not compared yet with the user's own jar video: it is not on the home PC. The cream's colour follows the numbers the laptop took from it.
   - The last "e" of "radiance" in the tagline is damaged in `label_mask.png`. It sits at the back and never shows in the films.
   - The look is in `setup/nightcream_film/assets/look_night.json`. For this product the real jar beats the Codex match.
-  - `lumiryaa_night_desk.mp4` and `lumiryaa_night_desk_banner.mp4` in `out/site/` are **still the old dark jar until the new
-    desktop film replaces them. Do not use them.** Other dark-jar files are kept only on the home PC, in `out/dark_jar/`.
-- `setup/nightcream_film/stills/`: first frames as PNG, for posters and the product page. The Night Cream ones come with the new films.
+  - `lumiryaa_night_desk.mp4` and `lumiryaa_night_desk_banner.mp4` are the new jar since 24 Dec, 05:30. Any copy taken before that is
+    the old dark jar: replace it. The old frames are kept only on the home PC, in `out/dark_jar/`.
+- `setup/nightcream_film/stills/`: first frames as PNG, for posters and the product page. `night_desk_0000/0050/0150.png` are transparent (made with
+  `setup/lab_films/make_stills.py`). Night Cream phone stills come with its film.
 - `setup/lab_films/check_film.sh <product> <framing> <folder>` checks a finished film: format, even motion, steady background,
   loop, and a 7-frame sheet. A small jump exactly on a keyframe is only the encoder; the `c_*.png` frames show the real motion.
 - Night Cream on the phone: the kit standard shows the jar at 0.55 of the width, Codex at 0.37.
