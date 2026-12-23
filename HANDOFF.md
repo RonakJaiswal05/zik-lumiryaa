@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 23 Dec 2026, 11:20 IST, home PC)
+# LUMIRYAA: handoff (updated 23 Dec 2026, 21:25 IST, home PC)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -47,21 +47,31 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Execut
   Nothing restarts the queue by itself yet (asked the user).
 - Rendered frames, drafts and logs are not in git (`.gitignore`); they exist only on the home PC. Finished films are in git.
 
-**Order (user, 23 Dec):** all desktop films first, then the phone films, then leaf to lab. Quality stays ultra.
+**Order (user, 23 Dec):** desktop films first, then phone, then the two Night Cream films again with the real, filled jar,
+then leaf to lab. Quality stays ultra.
 
-| Film | State at 11:30 |
+| Film | State at 21:25 on 23 Dec |
 |---|---|
-| Night Cream desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
-| Serum desk | look approved, rendering |
-| Night Cream phone | paused with 29 of 101 frames, carries on by itself after the desktops |
-| Serum phone | look approved, queued |
-| Cleanser desk and phone | **not approved yet**: edge light and the ribs of the seal were corrected, full-quality proofs are being checked |
-| SPF desk and phone | **not approved yet**: same corrections; the white glare is gone |
+| Serum, Cleanser, SPF desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
+| Serum phone | **Finished and checked**, same folder |
+| Cleanser phone | rendering, ready about 22:15 |
+| SPF phone | queued, about midnight |
+| Night Cream desk, real jar | queued, about 03:15 on 24 Dec |
+| Night Cream phone, real jar | queued, about 05:45 on 24 Dec |
 
-- The cleanser and SPF code and looks in `setup/nightcream_film` are still the OLD ones. Do not render from them. The new ones
-  are merged in only after both tubes pass, and night and serum must stay bit-identical.
+- **Night Cream was changed on 23 Dec.** The first films matched the Codex frame, which shows a flat dark maroon jar. The user
+  said it looks fake and wants the real jar filled with cream: crimson glow through frosted glass, smoky band below, thin ruby
+  foot line, rosy satin lid. They approved the new look at full quality ("Yes, that's it").
+  - The look is in `setup/nightcream_film/assets/look_night.json`. For this product the real jar beats the Codex match.
+  - `lumiryaa_night_desk.mp4` and `lumiryaa_night_desk_banner.mp4` in `out/site/` are **still the old dark jar until the new
+    desktop film replaces them. Do not use them.** Other dark-jar files are kept only on the home PC, in `out/dark_jar/`.
+- `setup/nightcream_film/stills/`: first frames as PNG, for posters and the product page. The Night Cream ones come with the new films.
+- `setup/lab_films/check_film.sh <product> <framing> <folder>` checks a finished film: format, even motion, steady background,
+  loop, and a 7-frame sheet. A small jump exactly on a keyframe is only the encoder; the `c_*.png` frames show the real motion.
 - Night Cream on the phone: the kit standard shows the jar at 0.55 of the width, Codex at 0.37.
-  `setup/lab_films/finish_codex_size.py` makes the Codex size from the same frames. The user has to choose.
+  `setup/lab_films/finish_codex_size.py` makes the Codex size from the same frames. The user still has to choose.
+  `finish night phone` deletes the Codex-size MP4s, so run `finish_codex_size.py` after it.
+- Saving: the user allowed saving finished films, pictures and notes to `wip` through the morning of 24 Dec without asking each time.
 
 **"From leaf to lab" (the section below the ritual) is being remade in Blender too**, in `setup/lab_films/`:
 neem, kumkumadi, hibiscus and saffron, 78 frames each, 3200 px. All four looks are approved and queued.

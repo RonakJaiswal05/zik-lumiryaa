@@ -1,12 +1,21 @@
-# one job per line, top first (see run_queue.ps1). Desktop films first, then phone, then leaf to lab.
-# Cleanser and SPF go in above "film night phone" once they have passed the check against Codex.
-film night desk
+# one job per line, top first (see run_queue.ps1). Desktop films first, then phone, then the Night Cream
+# films again with the real, filled jar, then leaf to lab.
 film serum desk
-film night phone
 finish serum desk
-finish night phone
+film cleanser desk
+finish cleanser desk
+film spf desk
+finish spf desk
 film serum phone
 finish serum phone
+film cleanser phone
+finish cleanser phone
+film spf phone
+finish spf phone
+film night desk
+finish night desk
+film night phone
+finish night phone
 lab lab1_neem 3200 256
 lab lab3_hibiscus 3200 256
 lab lab4_saffron 3200 256

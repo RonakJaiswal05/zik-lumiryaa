@@ -260,6 +260,8 @@ def build(framing, product):
         if col:
             only(collar_wrap(L['collar_wrap'], sum(v.z for v in outline(col)) / len(outline(col)), L.get('wrap_h', 0.16),
                              L.get('wrap_tint', (1.0, 0.9, 0.88))), col, 'LL collar')
+    if L.get('cards'):                          # the tubes: tall studio cards (packs.tube_lights)
+        P.tube_lights(L, parts, h, at, only, framing)
     # the light that casts the pack's shadow on the floor: at the key unless the product's look moves it
     # (higher = a shorter shadow, bigger = softer), as each Codex frame shows
     floor_loc = at(L.get('floor_az', L['key_az']), L.get('floor_el', L['key_el']), L.get('floor_dist', L['key_dist']))
