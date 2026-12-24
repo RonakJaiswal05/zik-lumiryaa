@@ -1,0 +1,65 @@
+{%- doc -%}
+  The end of The Ritual page: reviews in one line, the four questions that matter, the facts of the pack, then the price again.
+  The FAQPage data for search engines is printed by snippets/lum-meta.liquid.
+  @param {product} product
+  @param {variant} v
+  @param {object} data
+  @param {object} sizes
+  @param {number} sum
+  @param {number} [rate_n]
+  @param {string} [rate_avg]
+  @param {string} [rate_rows]
+  @param {string} [cod]
+  @param {string} [apps]
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign faq = m.faq.value
+  assign wanted = 'start all four|pregnancy|anything else|vegan' | split: '|'
+  assign rows = rate_rows | split: ','
+  assign wa = settings.care_phone | remove: ' ' | remove: '-' | remove: '+'
+-%}
+<section class="s-ask" aria-labelledby="h-ask">
+  <div class="wrap s-ask-in">
+    <div class="s-ask-q">
+      <h2 id="h-ask">Good to know</h2>
+      {%- if wa != blank -%}<p class="s-wa">A question first? <a href="https://wa.me/{{ wa }}?text={{ 'Hello, I have a question about The Ritual.' | url_encode | replace: '+', '%20' }}" target="_blank" rel="noopener">Ask us on WhatsApp</a></p>{%- endif -%}
+      {%- if faq.size > 0 -%}
+        {%- for w in wanted -%}{%- for q in faq -%}{%- if q[0] contains w -%}
+        <details class="s-fold"><summary>{{ q[0] | escape }}</summary><p>{{ q[1] | escape }}</p></details>
+        {%- break -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+      {%- else -%}
+        <details class="s-fold"><summary>Should I start all four at once?</summary><p>If your skin is new to actives, bring them in one at a time and patch test each. Begin the night cream at two or three nights a week.</p></details>
+        <details class="s-fold"><summary>Can I use the set during pregnancy or while breastfeeding?</summary><p>The night cream contains retinol, which is not recommended during pregnancy or breastfeeding. Please ask your doctor before using the other three.</p></details>
+        <details class="s-fold"><summary>Do I need anything else?</summary><p>No. The third step of the morning is already a moisturiser and a sunscreen in one.</p></details>
+        <details class="s-fold"><summary>Is the set vegan?</summary><p>No. The night cream contains PDRN, which is derived from salmon.</p></details>
+      {%- endif -%}
+      <details class="s-fold"><summary>Product information</summary>
+        <dl>
+          <div><dt>Net quantity</dt><dd>{% for row in data %}{% assign f = row | split: '|' %}{{ f[1] | escape }}, {{ sizes[forloop.index0] }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}</dd></div>
+          <div><dt>MRP</dt><dd>{% render 'lum-inr', n: v.price, cents: true %}, inclusive of all taxes</dd></div>
+          {%- if cod != blank -%}<div><dt>Cash on delivery</dt><dd>{{ cod | escape }}</dd></div>{%- endif -%}
+          <div><dt>Country of origin</dt><dd>India</dd></div>
+          {%- if m.made_by.value != blank -%}<div><dt>Manufactured by</dt><dd>{{ m.made_by.value | escape | newline_to_br }}</dd></div>{%- endif -%}
+          {%- if settings.company_name != blank -%}<div><dt>Marketed by</dt><dd>{{ settings.company_name | escape }}{% if settings.company_address != blank %}, {{ settings.company_address | escape }}{% endif %}</dd></div>{%- endif -%}
+          {%- if settings.care_email != blank -%}<div><dt>Customer care</dt><dd><a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a>{% if settings.care_phone != blank %}<br>{{ settings.care_phone | escape }}{% endif %}</dd></div>{%- endif -%}
+          <div><dt>Ingredients</dt><dd>The full list for each product is on its own page.</dd></div>
+        </dl>
+      </details>
+    </div>
+    {% render 'lum-set-reviews', product: product, rows: rows, rate_n: rate_n, rate_avg: rate_avg %}
+  </div>
+  {%- if apps != blank -%}<div class="wrap lum-app">{{ apps }}</div>{%- endif -%}
+</section>
+
+<section class="s-close" aria-labelledby="h-close">
+  <div class="s-close-p" aria-hidden="true">
+    <img class="s-am" src="{{ 'set_am.webp' | asset_url }}" width="1920" height="1280" alt="" loading="lazy"><img class="s-pm" src="{{ 'set_pm.webp' | asset_url }}" width="1920" height="1280" alt="" loading="lazy">
+    <div class="s-row">{% for row in data %}{% assign f = row | split: '|' %}<span data-k="{{ f[0] }}" style="--w:{{ f[10] }};--h:{{ f[11] }};--cut:url({{ f[9] | asset_url }})"><img src="{{ f[9] | asset_url }}" width="{{ f[10] }}" height="{{ f[11] }}" alt="" loading="lazy"><i></i></span>{% endfor %}</div>
+  </div>
+  <div class="s-close-t">
+    <h2 id="h-close">Morning and night, decided for you</h2>
+    <p class="s-price"><b>{% render 'lum-inr', n: v.price, cents: true %}</b><span>{% render 'lum-inr', n: sum, cents: true %} bought one by one</span></p>
+    {%- if v.available -%}<button class="btn" type="button" data-setbuy>Add the ritual</button>{%- else -%}<button class="btn" type="button" disabled>Sold out</button>{%- endif -%}
+  </div>
+</section>

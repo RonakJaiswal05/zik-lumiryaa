@@ -1,6 +1,7 @@
 {%- comment -%}
-  The bag page, from the prototype's cart.html. Rendered here so it paints with the page; assets/lum-site.js redraws
-  it with the same markup whenever the bag changes (quantity, remove, add the ritual).
+  The bag page. Rendered here so it paints with the page; the script below redraws the lines and the sums whenever the bag
+  changes. What does not change (the facts beside the total, the empty bag, the suggestions) is written once, in this file,
+  and kept in <template> elements for the script to reuse.
 {%- endcomment -%}
 {%- liquid
   assign sub = cart.items_subtotal_price
@@ -15,48 +16,160 @@
   endif
   assign left = free_from | minus: sub
   assign total = sub | plus: ship
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+  assign wa = care_tel | remove: '+'
+  assign in_bag = '|'
+  for item in cart.items
+    assign k = item.product.metafields.lumiryaa.key.value | default: item.product.handle
+    assign in_bag = in_bag | append: k | append: '|'
+  endfor
+  assign n_on = 0
+  assign pick = nil
+  assign spf = nil
 -%}
-<div class="wrap">
-  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Bag</p><h1>Your bag</h1></header>
+{%- capture guide_url -%}{% render 'lum-purl', h: 'ritual-guide' %}{%- endcapture -%}
+{%- capture promise_url -%}{% render 'lum-purl', h: 'promise' %}{%- endcapture -%}
+{%- capture wait_url -%}{% render 'lum-purl', h: 'waitlist' %}{%- endcapture -%}
+{%- assign cards_html = '' -%}
+{%- capture nexts -%}
+  {%- for i in (1..4) -%}
+    {%- for p in collections.all.products -%}
+      {%- liquid
+        assign k = p.metafields.lumiryaa.key.value
+        if p.metafields.lumiryaa.step.value != i or k == 'ritual'
+          continue
+        endif
+        assign n_on = n_on | plus: 1
+        assign seek = '|' | append: k | append: '|'
+        if p.selected_or_first_available_variant.available
+          unless in_bag contains seek
+            if pick == nil
+              assign pick = p
+            endif
+            if k == 'spf'
+              assign spf = p
+            endif
+          endunless
+        endif
+      -%}
+      {%- if p.selected_or_first_available_variant.available -%}<template data-next="{{ k }}">{% render 'lum-bag-next', product: p %}</template>{%- endif -%}
+      {%- capture cards_html -%}{{ cards_html }}{% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1000px) 23vw, 50vw' %}{%- endcapture -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- liquid
+  if in_bag contains '|night|' and spf
+    assign pick = spf
+  endif
+  if in_bag contains '|ritual|'
+    assign pick = nil
+  endif
+-%}
+{%- capture links -%}
+  <ul class="lp-list">
+    <li><a href="{{ guide_url }}"><b>The ritual guide</b><span>What to use in the morning and at night, and how much</span></a></li>
+    <li><a href="{{ promise_url }}"><b>Our promise</b><span>What we print on a pack, and what we never claim</span></a></li>
+    <li><a href="/pages/shipping-policy"><b>Delivery</b><span>Where we send, what it costs and how long it takes</span></a></li>
+    <li><a href="/pages/refund-policy"><b>Returns</b><span>What can come back, and how the refund reaches you</span></a></li>
+  </ul>
+{%- endcapture -%}
+{%- capture bag_empty -%}
+  {%- if n_on > 1 -%}
+    <div class="bag-0"><div><h2>Nothing in it yet</h2><p>Start with any step. Each one works on its own.</p></div><a class="btn ghost" href="{{ routes.all_products_collection_url }}">See the whole shop</a></div>
+    <div class="lp-prods sh-{{ n_on }}" style="margin-top:32px"><div class="shop-grid">{{ cards_html }}</div></div>
+    <div class="lp-two sr-more"><h2>Before you choose</h2>{{ links }}</div>
+  {%- else -%}
+    <div class="lp-empty"><div>
+      <h2>Nothing in it yet</h2>
+      {%- if n_on > 0 -%}
+        <p>Whatever you add waits here while you look around.</p>
+        <div class="lp-acts"><a class="btn" href="{{ routes.all_products_collection_url }}">Go to the shop</a></div>
+      {%- else -%}
+        <p>There is nothing on sale just yet. Join the waitlist and we will write when the first step arrives.</p>
+        <div class="lp-acts"><a class="btn" href="{{ wait_url }}">Join the waitlist</a></div>
+      {%- endif -%}
+    </div>{{ links }}</div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture facts -%}
+  <ul class="sum-f">
+    <li><b>Delivery</b> across India, with a tracking link when your parcel leaves. <a href="/pages/shipping-policy">Times and charges</a></li>
+    <li><b>Returns</b> within {{ settings.returns_days | default: 7 }} days if unopened. If it arrives damaged or wrong, we replace it. <a href="/pages/refund-policy">How returns work</a></li>
+    <li><b>Payment</b> by UPI, card, net banking, wallet or cash on delivery, chosen at checkout.</li>
+    <li><b>A question first?</b> <a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">Ask us on WhatsApp</a></li>
+  </ul>
+{%- endcapture -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp">
+  <header class="lp-top small bagh">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <div class="wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Bag</p><h1>Your bag</h1></div>
+  </header>
+  <div class="lp-band"><div class="wrap">
   <div data-cart>
     {%- if cart.item_count == 0 -%}
-      <div style="padding:0 0 96px"><p style="font-size:18px;color:var(--muted);margin-bottom:20px">Your bag is empty.</p><a class="btn" href="{{ routes.all_products_collection_url }}">Shop the range</a></div>
+      {{ bag_empty }}
     {%- else -%}
       <div class="cartp"><div>
-        <div class="shipbar" style="padding:0 0 16px;border:0"><p>{% if left > 0 %}Add {% render 'lum-inr', n: left, cents: true %} more for free delivery.{% else %}Your order ships free.{% endif %}</p><i><b style="width:{{ pct | round: 2 }}%"></b></i></div>
+        <div class="shipbar"><p>{% if left > 0 %}Add {% render 'lum-inr', n: left, cents: true %} more for free delivery.{% else %}Your order ships free.{% endif %}</p><i><b style="width:{{ pct | round: 2 }}%"></b></i></div>
         <div class="lns">
           {%- for item in cart.items -%}
             {%- liquid
               assign m = item.product.metafields.lumiryaa
               assign k = m.key.value | default: item.product.handle
+              assign short = m.short_name.value | default: item.product.title
             -%}
-            <div class="ln"><a class="ln-img" href="{{ item.url }}">{%- if item.image -%}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 80, height: 80 }}{%- endif -%}</a><div class="ln-t"><a href="{{ item.url }}"><b>{{ m.short_name.value | default: item.product.title | escape }}</b></a><span>{{ m.size.value | escape }}{% if k != 'ritual' and m.step.value %}, step {{ m.step.value }}{% endif %}</span><div class="ln-c"><div class="qty" role="group" aria-label="Quantity"><button type="button" data-qty="{{ k }}" data-d="-1" aria-label="One less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output>{{ item.quantity }}</output><button type="button" data-qty="{{ k }}" data-d="1" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><button class="ln-rm" type="button" data-rm="{{ k }}">Remove</button></div></div><b class="ln-p">{% render 'lum-inr', n: item.final_line_price, cents: true %}</b></div>
+            <div class="ln"><a class="ln-img" href="{{ item.url }}" tabindex="-1" aria-hidden="true">{%- if item.image -%}{{ item.image | image_url: width: 208 | image_tag: alt: '', loading: 'lazy', width: 104, height: 104 }}{%- endif -%}</a><div class="ln-t"><a href="{{ item.url }}"><b>{{ short | escape }}</b></a><span>{{ m.size.value | escape }}{% if k != 'ritual' and m.step.value %}, step {{ m.step.value }}{% endif %}</span><div class="ln-c"><div class="qty" role="group" aria-label="Quantity of {{ short | escape }}"><button type="button" data-qty="{{ k }}" data-d="-1" aria-label="One less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output>{{ item.quantity }}</output><button type="button" data-qty="{{ k }}" data-d="1" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><button class="ln-rm" type="button" data-rm="{{ k }}">Remove<span class="vh"> {{ short | escape }}</span></button></div></div><b class="ln-p">{% render 'lum-inr', n: item.final_line_price, cents: true %}</b></div>
           {%- endfor -%}
         </div>
-        <div style="margin-top:20px" data-ups></div>
+        <div data-nextout>{%- if pick -%}{% render 'lum-bag-next', product: pick %}{%- endif -%}</div>
       </div>
-      <aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>{% render 'lum-inr', n: sub, cents: true %}</span></div><div class="row"><span>Delivery</span><span>{% if ship > 0 %}{% render 'lum-inr', n: ship, cents: true %}{% else %}Free{% endif %}</span></div>
-        <div class="row tot"><span>Total</span><span>{% render 'lum-inr', n: total, cents: true %}</span></div><p class="fine">Prices include GST. Express delivery and cash on delivery are chosen at checkout. Unopened products can be returned within {{ settings.returns_days | default: 7 }} days.</p>
-        <a class="btn wide" href="/checkout">Checkout</a><a class="lnk" href="{{ routes.all_products_collection_url }}" style="text-align:center">Keep shopping</a></aside></div>
+      <aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>{% render 'lum-inr', n: sub, cents: true %}</span></div><div class="row"><span>Standard delivery</span><span>{% if ship > 0 %}{% render 'lum-inr', n: ship, cents: true %}{% else %}Free{% endif %}</span></div>
+        <div class="row tot"><span>Total<small>Including GST</small></span><span>{% render 'lum-inr', n: total, cents: true %}</span></div>
+        <a class="btn wide" href="/checkout">Go to checkout</a><a class="lnk" href="{{ routes.all_products_collection_url }}">Keep shopping</a>{{ facts }}</aside></div>
     {%- endif -%}
   </div>
+  <p class="vh" role="status" data-cartsay></p>
+  </div></div>
+  <template data-empty>{{ bag_empty }}</template>
+  <template data-facts>{{ facts }}</template>
+  {{ nexts }}
 </div>
 <script>
   (function(){
     function boot(){
-      var L = window.LUM, $ = L.$, R = L.R || {};
+      var L = window.LUM, $ = L.$, R = L.R || {}, root = $('[data-cart]');
+      function tpl(sel){ var t = document.querySelector(sel); return t ? t.innerHTML : ''; }
+      function next(ids){
+        if (ids.indexOf('ritual') >= 0) return '';
+        var all = ['cleanser', 'serum', 'spf', 'night'].filter(function(k){ return ids.indexOf(k) < 0 && document.querySelector('template[data-next="' + k + '"]'); });
+        if (ids.indexOf('night') >= 0 && all.indexOf('spf') >= 0) return tpl('template[data-next="spf"]');
+        return all.length ? tpl('template[data-next="' + all[0] + '"]') : '';
+      }
+      // the lines are redrawn as a whole: remember which control was used, so the keyboard stays where it was
+      var last = '';
+      if (root) root.addEventListener('click', function(e){
+        var b = e.target.closest('[data-qty],[data-rm]'); if (!b) return;
+        last = b.hasAttribute('data-rm') ? '[data-rm="' + b.getAttribute('data-rm') + '"]' : '[data-qty="' + b.getAttribute('data-qty') + '"][data-d="' + b.getAttribute('data-d') + '"]';
+      }, true);
       function draw(){
-        var lines = L.cart.lines(), el = $('[data-cart]'); if (!el) return;
-        if (!lines.length) { el.innerHTML = '<div style="padding:0 0 96px"><p style="font-size:18px;color:var(--muted);margin-bottom:20px">Your bag is empty.</p><a class="btn" href="' + (R.shop || '/collections/all') + '">Shop the range</a></div>'; return; }
-        var sub = L.cart.subtotal(), ship = L.cart.shipping(sub);
-        el.innerHTML = '<div class="cartp"><div>' + L.shipBar(sub).replace('class="shipbar"', 'class="shipbar" style="padding:0 0 16px;border:0"') + '<div class="lns">' + lines.map(function(l){ return L.lineHTML(l); }).join('') + '</div>' +
-          '<div style="margin-top:20px">' + L.upsell().replace('class="ups"', 'class="ups" style="margin:0"') + '</div></div>' +
-          '<aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>' + L.money(sub) + '</span></div><div class="row"><span>Delivery</span><span>' + (ship ? L.money(ship) : 'Free') + '</span></div>' +
-          '<div class="row tot"><span>Total</span><span>' + L.money(sub + ship) + '</span></div><p class="fine">Prices include GST. Express delivery and cash on delivery are chosen at checkout. Unopened products can be returned within ' + L.CONFIG.returnsDays + ' days.</p>' +
-          '<a class="btn wide" href="' + (R.checkout || '/checkout') + '">Checkout</a><a class="lnk" href="' + (R.shop || '/collections/all') + '" style="text-align:center">Keep shopping</a></aside></div>';
+        if (!root) return;
+        var lines = L.cart.lines(), back = last, at = document.activeElement; last = '';
+        if (!lines.length) root.innerHTML = tpl('template[data-empty]');
+        else {
+          var sub = L.cart.subtotal(), ship = L.cart.shipping(sub), shop = R.shop || '/collections/all';
+          root.innerHTML = '<div class="cartp"><div>' + L.shipBar(sub) + '<div class="lns">' + lines.map(function(l){ return L.lineHTML(l); }).join('') + '</div><div data-nextout>' + next(lines.map(function(l){ return l.id; })) + '</div></div>' +
+            '<aside class="sum" aria-label="Order summary"><h2>Summary</h2><div class="row"><span>Subtotal</span><span>' + L.money(sub) + '</span></div><div class="row"><span>Standard delivery</span><span>' + (ship ? L.money(ship) : 'Free') + '</span></div>' +
+            '<div class="row tot"><span>Total<small>Including GST</small></span><span>' + L.money(sub + ship) + '</span></div>' +
+            '<a class="btn wide" href="' + (R.checkout || '/checkout') + '">Go to checkout</a><a class="lnk" href="' + shop + '">Keep shopping</a>' + tpl('template[data-facts]') + '</aside></div>';
+        }
+        if (back && (!at || at === document.body || !document.contains(at) || root.contains(at))) {
+          var f = root.querySelector(back) || root.querySelector('[data-rm], a[href], button');
+          if (f) f.focus({ preventScroll: true });
+        }
+        var say = $('[data-cartsay]'); if (say) say.textContent = lines.length ? 'Bag updated. Subtotal ' + L.money(L.cart.subtotal()) + '.' : 'Your bag is empty.';
       }
       L.onCart(draw);
-      var u = $('[data-ups]'); if (u) u.innerHTML = L.upsell().replace('class="ups"', 'class="ups" style="margin:0"');
     }
     var L = window.LUM = window.LUM || {};
     if (L.addFlow) boot(); else (L.ready = L.ready || []).push(boot);

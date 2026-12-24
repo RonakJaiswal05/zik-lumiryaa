@@ -1,0 +1,99 @@
+{%- doc -%}
+  How to use it: one picture for each step, to swipe or tap through. The Night Cream adds how often, as seven nights; the words of
+  that control follow lumiryaa.use_steps and faq (two or three nights a week, on alternate nights, then build up gradually).
+  One line of caution stays in sight; every caution, storage and the legal facts of the pack are folds.
+  Pictures: assets/pdp_<key>_<name>.webp, named in `pics` in the order of the steps; the pack where there are none.
+  @param {product} product
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign k = m.key.value
+  assign steps = m.use_steps.value
+  assign care = m.care_points.value
+  assign pics = '' | split: ','
+  assign alts = '' | split: '|'
+  assign skip = -1
+  assign lead = '0' | split: ','
+  case k
+    when 'cleanser'
+      assign pics = 'cheek,milk,basin' | split: ','
+      assign alts = 'The model with the cleanser massaged over her damp cheek|Clear water falling into soft white foam in a pale stone basin|The tube beside a stone basin and a running brass tap' | split: '|'
+    when 'serum'
+      assign pics = 'skin,drops,after' | split: ','
+      assign alts = 'The model with clean, bare skin|Two drops of the serum on two fingertips, with the dropper above|The model with a stroke of white cream on her cheek' | split: '|'
+    when 'spf'
+      assign pics = 'fingers,settle,out' | split: ','
+      assign alts = 'Two finger-lengths of the cream on a raised hand|The model with a stroke of the cream on her cheek|The tube on a sunlit terrace wall beside a potted hibiscus' | split: '|'
+  endcase
+  if k == 'night'
+    assign pics = 'palm,cheek,,morn' | split: ','
+    assign alts = 'The jar resting in the palm of a hand|The model pressing a little cream into her cheek with two fingers||The model with morning light across her face' | split: '|'
+    comment
+      the third direction is how often: the seven nights show it
+    endcomment
+    assign skip = 2
+    assign lead = '0,3' | split: ','
+  endif
+  assign shown = steps.size
+  if skip >= 0
+    assign shown = shown | minus: 1
+  endif
+-%}
+<section class="p-room p-how{% if k == 'night' %} p-how-n{% endif %}" id="use" aria-labelledby="h-use"><div class="wrap">
+  <h2 id="h-use">How to use it</h2>
+  <div class="p-h-a" data-steps role="group" aria-roledescription="carousel" aria-label="How to use it, step by step">
+    {%- if steps.size > 0 -%}
+    <ol class="p-h-t" data-strack tabindex="0" aria-label="Steps, scroll sideways">
+      {%- assign n = 0 -%}
+      {%- for s in steps -%}
+        {%- if forloop.index0 == skip -%}{%- continue -%}{%- endif -%}
+        {%- assign n = n | plus: 1 -%}{%- assign pic = pics[forloop.index0] -%}
+        <li data-n="{{ n }}">
+          {%- if pic != blank -%}
+            {%- assign big = 'pdp_' | append: k | append: '_' | append: pic | append: '.webp' -%}{%- assign small = 'pdp_' | append: k | append: '_' | append: pic | append: '_m.webp' -%}
+            <img src="{{ big | asset_url }}" srcset="{{ small | asset_url }} 760w, {{ big | asset_url }} 1200w" sizes="(min-width: 900px) 50vw, 88vw" alt="{{ alts[forloop.index0] | escape }}" width="1200" height="1200" loading="lazy">
+          {%- elsif m.cutout.value != blank -%}
+            <img class="pack" src="{{ m.cutout.value | append: '.webp' | asset_url }}" alt="" width="480" height="1146" loading="lazy">
+          {%- endif -%}
+          <p>{{ s | escape }}</p>
+        </li>
+      {%- endfor -%}
+    </ol>
+    {%- if shown > 1 -%}
+      <div class="p-h-n">{% for i in (1..shown) %}<button type="button" data-sgo="{{ forloop.index0 }}" aria-label="Step {{ i }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ i }}</button>{% endfor %}</div>
+    {%- endif -%}
+    {%- elsif m.how_to_use.value != blank -%}<p>{{ m.how_to_use.value | escape }}</p>{%- endif -%}
+  </div>
+  <div class="p-h-b">
+    {%- if k == 'night' -%}
+      {%- assign days = 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday' | split: ',' -%}
+      <div class="p-n" data-nights data-state="2"><h3>How often</h3>
+        <div class="p-seg" role="group" aria-label="How often"><button type="button" data-ns="2" aria-pressed="true">Two nights</button><button type="button" data-ns="3" aria-pressed="false">Three nights</button><button type="button" data-ns="4" aria-pressed="false">Then build up</button></div>
+        <div class="p-n-w" aria-hidden="true">
+          {%- for d in days -%}<span class="moon m{{ forloop.index }}"><i></i><b>{{ d | slice: 0 }}</b></span>{%- endfor -%}
+          {%- for d in days -%}<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>{%- endfor -%}
+        </div>
+        <div class="p-n-k"><p data-nsay aria-live="polite">On alternate nights, to begin</p><p>Sunscreen every morning</p></div>
+      </div>
+    {%- endif -%}
+    {%- if care.size > 0 -%}<p class="p-care1">{% for i in lead %}{% assign ci = i | plus: 0 %}{{ care[ci] | escape }} {% endfor %}</p>{%- endif -%}
+    {%- capture body -%}
+      {%- if care.size > 0 -%}<ul class="p-dash">{% for c in care %}<li>{{ c | escape }}</li>{% endfor %}</ul>{%- endif -%}
+      {%- if m.precautions.value != blank -%}<h4>As printed on the pack</h4><p>{{ m.precautions.value | escape }}</p>{%- endif -%}
+    {%- endcapture -%}
+    {%- if body != blank -%}{% render 'lum-pdp-fold', title: 'All cautions', body: body, html: true, id: 'cautions' %}{%- endif -%}
+    {%- capture body -%}
+      <dl class="p-spec">
+        <div><dt>Product</dt><dd>{{ product.title | escape }}</dd></div>
+        {%- if m.size.value != blank -%}<div><dt>Net quantity</dt><dd>{{ m.size.value | escape }}</dd></div>{%- endif -%}
+        <div><dt>MRP</dt><dd>{% render 'lum-inr', n: product.selected_or_first_available_variant.price, cents: true %}, inclusive of all taxes</dd></div>
+        {%- if m.storage.value != blank -%}<div><dt>Storage</dt><dd>{{ m.storage.value | escape }}</dd></div>{%- endif -%}
+        <div><dt>Country of origin</dt><dd>India</dd></div>
+        {%- if m.made_by.value != blank -%}<div><dt>Manufactured by</dt><dd>{{ m.made_by.value | escape | newline_to_br }}</dd></div>{%- endif -%}
+        {%- if settings.company_name != blank -%}<div><dt>Marketed by</dt><dd>{{ settings.company_name | escape }}{% if settings.company_address != blank %}, {{ settings.company_address | escape }}{% endif %}</dd></div>{%- endif -%}
+        {%- if settings.care_email != blank -%}<div><dt>Customer care</dt><dd><a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a>{% if settings.care_phone != blank %}<br>{{ settings.care_phone | escape }}{% endif %}</dd></div>{%- endif -%}
+      </dl>
+    {%- endcapture -%}
+    {% render 'lum-pdp-fold', title: 'Storage and pack details', body: body, html: true %}
+  </div>
+</div></section>

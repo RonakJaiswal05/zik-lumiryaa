@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:M;src:url(../../theme/assets/marcellus.woff2)}
+@font-face{font-family:A;src:url(../../theme/assets/Aspekta-400.woff2);font-weight:400}
+@font-face{font-family:A;src:url(../../theme/assets/Aspekta-600.woff2);font-weight:600}
+*{margin:0;box-sizing:border-box}
+body{background:#777}
+.s{position:relative;width:2000px;height:2000px;overflow:hidden;font:400 66px/1.32 A;color:#F6F1E6;background:#37110f}
+.s.paper{background:#EFE3D4;color:#3b1210}
+.s>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+h2{font:400 168px/1.04 M;text-wrap:balance}
+.w{position:absolute;font:400 124px/1 M;white-space:nowrap}
+.d{position:absolute;font:400 210px/.92 M;white-space:nowrap}
+.d span{display:block;font:400 72px/1.2 A;margin-top:18px}
+.d.r{text-align:right}
+b{font-weight:600}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg path,svg line{fill:none;stroke:currentColor;stroke-width:4}
+svg circle{fill:currentColor}
+.t{position:absolute}
+.note{position:absolute}
+.brass{color:#F0C98A}
+.red{color:#A62825}
+</style>
+
+<section class="s paper" id="n1"><img class="bg" src="out/night_pack.png"></section>
+
+<section class="s" id="n2"><img class="bg" src="out/night_face.png"></section>
+
+<!-- few words, large: every picture must read at the size of a phone -->
+<section class="s" id="n3"><img class="bg" src="src/skin1.png">
+  <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(31,10,8,.6),rgba(31,10,8,.2) 40%,rgba(31,10,8,0) 52%)"></div>
+  <div class="t brass" style="left:120px;top:560px;font-size:76px">Skin looks</div>
+  <svg viewBox="0 0 2000 2000" class="brass">
+    <path d="M690 772H1010"/><circle cx="1010" cy="772" r="15"/>
+    <path d="M770 1022H1000L1150 1150"/><circle cx="1150" cy="1150" r="15"/>
+    <path d="M500 1272H1070L1318 1478"/><circle cx="1318" cy="1478" r="15"/>
+  </svg>
+  <div class="w" style="left:120px;top:706px">smoother</div>
+  <div class="w" style="left:120px;top:956px">more even</div>
+  <div class="w" style="left:120px;top:1206px">firmer</div>
+  <div class="t" style="left:120px;bottom:116px;font-size:58px">With consistent use</div>
+</section>
+
+<section class="s" id="n4"><img class="bg" src="src/swatch1.png">
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(31,10,8,.4),rgba(31,10,8,0) 40%)"></div>
+  <div class="d" style="left:120px;top:150px">0.3%<span>Retinol</span></div>
+  <div class="d r" style="right:120px;bottom:120px">2%<span>Saffron</span></div>
+</section>
+
+<section class="s paper" id="n5"><img class="bg" src="out/night_pack_c.png">
+  <div class="d red" style="left:120px;top:150px">4%<span style="color:#3b1210">Squalane</span></div>
+  <div class="d r red" style="right:120px;top:150px">2%<span style="color:#3b1210">Niacinamide</span></div>
+  <div class="d red" style="left:120px;bottom:120px">2%<span style="color:#3b1210">Ginseng</span></div>
+  <div class="d r red" style="right:120px;bottom:120px">1%<span style="color:#3b1210">Ceramides</span></div>
+</section>
+
+<section class="s" id="n6"><img class="bg" src="out/night_palm.png">
+  <h2 class="t" style="left:120px;top:140px;width:1400px">Fits in your palm</h2>
+</section>
+
+<section class="s" id="n7"><img class="bg" src="src/cheek1.png">
+  <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(31,10,8,.7),rgba(31,10,8,.35) 36%,rgba(31,10,8,0) 56%)"></div>
+  <h2 class="t" style="left:120px;top:140px;width:800px;font-size:146px;white-space:nowrap">Pea-sized,<br>at night</h2>
+</section>

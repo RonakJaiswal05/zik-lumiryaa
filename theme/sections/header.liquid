@@ -7,9 +7,13 @@
 {%- liquid
   assign main_menu = linklists[section.settings.menu]
   assign mobile_menu = linklists[section.settings.menu_mobile]
-  assign ritual_url = '/products/the-ritual'
+  assign about_open = false
+  if pages['about-us'].published_at != blank
+    assign about_open = true
+  endif
   assign blog_url = '/blogs/journal'
 -%}
+{%- capture ritual_url -%}{% render 'lum-purl', h: 'ritual' %}{%- endcapture -%}
 {%- capture free_from -%}{% render 'lum-inr', n: settings.free_ship_from %}{%- endcapture -%}
 {%- capture icon_menu -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>{%- endcapture -%}
 {%- capture icon_search -%}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>{%- endcapture -%}
@@ -24,9 +28,9 @@
   </a>
   <nav class="nav-links" aria-label="Main">
     <a href="{{ routes.all_products_collection_url }}">Shop</a>
-    <button type="button" data-go="7">The ritual</button>
-    <a href="#ingredients">Ingredients</a>
-    <a href="#legacy">Our story</a>
+    <a href="{{ ritual_url }}">The Ritual</a>
+    <a href="/pages/our-story">Our story</a>
+    {%- if about_open %}<a href="/pages/about-us">About us</a>{% endif -%}
     <a href="{{ blog_url }}">Journal</a>
   </nav>
   <div class="r"><button class="nicon nmenu" type="button" data-menu aria-label="Menu">{{ icon_menu }}</button><button class="nicon" type="button" data-search aria-label="Search">{{ icon_search }}</button><a class="nicon" href="{{ routes.account_url }}" aria-label="Account">{{ icon_user }}</a><button class="bag" type="button" id="bag" data-bag aria-haspopup="dialog">Bag (<span data-count>{{ cart.item_count }}</span>)</button></div>
@@ -41,6 +45,10 @@
         {%- for link in main_menu.links -%}
           {%- liquid
             assign here = false
+            assign to = link.url
+            if to == '/products/the-ritual'
+              assign to = ritual_url
+            endif
             if link.url != '/' and request.path contains link.url
               assign here = true
             endif
@@ -48,13 +56,14 @@
               assign here = true
             endif
           -%}
-          <a href="{{ link.url }}"{% if here %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          <a href="{{ to }}"{% if here %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {%- if link.url == '/pages/our-story' and about_open -%}<a href="/pages/about-us"{% if template.suffix == 'about' %} aria-current="page"{% endif %}>About us</a>{%- endif -%}
         {%- endfor -%}
       {%- else -%}
         <a href="{{ routes.all_products_collection_url }}"{% if template.name == 'collection' %} aria-current="page"{% endif %}>Shop</a>
         <a href="{{ ritual_url }}"{% if request.path == ritual_url %} aria-current="page"{% endif %}>The Ritual</a>
-        <a href="/pages/ingredients"{% if template.suffix == 'ingredients' %} aria-current="page"{% endif %}>Ingredients</a>
         <a href="/pages/our-story"{% if template.suffix == 'story' %} aria-current="page"{% endif %}>Our story</a>
+        <a href="/pages/about-us"{% if template.suffix == 'about' %} aria-current="page"{% endif %}>About us</a>
         <a href="{{ blog_url }}"{% if template.name == 'blog' or template.name == 'article' %} aria-current="page"{% endif %}>Journal</a>
       {%- endif -%}
     </nav>
@@ -73,9 +82,9 @@
   window.LUM = window.LUM || {};
   LUM.NAV_M = [
     {%- if mobile_menu.links.size > 0 -%}
-      {%- for link in mobile_menu.links -%}[{{ link.url | json }}, {{ link.title | json }}]{% unless forloop.last %},{% endunless %}{%- endfor -%}
+      {%- for link in mobile_menu.links -%}{%- assign to = link.url -%}{%- if to == '/products/the-ritual' -%}{%- assign to = ritual_url -%}{%- endif -%}[{{ to | json }}, {{ link.title | json }}]{% if to == '/pages/our-story' and about_open %}, ["/pages/about-us", "About us"]{% endif %}{% unless forloop.last %},{% endunless %}{%- endfor -%}
     {%- else -%}
-      [{{ routes.all_products_collection_url | json }}, "Shop"], [{{ ritual_url | json }}, "The Ritual"], ["/pages/ingredients", "Ingredients"], ["/pages/our-story", "Our story"], ["/pages/founders", "Founders"], [{{ blog_url | json }}, "Journal"]
+      [{{ routes.all_products_collection_url | json }}, "Shop"], [{{ ritual_url | json }}, "The Ritual"], ["/pages/our-story", "Our story"], ["/pages/about-us", "About us"], ["/pages/founders", "Founders"], [{{ blog_url | json }}, "Journal"]
     {%- endif -%}
   ];
 </script>
@@ -87,7 +96,7 @@
   "settings": [
     { "type": "text", "id": "announcement", "label": "Announcement", "default": "Free delivery above [free_from], cash on delivery available", "info": "[free_from] shows the free-delivery threshold from the theme settings." },
     { "type": "link_list", "id": "menu", "label": "Main menu", "default": "main-menu" },
-    { "type": "link_list", "id": "menu_mobile", "label": "Mobile menu", "info": "The menu drawer on phones. Falls back to Shop, The Ritual, Ingredients, Our story, Founders and Journal." }
+    { "type": "link_list", "id": "menu_mobile", "label": "Mobile menu", "info": "The menu drawer on phones. Falls back to Shop, The Ritual, Our story, About us, Founders and Journal." }
   ]
 }
 {% endschema %}

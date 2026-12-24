@@ -1,6 +1,0 @@
-{%- doc -%}
-  A countdown to a reveal; lum-prelaunch.js counts it down in the browser and reloads the page at zero.
-  @param {number} at - the reveal time, in seconds since 1970
-  @param {string} label - what it counts down to, read by screen readers
-{%- enddoc -%}
-<div class="pl-count" data-pl-count="{{ at }}" role="timer" aria-label="{{ label | escape }}"><div><b>00</b><i>days</i></div><div><b>00</b><i>hours</i></div><div><b>00</b><i>minutes</i></div><div><b>00</b><i>seconds</i></div></div>

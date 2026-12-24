@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "page-promise", "settings": {} }
+  },
+  "order": ["main"]
+}

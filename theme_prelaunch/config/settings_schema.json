@@ -215,7 +215,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Each product appears on the site at its reveal time. Until then the shelf, the shop and its page show its step, its Ayurvedic ingredient and its benefits: never its name, its clinical active or its doses."
+        "content": "Each product appears on the site at its reveal time. Until then the shelf, the shop and its page show a silhouette, the date and the waitlist, and nothing about what it is."
       },
       {
         "type": "select",

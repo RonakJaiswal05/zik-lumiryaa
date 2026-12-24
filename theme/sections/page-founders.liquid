@@ -1,93 +1,58 @@
 {%- comment -%}
-  Founders: Abhinn and Vedant. The founders' own note and photos are marked drafts until they send theirs.
-  Built by setup/build_pages.py from the approved prototype; rebuild rather than editing by hand.
+  Founders: Abhinn and Vedant. One portrait, why they started, how the work is split, what they took from the family, how to write to them.
+  Styles: assets/lum-about.css (shared with Our story and About us). Names no product and no percentage, so it is safe before every reveal.
+  Hand-written: do not rebuild from setup/build_pages.py. When the founders send their own note or their roles, add them to .fo-work.
 {%- endcomment -%}
-  <div class="wrap">
-    <section class="fh">
-      <div>
-        <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / <a href="/pages/our-story">Our story</a> / Founders</p>
-        <p class="deva">॥ निखारः ॥</p>
-        <h1>Abhinn &amp; Vedant</h1>
-        <p class="l">The third generation of a family that has looked after skin for two. Lumiryaa is what they decided to make of it.</p>
-        <div class="acts"><a class="btn" href="/products/the-ritual">Shop the ritual</a><a class="btn ghost" href="/pages/our-story">The family story</a></div>
-      </div>
-      <figure class="print"><img src="{{ 'print_founders.webp' | asset_url }}" width="984" height="1230" alt="Abhinn and Vedant, co-founders of Lumiryaa"><figcaption>Abhinn &amp; Vedant</figcaption></figure>
-    </section>
+{{ 'lum-about.css' | asset_url | stylesheet_tag }}
+<div class="fo">
 
-    <section class="why" aria-labelledby="h-why">
-      <div><p class="eyebrow">Why we started</p><h2 id="h-why">Skincare should not feel like a second job</h2></div>
-      <div>
-        <p>We grew up between two kinds of care: the remedies our family trusted, and the science on our father's desk. In our father's clinic, skin was treated with actives chosen for a reason and set at a dose that does something.</p>
-        <p class="pull">Most routines ask you to be the chemist. We wanted to decide it for you, and show our working.</p>
-        <p>So we built four products, used in one order: cleanse, treat, protect, repair. Each one pairs a single Ayurvedic ingredient with a single clinical active, and both doses are printed on the front of the pack, where you can read them before you buy.</p>
-        <p>We did not want a shelf of fifteen bottles. We wanted a ritual short enough to keep, morning and night, for skin that tells your story.</p>
-      </div>
-    </section>
-
-    <section class="duo" aria-label="The founders">
-      <article>
-        <span class="who">Abhinn</span><span class="role">Co-founder</span>
-        <p>Third generation of the family behind Lumiryaa, and co-founder of the brand.</p>
-        <p class="ph">To come from Abhinn: his role, what he looks after day to day, and one line in his own words.</p>
-      </article>
-      <article>
-        <span class="who">Vedant</span><span class="role">Co-founder</span>
-        <p>Third generation of the family behind Lumiryaa, and co-founder of the brand.</p>
-        <p class="ph">To come from Vedant: his role, what he looks after day to day, and one line in his own words.</p>
-      </article>
-    </section>
-  </div>
-
-  <section class="sec inherit" aria-labelledby="h-inh" style="margin-top:clamp(56px,9vh,96px)">
-    <div class="wrap">
-      <div class="sec-h"><div><p class="eyebrow" style="color:var(--brass)">What we inherited</p><h2 id="h-inh">Three generations, three rules</h2></div><p>The line under our logo is the whole idea. Knowledge became science. Science became care.</p></div>
-      <div class="inh">
-        <div><span class="deva">ज्ञानं</span><b>The law ledger</b><span class="g">Our grandfather</span><p>A claim on a pack is a promise. If it cannot be proved, it is not said.</p></div>
-        <div><span class="deva">विज्ञानं</span><b>The dermatologist's desk</b><span class="g">Our father</span><p>Listen to skin before you treat it, and know the dose at which an ingredient begins to matter.</p></div>
-        <div><span class="deva">निखारः</span><b>The formulation notebook</b><span class="g">Abhinn &amp; Vedant</span><p>One Ayurvedic ingredient and one clinical active in every step, printed on the front.</p></div>
-      </div>
+  <section class="fo-open" aria-labelledby="h-fo">
+    <div class="fo-open-m"><img src="{{ 'fam_founders.webp' | asset_url }}" srcset="{{ 'fam_founders_m.webp' | asset_url }} 760w, {{ 'fam_founders.webp' | asset_url }} 984w" sizes="(max-width: 900px) 100vw, 50vw" width="984" height="1230" alt="Abhinn and Vedant smiling, arms around each other’s shoulders" fetchpriority="high"></div>
+    <div class="fo-open-t">
+      <p class="lab-crumbs"><a href="{{ routes.root_url }}">Home</a> / <a href="/pages/our-story">Our story</a> / Founders</p>
+      <h1 id="h-fo">Abhinn <span>and Vedant</span></h1>
+      <p class="fo-lead">Co-founders of Lumiryaa, and the third generation of a family in drug and cosmetic law and dermatology.</p>
+      <p class="fo-acts"><a class="lab-btn on-wall" href="{% render 'lum-purl', h: 'ritual' %}">See the ritual</a><a class="lab-lnk" href="/pages/our-story">Read the family story</a></p>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-how">
-    <div class="wrap">
-      <div class="sec-h"><div><p class="eyebrow">How we decide a formula</p><h2 id="h-how">Four questions before anything is made</h2></div></div>
-      <ol class="how4">
-        <li><b>What does skin need here?</b><p>Each step starts from one job: cleanse, treat, protect or repair. Nothing goes in that does not serve it.</p></li>
-        <li><b>Which tradition answers it?</b><p>One Ayurvedic ingredient with a long history for that job: Neem, Kumkumadi, Amla, Saffron.</p></li>
-        <li><b>Which active proves it?</b><p>One clinical active alongside it: Niacinamide, Cica Exosomes, Retinol, at a dose a dermatologist stands behind.</p></li>
-        <li><b>Can we print it?</b><p>Both doses go on the front of the pack. If we cannot say it plainly, we do not say it.</p></li>
-      </ol>
+  <section class="fo-why" aria-labelledby="h-why">
+    <h2 id="h-why">Skincare should not feel like a second job</h2>
+    <div>
+      <p>Most routines ask you to be the chemist: read the research, choose the actives, work out the order and hope they get along. We wanted to do that part for you, and show our working.</p>
+      <p>So Lumiryaa is four products, used in one order, morning and evening. Each pairs one modern active with one ingredient used in Ayurveda, and both percentages are printed on the front of the pack, where you can read them before you buy.</p>
+      <p>We did not want a shelf of fifteen bottles. We wanted a ritual short enough to keep.</p>
+    </div>
+    <div class="fo-work">
+      <p>One of us leads on formulation and ingredients.</p>
+      <p>The other leads on the brand and the business.</p>
     </div>
   </section>
 
-  <section class="sec" style="background:var(--card)">
-    <div class="wrap">
-      <div class="note2" style="max-width:760px;margin:0 auto">
-        <span class="tag" style="background:var(--paper)">Draft until the founders send their own note</span>
-        <h2 style="font-size:clamp(40px,4.6vw,72px);font-style:italic;margin-bottom:28px">This moment is yours.</h2>
-        <p style="font-size:19px;line-height:1.7;margin-bottom:18px">Skincare should not feel like a second job. We built Lumiryaa so it would not: four products, decided for you, each pairing time-honoured Ayurveda with modern skin science at doses we print on the front.</p>
-        <p style="font-size:19px;line-height:1.7;margin-bottom:18px">Our grandfather taught us that a promise on a pack is a promise you keep. Our father taught us to listen to skin before we treat it. We are still learning from both.</p>
-        <p style="font-family:var(--display);font-size:22px;color:var(--red);margin-top:28px">Abhinn and Vedant, Co-Founders</p>
-      </div>
+  <section class="fo-split" aria-labelledby="h-inh">
+    <img src="{{ 'fam_family.webp' | asset_url }}" srcset="{{ 'fam_family_m.webp' | asset_url }} 860w, {{ 'fam_family.webp' | asset_url }} 1280w" sizes="(max-width: 900px) 100vw, 57vw" width="1280" height="960" alt="Three generations of the family close together for a photograph, our grandfather in the middle" loading="lazy" decoding="async">
+    <div>
+      <h2 id="h-inh">What we took from home</h2>
+      <p>From our grandfather’s field, the law of drugs and cosmetics: a claim on a pack is a promise. If we can’t prove it, we don’t say it.</p>
+      <p>From our father’s, dermatology: understand skin before you choose anything for it, and always ask how much.</p>
+      <p><a class="lab-lnk" href="{% render 'lum-purl', h: 'about-us' %}">See how a formula is decided</a></p>
     </div>
   </section>
 
-  <div class="wrap">
-    <section class="sec write" aria-labelledby="h-write">
-      <div><h2 id="h-write">Write to the founders</h2><p>Questions, feedback on the ritual, or a story about your skin. Email us with "For the founders" in the subject and it will go to Abhinn and Vedant.</p></div>
-      <a class="btn" href="mailto:care@lumiryaa.com?subject=For%20the%20founders">Email the founders</a>
-    </section>
-  </div>
+  <section class="fo-letter" aria-labelledby="h-write">
+    <h2 id="h-write">Write to the founders</h2>
+    <div>
+      <p>A question, something we could do better, or how the ritual is going for you. Put “For the founders” in the subject and it goes to the two of us.</p>
+      <p><a class="lab-btn" href="mailto:{{ settings.care_email | default: 'care@lumiryaa.com' }}?subject=For%20the%20founders">Email the founders</a></p>
+    </div>
+  </section>
+</div>
 
 {% schema %}
 {
   "name": "Founders",
   "settings": [
-    {
-      "type": "paragraph",
-      "content": "The approved page design. Founders' own words and photos replace the marked drafts when they arrive."
-    }
+    { "type": "paragraph", "content": "The founders’ page. Their email address comes from the theme settings (Store details)." }
   ]
 }
 {% endschema %}

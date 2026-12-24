@@ -1,3 +1,8 @@
+{%- comment -%}
+  Shop page: the four in the order they are used, two by two, then the set. One product on sale = one wide picture. What each
+  date may show is decided by `phase` and `lit` (setup/build_prelaunch_theme.py replaces the block between the two "launch" comments).
+  A product that is not on sale yet is shown only on a theme that is not the published one, so the site can be walked through before launch.
+{%- endcomment -%}
 {%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
 {%- liquid
   assign pl_parts = pl_raw | strip | split: '|'
@@ -7,103 +12,114 @@
   case pl_phase
     when 'full'
       assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
     when 'night'
       assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
     else
       assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
   endcase
 -%}
-{%- comment -%}
-  Shop page, from the prototype's shop.html: step chips, concern filter and sort over the product cards,
-  four steps in ritual order then The Ritual. Filtering and sorting run in the page (assets/lum-shop.js);
-  without JavaScript every product is listed.
-{%- endcomment -%}
+{%- assign phase = pl_phase -%}{%- assign lit = pl_lit -%}
+{%- if pl_phase == 'brand' -%}
+  {% render 'lum-sealed', k: 'all', pl_night: pl_night, pl_full: pl_full, pl_phase: pl_phase, pl_lit: pl_lit %}
+{%- else -%}
 {%- liquid
   assign is_all = false
   if collection.handle == 'all' or collection.handle == blank
     assign is_all = true
   endif
   assign heading = collection.title
-  assign intro = collection.description
   if is_all
     assign heading = section.settings.heading
-    assign intro = section.settings.intro
-    unless pl_phase == 'full'
-      assign intro = 'Four steps, each pairing one Ayurvedic ingredient with one clinical active, at doses printed on the pack. Each step goes on sale the moment it is revealed.'
-    endunless
   endif
-  assign concerns = ''
+  assign keys = 'cleanser,serum,spf,night' | split: ','
+  assign show = ''
+  assign set_on = false
+  assign set_p = nil
+  assign rest = 0
+  for k in keys
+    unless lit contains k
+      continue
+    endunless
+    assign here = false
+    for p in collection.products
+      if p.metafields.lumiryaa.key.value == k
+        assign here = true
+        break
+      endif
+    endfor
+    if here or is_all and theme.role != 'main'
+      assign show = show | append: k | append: ','
+    endif
+  endfor
+  for p in collection.products
+    if p.metafields.lumiryaa.key.value == 'ritual' and lit contains 'ritual'
+      assign set_on = true
+      assign set_p = p
+    elsif p.metafields.lumiryaa.key.value == blank
+      assign rest = rest | plus: 1
+    endif
+  endfor
+  if is_all and lit contains 'ritual' and theme.role != 'main'
+    assign set_on = true
+  endif
+  assign shown = show | split: ','
 -%}
-<div class="wrap">
-  <header class="pg-h">
-    <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {% if is_all %}Shop{% else %}<a href="{{ routes.all_products_collection_url }}">Shop</a> / {{ collection.title | escape }}{% endif %}</p>
-    <h1>{{ heading | escape }}</h1>
-    {%- if intro != blank -%}<p>{{ intro | strip_html }}</p>{%- endif -%}
-  </header>
-
-  {%- paginate collection.products by 48 -%}
-    {%- capture grid -%}
-      {%- for i in (1..4) -%}
-        {%- for p in collection.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
-          {%- assign pm = p.metafields.lumiryaa -%}
-          {%- if pm.step.value == i and pm.key.value != 'ritual' -%}
-            {%- assign pc = pm.concern.value | join: '|' -%}
-            {%- assign concerns = concerns | append: pc | append: '|' -%}
-            {%- comment -%} the first row is on screen at load: no lazy loading, and the first card's image first {%- endcomment -%}
-            {%- if i == 1 -%}
-              {% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw', eager: true, lcp: true %}
-            {%- elsif i <= 3 -%}
-              {% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw', eager: true %}
-            {%- else -%}
-              {% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw' %}
-            {%- endif -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endfor -%}
-      {%- for p in collection.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
-        {%- assign pm = p.metafields.lumiryaa -%}
-        {%- if pm.key.value == blank -%}
-          {% render 'lum-card', product: p, btn: true %}
-        {%- endif -%}
-      {%- endfor -%}
-      {%- for p in collection.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
-        {%- if p.metafields.lumiryaa.key.value == 'ritual' -%}{% render 'lum-card', product: p %}{%- endif -%}
-      {%- endfor -%}
-    {%- endcapture -%}
-    {%- assign concern_list = concerns | split: '|' | uniq | sort_natural -%}
-
-    <div class="filt"{% unless pl_phase == 'full' %} hidden{% endunless %}>
-      <div class="chips" role="group" aria-label="Filter by step" data-filter>
-        <button class="chip" type="button" aria-pressed="true" data-f="all">All</button>
-        <button class="chip" type="button" aria-pressed="false" data-f="cleanse">Cleanse</button>
-        <button class="chip" type="button" aria-pressed="false" data-f="treat">Treat</button>
-        <button class="chip" type="button" aria-pressed="false" data-f="protect">Protect</button>
-        <button class="chip" type="button" aria-pressed="false" data-f="repair">Repair</button>
-        <button class="chip" type="button" aria-pressed="false" data-f="set">Sets</button>
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+{{ 'lum-shop.css' | asset_url | stylesheet_tag }}
+<div class="lp shp">
+  <div class="shp-in">
+    <header class="shp-h"><h1>{{ heading | escape }}</h1></header>
+    {%- if shown.size == 4 %}
+    <div class="shp-f" data-find role="group" aria-labelledby="shp-fq">
+      <p id="shp-fq">Where would you like to start?</p>
+      <div>
+        <button type="button" data-for="serum" aria-pressed="false">Dark spots</button><button type="button" data-for="night" aria-pressed="false">Fine lines</button><button type="button" data-for="serum night" aria-pressed="false">Dullness</button><button type="button" data-for="cleanser" aria-pressed="false">Oil and pores</button><button type="button" data-for="spf" aria-pressed="false">Sun care</button>
       </div>
-      <div class="filt-r">
-        {%- if section.settings.show_concern and concern_list.size > 0 -%}
-          <label>Concern <select data-concern><option value="">All concerns</option>{% for c in concern_list %}{% if c != blank %}<option value="{{ c | escape }}">{{ c | escape }}</option>{% endif %}{% endfor %}</select></label>
-        {%- endif -%}
-        <label>Sort <select data-sort><option value="order">Ritual order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
-      </div>
+      <p class="vh" role="status" data-findsay></p>
     </div>
-    <h2 class="vh">Products</h2>{%- comment -%} for screen readers: the cards' h3s need an h2 above them {%- endcomment -%}
-    <div class="shop-grid" data-grid>{{ grid }}</div>
+    {%- endif -%}
+    {%- if shown.size > 0 %}
+    <div class="tls tls-{{ shown.size }}">
+      {%- for k in shown -%}
+        {%- assign tp = nil -%}{%- for p in collection.products -%}{%- if p.metafields.lumiryaa.key.value == k -%}{%- assign tp = p -%}{%- break -%}{%- endif -%}{%- endfor -%}
+        {%- if shown.size == 1 -%}{% render 'lum-tile', k: k, product: tp, one: true, eager: true %}{%- elsif forloop.index < 3 -%}{% render 'lum-tile', k: k, product: tp, eager: true %}{%- else -%}{% render 'lum-tile', k: k, product: tp %}{%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- endif -%}
+    {%- if rest > 0 %}
+    <div class="shop-grid" data-grid>{%- for p in collection.products -%}{%- if p.metafields.lumiryaa.key.value == blank -%}{% render 'lum-card', product: p, btn: true %}{%- endif -%}{%- endfor -%}</div>
+    {%- endif -%}
+    {%- if set_on %}
+    {%- capture set_url -%}{% render 'lum-url', k: 'ritual' %}{%- endcapture -%}
+    <article class="tset">
+      <a class="tset-m" href="{{ set_url }}" tabindex="-1" aria-hidden="true"><img src="{{ 'ritual_set.webp' | asset_url }}" alt="" width="2000" height="1250" loading="lazy" decoding="async"></a>
+      <div class="tset-b"><h2><a href="{{ set_url }}">The Ritual</a></h2><p>All four in one box</p>
+        <div class="tl-r"><b>{% if set_p %}{% render 'lum-inr', n: set_p.selected_or_first_available_variant.price, cents: true %}{% else %}₹3,649{% endif %}</b>{%- if set_p == nil or set_p.available -%}<button class="btn" type="button" data-addritual>Add to bag</button>{%- else -%}<button class="btn" type="button" disabled>Sold out</button>{%- endif -%}</div></div>
+    </article>
+    {%- endif -%}
+    {%- if shown.size == 0 and set_on == false and rest == 0 -%}<p class="shp-none">Nothing here yet. <a href="{{ routes.all_products_collection_url }}">Go to the shop</a></p>{%- endif -%}
     {%- unless pl_phase == 'full' -%}{% render 'lum-soon', pl_lit: pl_lit, pl_phase: pl_phase, pl_night: pl_night, pl_full: pl_full %}{%- endunless -%}
-    <p class="fine shop-none" data-none hidden>Nothing matches that filter. <button class="lnk" type="button" data-reset style="border:0;background:none;padding:0;cursor:pointer">Show everything</button></p>
-    {%- if paginate.pages > 1 -%}{% render 'lum-pagination', paginate: paginate %}{%- endif -%}
-  {%- endpaginate -%}
+    {%- if shown.size > 0 %}
+    <ul class="shp-n" aria-label="Delivery, returns and payment">
+      <li><a href="{{ routes.root_url | append: '/pages/shipping-policy' | replace: '//', '/' }}">Free delivery from {% render 'lum-inr', n: settings.free_ship_from %}</a></li>
+      <li><a href="{{ routes.root_url | append: '/pages/refund-policy' | replace: '//', '/' }}">{{ settings.returns_days | default: 7 }} days to return, unopened</a></li>
+      <li>UPI, cards or cash on delivery</li>
+      <li>GST included</li>
+    </ul>
+    {% endif -%}
+  </div>
 </div>
-<script src="{{ 'lum-shop.js' | asset_url }}" defer></script>
+{%- if shown contains 'night' -%}<script src="{{ 'lum-shop.js' | asset_url }}" defer></script>{%- endif -%}
 
+{%- endif -%}
 {% schema %}
 {
   "name": "Shop grid",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading on Shop all", "default": "Shop the ritual" },
-    { "type": "textarea", "id": "intro", "label": "Intro on Shop all", "default": "Four steps, one Ayurvedic ingredient and one clinical active in each, at doses printed on the pack. Buy a step, or all four together and save." },
-    { "type": "checkbox", "id": "show_concern", "label": "Show the concern filter", "default": true }
+    { "type": "text", "id": "heading", "label": "Heading on Shop all", "default": "Shop the ritual" }
   ]
 }
 {% endschema %}

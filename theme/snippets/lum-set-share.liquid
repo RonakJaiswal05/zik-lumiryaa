@@ -1,0 +1,23 @@
+{%- doc -%}
+  Why it is one set: pick an ingredient and the packs that carry it stay in the picture, each with its own percentage.
+  Percentages: actives_table in setup/lum-pdp-data.mjs, in the order cleanser, serum, Radiance Veil, night cream.
+{%- enddoc -%}
+{%- assign shared = 'Niacinamide|5%,5%,5%,2%|In all four, so care for tone, pores and barrier carries on from morning to night.~~Squalane|1%,2%,2.5%,4%|In all four, to keep skin soft and comfortable while the actives work.~~Ceramides|0.5%,,0.5%,1%|In three of the four, to help support the skin barrier.~~Tranexamic acid|,2%,,1%|Begins in the serum and carries on at night, to help the look of dark spots.' | split: '~~' -%}
+<section class="s-share" data-share aria-labelledby="h-share">
+  <div class="s-share-t">
+    <h2 id="h-share">Four that work as one</h2>
+    <div class="s-pick" role="group" aria-label="Ingredient">
+      {%- for row in shared -%}{%- assign f = row | split: '|' %}
+      <button type="button" data-has="{{ f[1] }}" data-line="{{ f[2] | escape }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ f[0] }}</button>
+      {%- endfor %}
+    </div>
+    {%- assign f = shared[0] | split: '|' %}
+    <p data-line aria-live="polite">{{ f[2] }}</p>
+  </div>
+  <div class="s-share-p">
+    <img src="{{ 'ritual_set.webp' | asset_url }}" width="2000" height="1250" alt="The cleanser, the serum, Radiance Veil and the night cream side by side" loading="lazy">
+    {%- assign on = f[1] | split: ',' -%}
+    {%- for n in on -%}<i class="s-veil s-veil-{{ forloop.index }}" aria-hidden="true"></i>{%- endfor -%}
+    <ul class="s-nums" role="list">{%- assign who = 'Cleanser,Serum,Radiance Veil,Night cream' | split: ',' -%}{% for n in on %}<li class="s-num-{{ forloop.index }}"><span class="vh">{{ who[forloop.index0] }}</span> <b>{{ n }}</b></li>{% endfor %}</ul>
+  </div>
+</section>

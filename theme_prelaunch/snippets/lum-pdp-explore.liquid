@@ -1,0 +1,97 @@
+{%- doc -%}
+  What is inside: every active, one at a time. Choosing one fills the screen with its percentage, its name and what it does.
+  The two on the front of the pack come first (the order of lumiryaa.actives_table). The full ingredient list, why these
+  percentages, and test reports (metaobject lumiryaa_test_report, only entries that are Active) stay in folds below.
+  Picture: assets/pdp_<key>_cream.webp for the products in `have`, the pack for the others.
+  @param {product} product
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign k = m.key.value
+  assign acts = m.actives_table.value
+  assign have = 'night,cleanser,serum,spf' | split: ','
+  assign cols = acts.size | plus: 1 | divided_by: 2
+  comment
+    where the picture goes for an active: across : down : how close. The two leads first, then a walk along the texture.
+  endcomment
+  assign spots = '.5:.5:1|.62:.9:2|.2:.72:1.7|.46:.55:1.6|.72:.42:1.7|.34:.62:1.9' | split: '|'
+  assign tex = false
+  if have contains k
+    assign tex = true
+    case k
+      when 'cleanser'
+        assign spots = '.5:.5:1|.24:.6:1.7|.82:.5:1.7|.4:.45:1.8|.6:.55:1.8|.8:.72:1.9' | split: '|'
+      when 'serum'
+        assign spots = '.5:.55:1|.64:.58:1.7|.24:.4:1.9|.82:.86:1.9|.72:.36:2|.42:.76:1.7' | split: '|'
+      when 'spf'
+        assign spots = '.5:.5:1|.24:.7:1.7|.45:.55:1.8|.72:.4:1.7|.82:.76:1.7|.36:.62:1.9' | split: '|'
+    endcase
+  else
+    assign spots = '.5:.5:1|.5:.42:1.7|.5:.2:1.5|.5:.62:1.6|.5:.8:1.5|.5:.35:1.4' | split: '|'
+  endif
+-%}
+{%- capture reports -%}
+  {%- for r in metaobjects.lumiryaa_test_report.values limit: 50 -%}
+    {%- liquid
+      assign mine = false
+      for q in r.products.value
+        if q.id == product.id
+          assign mine = true
+        endif
+      endfor
+      if mine == false
+        continue
+      endif
+    -%}
+    <h4>{{ r.name.value | escape }}</h4><p>{{ r.result.value | escape | newline_to_br }}</p>
+    <p class="p-small">{{ r.lab.value | escape }}, {{ r.date.value | date: '%-d %B %Y' }}.{% if r.sample.value != blank %} {{ r.sample.value | escape }}.{% endif %}{% if r.report.value %} <a href="{{ r.report.value | file_url }}">Read the report (PDF)</a>{% endif %}</p>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign reports = reports | strip -%}
+{%- if acts.size > 0 -%}
+<section class="p-sheet p-x{% if tex == false %} p-x-pack{% endif %}" id="actives" aria-labelledby="h-acts" data-explore>
+  <div class="p-x-top">
+    <div class="p-x-m" aria-hidden="true"><div data-xpic>
+      {%- if tex -%}
+        {%- assign big = 'pdp_' | append: k | append: '_cream.webp' -%}{%- assign small = 'pdp_' | append: k | append: '_cream_m.webp' -%}
+        <img src="{{ big | asset_url }}" srcset="{{ small | asset_url }} 760w, {{ big | asset_url }} 1254w" sizes="(min-width: 900px) 46vw, 120vw" alt="" width="1254" height="1254" loading="lazy">
+      {%- elsif m.cutout.value != blank -%}
+        <img class="pack" src="{{ m.cutout.value | append: '.webp' | asset_url }}" alt="" width="480" height="1146" loading="lazy">
+      {%- endif -%}
+    </div></div>
+    <div class="p-x-say"><h2 id="h-acts">{{ acts.size }} actives, every percentage</h2>
+      <div class="p-x-st" data-xstage>
+        {%- for x in acts -%}
+          <div class="p-x-p{% if forloop.first %} on{% endif %}" id="act-{{ forloop.index }}" role="tabpanel" aria-labelledby="act-t-{{ forloop.index }}">
+            <p class="p-x-n"><span>{{ x.p | escape }}</span></p><h3>{{ x.n | escape }}</h3><p class="p-x-d">{{ x.d | escape }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if acts.size > 1 -%}<div class="p-x-go">
+        <button type="button" data-xgo="-1" aria-label="Previous active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+        <button type="button" data-xgo="1" aria-label="Next active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+      </div>{%- endif -%}
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="p-x-r" role="tablist" aria-label="Choose an active" data-xrail style="--c:{{ cols }}">
+      {%- for x in acts -%}
+        {%- assign ix = forloop.index0 -%}
+        {%- if ix > 5 -%}{%- assign ix = ix | modulo: 4 | plus: 2 -%}{%- endif -%}
+        <button type="button" role="tab" id="act-t-{{ forloop.index }}" aria-controls="act-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% unless forloop.first %} tabindex="-1"{% endunless %} data-f="{{ spots[ix] }}"{% if x.h %} class="lead"{% endif %}><b>{{ x.p | escape }}</b><span>{{ x.n | split: ' (' | first | escape }}</span></button>
+      {%- endfor -%}
+    </div>
+    <div class="p-x-ft">
+      <p>Both percentages are printed on the front of the pack.</p>
+      <div>
+        {%- if m.ingredients.value != blank -%}
+          {%- capture body -%}<p class="p-inci">{{ m.ingredients.value | remove: 'Dermawhite™ ' | escape }}</p>{% if m.percent_note.value != blank %}<p class="p-small">{{ m.percent_note.value | escape }}</p>{% endif %}{%- endcapture -%}
+          {% render 'lum-pdp-fold', title: 'Full ingredient list', body: body, html: true, id: 'inci' %}
+        {%- endif -%}
+        {%- if m.why_percent.value != blank -%}{% render 'lum-pdp-fold', title: 'Why these percentages', body: m.why_percent.value %}{%- endif -%}
+        {%- if reports != blank -%}{% render 'lum-pdp-fold', title: 'Test reports', body: reports, html: true %}{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}

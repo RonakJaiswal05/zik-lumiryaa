@@ -90,7 +90,7 @@ function productInput(id) {
       title: L.RITUAL.name, handle: HANDLE.ritual, vendor: 'Lumiryaa', productType: TYPE.ritual, status: 'ACTIVE',
       tags: ['ritual', 'set', 'cleanse', 'treat', 'protect', 'repair'],
       descriptionHtml: `<p>${esc(desc)}</p><ul>${L.ORDER.map(k => { const q = L.PRODUCTS[k]; return `<li>${esc(q.name)}, ${esc(q.size)}. ${esc(q.actives)}.</li>`; }).join('')}</ul>`,
-      seo: { title: 'The Ritual: all four Lumiryaa steps', description: `Cleanse, treat, protect, repair. All four Lumiryaa steps for ₹${L.RITUAL.price.toLocaleString('en-IN')} instead of ₹${L.RITUAL.full.toLocaleString('en-IN')}. Every dose printed on the pack.` }
+      seo: { title: 'The Ritual: all four Lumiryaa steps', description: `Cleanse, treat, protect, repair. All four Lumiryaa steps in one box, with every dose printed on the pack.` }
     };
   }
   const p = L.PRODUCTS[id];

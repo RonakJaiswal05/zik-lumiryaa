@@ -1,0 +1,43 @@
+{%- doc -%}
+  A product on the shop page: the pack in its room, its name, its two doses, its price and one button.
+  @param {string} k - cleanser, serum, spf or night
+  @param {product} [product] - The product. Without it (a preview before it is on sale) the pack's own words are used
+  @param {boolean} [one] - The only product on the page: one wide tile
+  @param {boolean} [eager] - On screen at load
+  @example
+  {% render 'lum-tile', k: 'night', product: p %}
+{%- enddoc -%}
+{%- liquid
+  case k
+    when 'cleanser'
+      assign t = 'Velvet Melt Cleanser|5% Niacinamide|2% Neem|₹499|Cleanse' | split: '|'
+      assign film = 'wg1'
+    when 'serum'
+      assign t = 'Velvet Radiance Serum|1% Cica exosomes|4% Kumkumadi|₹1,299|Treat' | split: '|'
+      assign film = 'wg2'
+    when 'spf'
+      assign t = 'Radiance Veil|5% Niacinamide|2% Amla|₹799|Protect' | split: '|'
+      assign film = 'wg3'
+    when 'night'
+      assign t = 'Repair & Reset Night Cream|0.3% Retinol|2% Saffron|₹1,599|Repair' | split: '|'
+      assign film = 'wg4'
+  endcase
+  assign ok = true
+  if product
+    assign ok = product.available
+  endif
+-%}
+{%- capture to -%}{% render 'lum-url', k: k %}{%- endcapture -%}
+{%- capture price -%}{%- if product -%}{% render 'lum-inr', n: product.selected_or_first_available_variant.price, cents: true %}{%- else -%}{{ t[3] }}{%- endif -%}{%- endcapture -%}
+<article class="tl{% if one %} tl-one{% endif %}" data-k="{{ k }}">
+  <a class="tl-m" href="{{ to }}" tabindex="-1" aria-hidden="true">
+    <picture>{% if one %}<source media="(min-width:821px)" srcset="{{ 'wr_' | append: k | append: '.webp' | asset_url }}">{% endif %}<img src="{{ 'wr_' | append: k | append: '_m.webp' | asset_url }}" alt="" width="1080" height="1080"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async"></picture>
+    <video muted loop playsinline preload="none" data-src="{{ film | append: '_d.mp4' | file_url }}" data-src-m="{{ film | append: '_s.mp4' | file_url }}"></video>
+    <span class="tl-s">{{ t[4] }}</span>
+  </a>
+  <div class="tl-b">
+    <h3><a href="{{ to }}">{{ t[0] | escape }}</a></h3>
+    <p><span>{{ t[1] }}</span><span>{{ t[2] }}</span></p>
+    <div class="tl-r"><b>{{ price }}</b>{%- if ok -%}<button class="btn" type="button" data-add="{{ k }}"><span>Add<span class="tl-w"> to bag</span></span><span class="vh">, {{ t[0] | escape }}</span></button>{%- else -%}<button class="btn" type="button" disabled>Sold out</button>{%- endif -%}</div>
+  </div>
+</article>

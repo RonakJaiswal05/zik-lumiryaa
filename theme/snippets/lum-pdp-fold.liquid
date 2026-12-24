@@ -1,0 +1,8 @@
+{%- doc -%}
+  A question or a pack text that opens in place. Native details, so it works without any script.
+  @param {string} title
+  @param {string} body
+  @param {boolean} [html] - body is already markup
+  @param {string} [id]
+{%- enddoc -%}
+<details class="p-fold"{% if id %} id="{{ id }}"{% endif %}><summary>{{ title | escape }}</summary><div>{% if html %}{{ body }}{% else %}<p>{{ body | escape | newline_to_br }}</p>{% endif %}</div></details>

@@ -1,16 +1,43 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
+    else
+      assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
+  endcase
+-%}
 {%- comment -%}
-  Policy pages (privacy, terms, refunds, shipping, cookies, disclaimer), in the prototype's policy layout.
+  Policy pages (privacy, terms, refunds, shipping, cookies, disclaimer).
   The text is the page's own content: each <section id="..."> with an <h2> becomes an entry in "On this page".
 {%- endcomment -%}
 {%- liquid
   assign lede = page.metafields.lumiryaa.lede.value
-  assign parts = page.content | split: '<section id="'
+  assign pl_body = page.content
+  unless pl_lit contains 'night'
+    assign pl_body = pl_body | replace: 'Repair &amp; Reset Night Cream contains Retinol and is', 'Our night step is'
+    assign lede = lede | replace: 'Repair & Reset Night Cream', 'our night step'
+  endunless
+  assign parts = pl_body | split: '<section id="'
 -%}
-<div class="pol">
-  <header class="pol-h wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p><h1>{{ page.title | escape }}</h1>{% if lede != blank %}<p class="pol-lede">{{ lede | escape }}</p>{% endif %}</header>
-  <div class="pol-body wrap">
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp">
+  <header class="lp-top small">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <div class="wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p><h1>{{ page.title | escape }}</h1>{% if lede != blank %}<p class="lp-lead">{{ lede | escape }}</p>{% endif %}</div>
+  </header>
+  <div class="lp-band"><div class="wrap pp{% unless parts.size > 2 %} one{% endunless %}">
     {%- if parts.size > 2 -%}
-      <nav class="pol-nav" aria-label="On this page">
+      <nav class="hp-nav" aria-label="On this page">
         {%- for part in parts offset: 1 -%}
           {%- liquid
             assign sid = part | split: '"' | first
@@ -21,8 +48,8 @@
         {%- endfor -%}
       </nav>
     {%- endif -%}
-    <article class="pol-art rte">{{ page.content }}</article>
-  </div>
+    <article class="rte">{{ pl_body }}</article>
+  </div></div>
 </div>
 
 {% schema %}

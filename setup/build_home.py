@@ -59,8 +59,8 @@ head = '''{%- comment -%}
     endif
   endfor
 -%}
-{%- capture pr_cleanser -%}₹599{%- endcapture -%}{%- capture pr_serum -%}₹999{%- endcapture -%}{%- capture pr_spf -%}₹799{%- endcapture -%}
-{%- capture pr_night -%}₹1,499{%- endcapture -%}{%- capture pr_ritual -%}₹3,649{%- endcapture -%}{%- capture pr_full -%}₹3,896{%- endcapture -%}
+{%- capture pr_cleanser -%}₹499{%- endcapture -%}{%- capture pr_serum -%}₹1,299{%- endcapture -%}{%- capture pr_spf -%}₹799{%- endcapture -%}
+{%- capture pr_night -%}₹1,599{%- endcapture -%}{%- capture pr_ritual -%}₹3,649{%- endcapture -%}{%- capture pr_full -%}₹4,196{%- endcapture -%}
 {%- for p in collections.all.products -%}
   {%- assign pv = p.selected_or_first_available_variant -%}
   {%- case p.metafields.lumiryaa.key.value -%}

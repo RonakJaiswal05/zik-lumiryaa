@@ -1,0 +1,40 @@
+{%- doc -%}
+  The address of one of the store's own pages once it is published, or of The Ritual once it is on sale. Until then the nearest
+  page that is open, so a link never ends on "page not found".
+  @param {string} h - The page handle (waitlist, ritual-guide, promise, reviews, about-us), or ritual for the set
+  @example
+  {%- capture wait_url -%}{% render 'lum-purl', h: 'waitlist' %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign to = ''
+  if h == 'ritual'
+    assign set = all_products['the-ritual']
+    if set.id != blank
+      assign to = set.url
+    elsif pages['ritual-guide'].published_at != blank
+      assign to = pages['ritual-guide'].url
+    else
+      assign to = routes.all_products_collection_url
+    endif
+    if set.id == blank and theme.role != 'main'
+      capture to
+        render 'lum-url', k: 'ritual'
+      endcapture
+      assign to = to | strip
+    endif
+  elsif pages[h].published_at != blank
+    assign to = pages[h].url
+  else
+    case h
+      when 'waitlist'
+        assign to = '/#waitlist'
+      when 'about-us'
+        assign to = '/pages/our-story'
+      when 'reviews'
+        assign to = '/pages/contact'
+      else
+        assign to = '/pages/help'
+    endcase
+  endif
+  echo to
+-%}

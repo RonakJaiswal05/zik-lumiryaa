@@ -5,3 +5,6 @@ setup/lab_films/out/**
 !setup/nightcream_film/out/site/*.mp4
 setup/lab_films/approved/work_backup/
 __pycache__/
+setup/.send.lock
+setup/banner_out/
+setup/product_images/out/

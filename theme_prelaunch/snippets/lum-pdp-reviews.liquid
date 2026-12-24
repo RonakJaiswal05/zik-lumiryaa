@@ -1,0 +1,67 @@
+{%- doc -%}
+  Reviews, from the metaobject lumiryaa_review. Nothing is shown that a customer did not write. The average and the structured
+  data appear from three approved reviews; until the first one the section is a single row. The form is a Shopify contact form: it emails the store, which then adds the entry.
+  @param {product} product
+  @param {string} short
+  @param {number} rate_n
+  @param {string} rate_avg - empty below three reviews
+  @param {string} rate_rows - "YYYYMMDD:index" pairs, newest first, from lum-pdp-rating
+{%- enddoc -%}
+{%- assign rows = rate_rows | split: ',' -%}
+{%- assign ld = '' -%}
+<section class="p-sheet p-rev{% if rows.size == 0 %} p-rev-0{% endif %}" id="reviews" aria-labelledby="h-rev"><div class="wrap">
+  <div class="p-rev-h"><h2 id="h-rev">Reviews</h2>
+    {%- if rate_avg != blank -%}
+      <p class="p-avg"><b>{{ rate_avg }}</b>{% render 'lum-pdp-stars', rating: rate_avg %}<span>From {{ rate_n }} reviews</span></p>
+    {%- endif -%}
+    {%- if rows.size > 0 -%}<p class="p-small">We publish reviews as they are written, good or bad. “Verified buyer” means we found the order.</p>{%- endif -%}
+  </div>
+  <div class="p-rev-b">
+    {%- if rows.size > 0 -%}
+      <ul class="p-rev-l">
+      {%- paginate metaobjects.lumiryaa_review.values by 250 -%}
+        {%- for row in rows limit: 12 -%}
+          {%- assign ix = row | split: ':' | last | minus: 1000 -%}
+          {%- for r in metaobjects.lumiryaa_review.values -%}
+            {%- if forloop.index0 != ix -%}{%- continue -%}{%- endif -%}
+            <li>
+              <p class="p-rev-s">{% render 'lum-pdp-stars', rating: r.rating.value %}<span>{{ r.rating.value }} out of 5</span></p>
+              {%- if r.title.value != blank -%}<h3>{{ r.title.value | escape }}</h3>{%- endif -%}
+              <p>{{ r.text.value | escape | newline_to_br }}</p>
+              {%- if r.photo.value -%}{{ r.photo.value | image_url: width: 480 | image_tag: loading: 'lazy', alt: 'Photo sent with this review' }}{%- endif -%}
+              <p class="p-small">{{ r.first_name.value | escape }}{% if r.city.value != blank %}, {{ r.city.value | escape }}{% endif %}. {{ r.date.value | date: '%-d %B %Y' }}.{% if r.verified.value %} Verified buyer.{% endif %}{% if r.gifted.value %} Received the product free.{% endif %}</p>
+            </li>
+            {%- capture ld -%}{{ ld }}{% if ld != blank %},{% endif %}{ "@type": "Review", "author": { "@type": "Person", "name": {{ r.first_name.value | json }} }, "datePublished": {{ r.date.value | date: '%Y-%m-%d' | json }}, "reviewRating": { "@type": "Rating", "ratingValue": {{ r.rating.value }}, "bestRating": 5, "worstRating": 1 }, "reviewBody": {{ r.text.value | json }} }{%- endcapture -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endpaginate -%}
+      </ul>
+    {%- else -%}
+      <p class="p-none">None yet. If you have used it, tell us how it went.</p>
+    {%- endif -%}
+    {%- form 'contact', id: 'review-form', class: 'p-rform', data-ajaxform: '', data-ok: 'Thank you. We read every review before it goes up.' -%}
+      <p class="p-msg" data-formmsg role="status">{% if form.posted_successfully? %}Thank you. We read every review before it goes up.{% elsif form.errors %}Please check your email address and try again.{% endif %}</p>
+      <details class="p-write"{% if form.errors %} open{% endif %}><summary class="btn">Write a review</summary>
+        <div class="p-fields">
+          {%- if rows.size == 0 -%}<p class="p-small p-f-full">We publish reviews as they are written, good or bad.</p>{%- endif -%}
+          <input type="hidden" name="contact[source]" value="Product review">
+          <input type="hidden" name="contact[product]" value="{{ product.title | escape }} ({{ product.handle }})">
+          <fieldset class="p-rate-in"><legend>Your rating</legend>
+            {%- for s in (1..5) -%}<input type="radio" name="contact[rating]" id="rt{{ s }}" value="{{ s }}" required><label for="rt{{ s }}"><span class="vh">{{ s }} out of 5</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.8l-5.2 2.9L6 11.9l-4.4-4 5.9-.7z"/></svg></label>{%- endfor -%}
+          </fieldset>
+          <label class="p-f p-f-full">Your review<textarea name="contact[body]" required rows="5"></textarea></label>
+          <label class="p-f p-f-full">Title, if you like<input name="contact[review_title]" maxlength="80"></label>
+          <label class="p-f">First name<input name="contact[name]" required autocomplete="given-name"></label>
+          <label class="p-f">City, if you like<input name="contact[city]" autocomplete="address-level2"></label>
+          <label class="p-f">Email, which we never show<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
+          <label class="p-f">Order number, if you have it<input name="contact[order]" autocomplete="off"></label>
+          <label class="p-ok p-f-full"><input type="checkbox" name="contact[consent]" value="Yes" required><span>You may publish this review with my first name and city.</span></label>
+          <button class="btn" type="submit">Send review</button>
+        </div>
+      </details>
+    {%- endform -%}
+  </div>
+</div></section>
+{%- if rate_avg != blank -%}
+<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Product", "@id": {{ request.origin | append: product.url | append: '#product' | json }}, "name": {{ product.title | json }}, "aggregateRating": { "@type": "AggregateRating", "ratingValue": {{ rate_avg }}, "reviewCount": {{ rate_n }}, "bestRating": 5, "worstRating": 1 }, "review": [{{ ld }}] }</script>
+{%- endif -%}

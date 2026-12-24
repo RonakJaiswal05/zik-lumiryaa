@@ -15,9 +15,9 @@
   L.shot = function(id, view){
     var it = L.item(id) || {};
     if (id === 'ritual') return view === 'wide' ? (it.wide || L.img('ritual_wide.webp')) : (view === 'thumb' && it.thumb) || it.img || L.img('ritual_set.webp');
-    if (view === 'thumb') return it.thumb || it.img || L.img('ps_' + id + '_front.webp');
-    if (view === 'q') return it.img2 || L.img('ps_' + id + '_q.webp');
-    return it.img || L.img('ps_' + id + '_' + (view || 'front') + '.webp');
+    if (view === 'thumb') return it.thumb || it.img || L.img('wr_' + id + '_m.webp');
+    if (view === 'q') return it.img2 || L.img('pdp_' + id + '_face_m.webp');
+    return it.img || L.img('wr_' + id + '_m.webp');
   };
 
   /* ---------- storage that never throws ---------- */
@@ -35,16 +35,26 @@
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.description || j.message || 'Could not update the bag'); return j; }); });
   }
   function refresh(){ return fetch(R.cart + '.js', {headers:{'Accept':'application/json'}}).then(function(r){ return r.json(); }).then(apply); }
-  function lineFor(id){ return state.items.filter(function(it){ return L.H[it.handle] === id; })[0]; }
+  function lineFor(id){ return state.items.filter(function(it){ return (L.H[it.handle] || it.handle) === id; })[0]; }
+  // a product that is not on sale yet (unpublished themes only, see snippets/lum-demo.liquid): the bag is kept in the page
+  function demo(id, q){
+    q = Math.max(0, Math.min(10, q));
+    var line = {handle:id, key:id, quantity:q, final_line_price:L.item(id).price * 100 * q}, seen = false;
+    var rest = state.items.map(function(x){ if (x.handle !== id) return x; seen = true; return line; });
+    if (!seen) rest.push(line);
+    rest = rest.filter(function(x){ return x.quantity > 0; });
+    return Promise.resolve(apply({items:rest, item_count:rest.reduce(function(n, x){ return n + x.quantity; }, 0), items_subtotal_price:rest.reduce(function(n, x){ return n + x.final_line_price; }, 0)}));
+  }
   var cart = {
     lines: function(){ return state.items.map(function(it){ return {id:L.H[it.handle] || it.handle, q:it.quantity, key:it.key, price:it.final_line_price / 100}; }).filter(function(l){ return L.item(l.id); }); },
     add: function(id, q){
-      var it = L.item(id); if (!it || !it.vid) return Promise.reject(new Error('This product is not available yet'));
+      var it = L.item(id); if (it && it.demo) { var had = lineFor(id); return demo(id, (had ? had.quantity : 0) + (q || 1)); }
+      if (!it || !it.vid) return Promise.reject(new Error('This product is not available yet'));
       var cur = lineFor(id), room = 10 - (cur ? cur.quantity : 0); q = Math.min(q || 1, room);
       if (q <= 0) { toast('You can add up to 10 of each product.'); return Promise.resolve(state); }
       return post(R.add + '.js', {items:[{id:it.vid, quantity:q}]}).then(refresh);
     },
-    set: function(id, q){ var l = lineFor(id); if (!l) return Promise.resolve(state); return post(R.change + '.js', {id:l.key, quantity:Math.max(0, Math.min(10, q))}).then(apply); },
+    set: function(id, q){ var l = lineFor(id); if (!l) return Promise.resolve(state); if ((L.item(id) || {}).demo) return demo(id, q); return post(R.change + '.js', {id:l.key, quantity:Math.max(0, Math.min(10, q))}).then(apply); },
     remove: function(id){ return cart.set(id, 0); },
     clear: function(){ return post(R.root.replace(/\/$/, '') + '/cart/clear.js', {}).then(apply); },
     count: function(){ return state.item_count || 0; },
@@ -162,7 +172,7 @@
     if (ids.indexOf('ritual') >= 0 || !L.RITUAL.vid) return '';
     var missing = L.ORDER.filter(function(k){ return ids.indexOf(k) < 0; });
     if (!missing.length) return '';
-    if (ids.length >= 2) return '<div class="ups"><p><b>Complete the ritual.</b> All four steps together for ' + L.money(L.RITUAL.price) + ' instead of ' + L.money(L.RITUAL.full) + '.</p><button class="btn sm ghost" type="button" data-addritual>Add the ritual</button></div>';
+    if (ids.length >= 2) return '<div class="ups"><p><b>Complete the ritual.</b> All four steps together for ' + L.money(L.RITUAL.price) + '.</p><button class="btn sm ghost" type="button" data-addritual>Add the ritual</button></div>';
     var k = missing[0], p = P[k];
     return '<div class="ups"><img src="' + L.shot(k, 'thumb') + '" alt="" loading="lazy"><p><b>Next in the ritual: ' + L.esc(p.short) + '</b> Step ' + p.step + ', ' + p.verb.toLowerCase() + '. ' + L.money(p.price) + '</p><button class="btn sm ghost" type="button" data-add="' + k + '">Add</button></div>';
   };
@@ -171,7 +181,8 @@
     var lines = cart.lines(), sub = cart.subtotal();
     if (!lines.length) { b.innerHTML = '<div class="bag-empty"><p>Your bag is empty.</p><a class="btn" href="' + R.shop + '">Shop the range</a><a class="btn ghost" href="' + L.url('ritual') + '">See the ritual</a></div>'; return; }
     b.innerHTML = L.shipBar(sub) + '<div class="lns">' + lines.map(function(l){ return L.lineHTML(l); }).join('') + '</div>' + L.upsell() +
-      '<div class="bag-ft"><div class="row"><span>Subtotal</span><b>' + L.money(sub) + '</b></div><p class="fine">Prices include GST. Cash on delivery available. Unopened products can be returned within ' + C.returnsDays + ' days.</p><a class="btn wide" href="' + R.checkout + '">Checkout</a><a class="lnk" href="' + R.cart + '">View bag</a></div>';
+      '<div class="bag-ft"><div class="row"><span>Subtotal</span><b>' + L.money(sub) + '</b></div><p class="fine">Prices include GST. Cash on delivery available. Unopened products can be returned within ' + C.returnsDays + ' days.</p>' +
+      (lines.some(function(l){ return L.item(l.id).demo; }) ? '<p class="fine"><b>Preview.</b> Checkout works once the products are on sale.</p></div>' : '<a class="btn wide" href="' + R.checkout + '">Checkout</a><a class="lnk" href="' + R.cart + '">View bag</a></div>');
   }
 
   /* ---------- search: instant results over the four products, full results at /search ---------- */
@@ -181,7 +192,7 @@
       if (!q) return true;
       return (p.name + ' ' + p.actives + ' ' + p.withs + ' ' + p.verb + ' ' + p.inci + ' ' + p.concern.join(' ')).toLowerCase().indexOf(q) >= 0;
     });
-    if (L.RITUAL.vid && (!q || 'ritual set all four'.indexOf(q) >= 0)) hits.push({id:'ritual', name:'The Ritual, all four steps', actives:'Save ' + L.money(L.RITUAL.full - L.RITUAL.price), price:L.RITUAL.price});
+    if (L.RITUAL.vid && (!q || 'ritual set all four'.indexOf(q) >= 0)) hits.push({id:'ritual', name:'The Ritual, all four steps', actives:'Cleanse, treat, protect, repair', price:L.RITUAL.price});
     r.innerHTML = hits.length ? hits.map(function(p){ return '<a href="' + L.url(p.id) + '"><img src="' + L.shot(p.id, 'thumb') + '" alt="" loading="lazy"><span><b>' + L.esc(p.name) + '</b><i>' + L.esc(p.actives) + '</i></span><em>' + L.money(p.price) + '</em></a>'; }).join('') : '<p class="none">Nothing matches "' + L.esc(q) + '". Try neem, retinol or SPF.</p>';
   }
   document.addEventListener('input', function(e){ if (e.target.matches('[data-q]')) search(e.target.value); });
@@ -321,8 +332,8 @@
   /* ---------- product card (same markup as snippets/lum-card.liquid) ---------- */
   L.cardHTML = function(k, opts){
     opts = opts || {};
-    if (k === 'ritual') { var R0 = L.RITUAL; return '<article class="card set" data-step="set"><a class="card-m" href="' + L.url('ritual') + '"><span class="card-tag">Save ' + L.money(R0.full - R0.price) + '</span><img src="' + L.shot('ritual', 'wide') + '" alt="All four Lumiryaa products" loading="lazy"></a>' +
-      '<div class="card-t"><a href="' + L.url('ritual') + '"><h3>The Ritual, all four steps</h3></a><b>' + L.money(R0.price) + ' <s class="fine">' + L.money(R0.full) + '</s></b></div><p class="card-a">Cleanse, treat, protect, repair</p><button class="btn" type="button" data-addritual>Add the ritual</button></article>'; }
+    if (k === 'ritual') { var R0 = L.RITUAL; return '<article class="card set" data-step="set"><a class="card-m" href="' + L.url('ritual') + '"><img src="' + L.shot('ritual', 'wide') + '" alt="All four Lumiryaa products" loading="lazy"></a>' +
+      '<div class="card-t"><a href="' + L.url('ritual') + '"><h3>The Ritual</h3></a><b>' + L.money(R0.price) + '</b></div><p class="card-a">All four in one box</p><button class="btn" type="button" data-addritual>Add the ritual</button></article>'; }
     var p = P[k];
     return '<article class="card' + (opts.cur ? ' cur' : '') + '" data-step="' + p.verb.toLowerCase() + '" data-price="' + p.price + '" data-order="' + p.step + '">' +
       '<a class="card-m" href="' + L.url(k) + '"><span class="card-tag">Step ' + p.step + ', ' + p.verb.toLowerCase() + '</span><img src="' + L.shot(k) + '" alt="' + L.esc(p.name) + '" loading="lazy"><img class="alt" src="' + L.shot(k, 'q') + '" alt="" loading="lazy"><span class="card-q"><button class="btn wide" type="button" data-add="' + k + '">Quick add</button></span></a>' +

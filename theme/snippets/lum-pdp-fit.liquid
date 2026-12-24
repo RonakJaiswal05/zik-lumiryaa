@@ -1,0 +1,49 @@
+{%- doc -%}
+  Is it for you, and what to expect: whom it is made for (lumiryaa.concern), when to leave it, and the three stages of
+  lumiryaa.expect, one at a time. No days or weeks: none may be named until a study shows them.
+  The reasons to leave it follow the product's own cautions and answers (lumiryaa.precautions, faq).
+  @param {product} product
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign yes = m.concern.value
+  assign stages = m.expect.value
+  case m.key.value
+    when 'night'
+      assign no = 'You are pregnant or breastfeeding|You already use a retinoid|Your skin is broken or sunburned' | split: '|'
+    when 'serum'
+      assign no = 'You go without sunscreen in the morning|You want it for the eye area' | split: '|'
+    when 'spf'
+      assign no = 'You need it for swimming' | split: '|'
+    when 'cleanser'
+      assign no = 'You need treatment for acne' | split: '|'
+    else
+      assign no = '' | split: '|'
+  endcase
+-%}
+{%- if yes.size > 0 or stages.size > 0 -%}
+<section class="p-sheet p-fit" aria-labelledby="h-fit"><div class="wrap">
+  <div class="p-fit-a">
+    <h2 id="h-fit">Is it for you?</h2>
+    {%- if yes.size > 0 -%}
+      <h3>Yes, for</h3>
+      <ul class="p-yes">{% for c in yes %}<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.500"/></svg>{{ c | escape }}</li>{% endfor %}</ul>
+    {%- endif -%}
+    {%- if no.size > 0 -%}
+      <h3>Not if</h3>
+      <ul class="p-no">{% for c in no %}<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>{{ c | escape }}</li>{% endfor %}</ul>
+    {%- endif -%}
+  </div>
+  {%- if stages.size > 0 -%}
+  <div class="p-fit-b" data-tabs>
+    <h2>What to expect</h2>
+    <div class="p-line3" role="tablist" aria-label="What to expect" style="--n:{{ stages.size }}">
+      {%- for e in stages -%}<button type="button" role="tab" id="ex-t{{ forloop.index }}" aria-controls="ex-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% unless forloop.first %} tabindex="-1"{% endunless %}><i aria-hidden="true"></i>{{ e[0] | escape }}</button>{%- endfor -%}
+    </div>
+    <div class="p-line3-p">
+      {%- for e in stages -%}<p role="tabpanel" id="ex-{{ forloop.index }}" aria-labelledby="ex-t{{ forloop.index }}"{% if forloop.first %} class="on"{% endif %}>{{ e[1] | escape }}</p>{%- endfor -%}
+    </div>
+  </div>
+  {%- endif -%}
+</div></section>
+{%- endif -%}

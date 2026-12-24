@@ -1,7 +1,7 @@
 {%- doc -%}
-  Journal meta line: tag, date and read time.
+  Journal meta line: topic and read time. The date is on the article itself.
   @param {article} article - The article
   @example
   {% render 'lum-jmeta', article: article %}
 {%- enddoc -%}
-<p class="jmeta"><span class="k">{{ article.tags.first | escape }}</span><span>{{ article.published_at | date: '%-d %B %Y' }}</span>{%- if article.metafields.lumiryaa.read_time.value -%}<span>{{ article.metafields.lumiryaa.read_time.value }} min read</span>{%- endif -%}</p>
+<p class="jmeta">{% if article.tags.size > 0 %}<span class="k">{{ article.tags.first | escape }}</span>{% endif %}{%- if article.metafields.lumiryaa.read_time.value -%}<span>{{ article.metafields.lumiryaa.read_time.value }} min read</span>{%- endif -%}</p>

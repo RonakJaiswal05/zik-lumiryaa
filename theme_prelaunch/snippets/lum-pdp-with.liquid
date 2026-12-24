@@ -1,0 +1,36 @@
+{%- doc -%}
+  Under the price: the other steps that are on sale, each with its own Add, then all four together. Empty and hidden while none of
+  them is on sale. On an unpublished theme assets/lum-product.js fills it with the stand-ins of lum-demo, to be looked at.
+  @param {product} product
+  @param {object} handles - the steps on the store, in order
+  @param {product} [ritual] - The Ritual, when it is on the store
+  @param {number} [full] - what the four cost one by one, in paise; 0 unless all four are on the store
+{%- enddoc -%}
+{%- capture rows -%}
+  {%- for h in handles -%}
+    {%- if h == product.handle -%}{%- continue -%}{%- endif -%}
+    {%- liquid
+      assign q = all_products[h]
+      assign qm = q.metafields.lumiryaa
+      assign qv = q.selected_or_first_available_variant
+      assign qn = qm.short_name.value | default: q.title
+    -%}
+    <li>
+      <a href="{% render 'lum-url', k: qm.key.value %}">{%- if q.featured_media -%}{{ q.featured_media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 64, height: 64 }}{%- endif -%}<span><b>{{ qn | escape }}</b>Step {{ qm.step.value }}, {{ qm.verb.value | downcase | escape }}</span></a>
+      <span class="p-w-p">{% render 'lum-inr', n: qv.price, cents: true %}</span>
+      {%- if qv.available -%}<button type="button" data-add="{{ qm.key.value }}">Add<span class="vh"> {{ qn | escape }}</span></button>{%- else -%}<button type="button" disabled>Sold out</button>{%- endif -%}
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign rows = rows | strip -%}
+<div class="p-with" data-with{% if rows == blank and ritual == blank %} hidden{% endif %}>
+  <h2 class="p-w-h">Complete the ritual</h2>
+  <ul data-withl>{{ rows }}</ul>
+  {%- if ritual -%}
+    <a class="p-setlink" href="{% render 'lum-url', k: 'ritual' %}">
+      {%- if ritual.featured_media -%}{{ ritual.featured_media.preview_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', width: 84, height: 84 }}{%- endif -%}
+      <span><b>All four together</b>{% render 'lum-inr', n: ritual.selected_or_first_available_variant.price, cents: true %}{% if full > ritual.selected_or_first_available_variant.price %}, or {% render 'lum-inr', n: full, cents: true %} one by one{% endif %}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+    </a>
+  {%- endif -%}
+</div>

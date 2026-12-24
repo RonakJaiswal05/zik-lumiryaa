@@ -1,30 +1,32 @@
-/* Shop page filters, ported from the prototype's shop.html: step chips (also from #treat style links),
-   a concern filter and sort. Cards are server-rendered by snippets/lum-card.liquid. */
+/* The shop: "Where would you like to start?" lights the tiles that answer it, and a product's film plays while its tile is on
+   screen. Everything else on the page is plain HTML. */
 (function(){
-  function boot(){
-    var L = window.LUM, q = L.$, qa = L.$$, grid = q('[data-grid]'); if (!grid) return;
-    var step = 'all', concern = '', none = q('[data-none]');
-    function apply(){
-      qa('[data-filter] .chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.f === step ? 'true' : 'false'); });
-      var shown = 0;
-      qa('.card', grid).forEach(function(c){
-        var okStep = step === 'all' || c.dataset.step === step;
-        var okConcern = !concern || ('|' + (c.dataset.concern || '') + '|').indexOf('|' + concern + '|') >= 0;
-        var on = okStep && okConcern; c.classList.toggle('hide', !on); if (on) shown++;
-      });
-      if (none) none.hidden = shown > 0;
-    }
-    q('[data-filter]').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (b) { step = b.dataset.f; apply(); } });
-    var cs = q('[data-concern]'); if (cs) cs.addEventListener('change', function(){ concern = this.value; apply(); });
-    var reset = q('[data-reset]'); if (reset) reset.addEventListener('click', function(){ step = 'all'; concern = ''; if (cs) cs.value = ''; apply(); });
-    var f0 = decodeURIComponent((location.hash || '').slice(1));
-    if (f0 && q('[data-filter] [data-f="' + f0 + '"]')) { step = f0; apply(); }
-    q('[data-sort]').addEventListener('change', function(){
-      var m = this.value, cards = qa('.card:not(.set)', grid), set = grid.querySelector('.card.set');
-      cards.sort(function(a, b){ return m === 'low' ? a.dataset.price - b.dataset.price : m === 'high' ? b.dataset.price - a.dataset.price : a.dataset.order - b.dataset.order; });
-      cards.forEach(function(c){ grid.insertBefore(c, set); });
+  var box = document.querySelector('[data-find]'); if (!box) return;
+  var bs = [].slice.call(box.querySelectorAll('button')), tiles = [].slice.call(document.querySelectorAll('.tls .tl')), say = box.querySelector('[data-findsay]'), grid = document.querySelector('.tls');
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var on = b.getAttribute('aria-pressed') !== 'true', keys = on ? b.getAttribute('data-for').split(' ') : [], names = [], first = null;
+    bs.forEach(function(x){ x.setAttribute('aria-pressed', on && x === b ? 'true' : 'false'); });
+    grid.classList.toggle('pick', on);
+    tiles.forEach(function(t){
+      var is = keys.indexOf(t.getAttribute('data-k')) >= 0; t.classList.toggle('is', is);
+      if (is) { names.push(t.querySelector('h3').textContent.trim()); first = first || t; }
     });
-  }
-  var L = window.LUM = window.LUM || {};
-  if (L.addFlow) boot(); else (L.ready = L.ready || []).push(boot);
+    say.textContent = on ? 'Start with ' + names.join(' or ') + '.' : '';
+    if (!first) return;
+    var r = first.getBoundingClientRect();   // bring the answer into view when less than half of it shows
+    if (r.top > innerHeight * .55 || r.top < 0) scrollTo({top: scrollY + r.top - innerHeight * .28, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+})();
+(function(){
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var small = matchMedia('(max-width: 820px)').matches;
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+    var v = e.target;
+    if (!e.isIntersecting) { if (!v.paused) v.pause(); return; }
+    // the wide film is for the wide tile; a square tile gets the square one
+    if (!v.src) { v.preload = 'auto'; v.src = v.getAttribute(small || !v.closest('.tl-one') ? 'data-src-m' : 'data-src'); }
+    var p = v.play(); if (p && p.catch) p.catch(function(){});
+  }); }, {threshold: 0.35});
+  Array.prototype.forEach.call(document.querySelectorAll('.tl video[data-src]'), function(v){ io.observe(v); });
 })();

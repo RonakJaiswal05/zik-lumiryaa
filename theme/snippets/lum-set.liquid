@@ -1,0 +1,158 @@
+{%- doc -%}
+  The Ritual, the page of the set (23 Dec 2026). One scene does the work of the old lists: the shelf with the four packs on it, a
+  Morning / Night switch, and a closer look at each step. Under it: what is in the box, what the four share, the films, a week to
+  begin with, four questions, the price again.
+  Behaviour: assets/lum-set.js. Look: assets/lum-set.css. The two lights on the wall: setup/paint_set_light.py.
+  Facts: setup/lum-pdp-data.mjs. The lines below stand in for the four products until they are on the store; price, size and
+  address then come from the products themselves.
+  @param {product} product - The Ritual
+  @param {variant} v
+  @param {object} [handles] - the steps that are on the store
+  @param {number} [rate_n]
+  @param {string} [rate_avg] - empty below three reviews
+  @param {string} [rate_rows]
+  @param {string} [delivery_days]
+  @param {string} [cod]
+  @param {string} [apps] - app blocks, already rendered
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign root = routes.root_url
+  assign refund_url = root | append: '/pages/refund-policy' | replace: '//', '/'
+  assign ship_url = root | append: '/pages/shipping-policy' | replace: '//', '/'
+
+  comment
+    key, name, short name, first dose, first active, second dose, second active, one line, how much, picture, width, height, size, price, what a link to it says
+  endcomment
+  assign d1 = 'cleanser|Velvet Melt Cleanser|Cleanser|5%|Niacinamide|2%|Neem|A soft gel that melts into a milky lather.|A small amount, for 30 to 60 seconds|pp_cleanser.webp|481|1147|50 g|49900|About the cleanser'
+  assign d2 = 'serum|Velvet Radiance Serum|Serum|1%|Cica exosomes|4%|Kumkumadi|Helps visibly fade the look of dark spots, with consistent use.|Two to three drops, on slightly damp skin|pp_serum.webp|479|1146|30 ml|129900|About the serum'
+  assign d3 = 'spf|Radiance Veil|Radiance Veil|5%|Niacinamide|2%|Amla|Moisturiser and sunscreen in one layer.|Two finger-lengths, for face and neck|pp_sunscreen.webp|471|1092|50 g|79900|About Radiance Veil'
+  assign d4 = 'night|Repair & Reset Night Cream|Night Cream|0.3%|Retinol|2%|Saffron|Helps visibly smooth texture and bring a brighter look, with consistent use.|Pea-sized, two or three nights a week|pp_night.webp|626|572|50 g|159900|About the night cream'
+  assign sep = '~~'
+  assign data = d1 | append: sep | append: d2 | append: sep | append: d3 | append: sep | append: d4 | split: sep
+
+  comment
+    live price, size and address, once a step is on the store
+  endcomment
+  assign urls = ''
+  assign sizes = ''
+  assign sum = 0
+  for row in data
+    assign f = row | split: '|'
+    assign key = f[0]
+    capture u
+      render 'lum-url', k: key
+    endcapture
+    assign u = u | strip
+    assign s = f[12]
+    assign c = f[13] | plus: 0
+    for h in handles
+      assign q = all_products[h]
+      if q.metafields.lumiryaa.key.value == f[0]
+        assign s = q.metafields.lumiryaa.size.value | default: s
+        assign c = q.selected_or_first_available_variant.price
+      endif
+    endfor
+    assign sum = sum | plus: c
+    assign urls = urls | append: u | append: '|'
+    assign sizes = sizes | append: s | append: '|'
+  endfor
+  assign urls = urls | split: '|'
+  assign sizes = sizes | split: '|'
+-%}
+{{ 'lum-set.css' | asset_url | stylesheet_tag }}
+
+<div class="s-page" data-setpage>
+
+  {%- comment -%} ---------- the shelf ---------- {%- endcomment -%}
+  <section class="s-stage" data-stage-set data-time="all" data-on="" aria-labelledby="s-h1">
+    <div class="s-drag" data-drag>
+      <div class="s-wall" aria-hidden="true">
+        <img class="s-am" src="{{ 'set_am.webp' | asset_url }}" width="1920" height="1280" alt="" fetchpriority="high">
+        <img class="s-pm" src="{{ 'set_pm.webp' | asset_url }}" width="1920" height="1280" alt="">
+      </div>
+      <div class="s-cam">
+        {%- for row in data -%}{%- assign f = row | split: '|' -%}{%- assign pic = f[9] | asset_url %}
+        <button class="s-pack" type="button" data-k="{{ f[0] }}" data-name="{{ f[1] | escape }}" aria-label="{{ f[1] | escape }}: look closer" style="--w:{{ f[10] }};--h:{{ f[11] }};--cut:url({{ pic }})">
+          <span class="s-cast" aria-hidden="true"><i></i></span>
+          <img src="{{ pic }}" width="{{ f[10] }}" height="{{ f[11] }}" alt="">
+          <i class="s-tone s-tone-am" aria-hidden="true"></i><i class="s-tone s-tone-pm" aria-hidden="true"></i><i class="s-tone s-shade" aria-hidden="true"></i>
+        </button>
+        {%- endfor %}
+      </div>
+      <div class="s-tags" aria-hidden="true">
+        {%- for row in data -%}{%- assign f = row | split: '|' %}
+        <span class="s-tag" data-k="{{ f[0] }}"><b><i class="s-n"></i><em>{% if f[0] == 'night' %}At night{% else %}In the morning{% endif %}</em></b>{{ f[2] | escape }}<svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+        {%- endfor %}
+      </div>
+    </div>
+
+    <div class="s-head">
+      <h1 id="s-h1">{{ product.title | escape }}</h1>
+      <p>Three steps, morning and night. Tap one<span> to look closer</span>.</p>
+    </div>
+
+    <div class="s-switch" role="group" aria-label="Time of day" data-switch>
+      <i class="s-thumb" aria-hidden="true"></i>
+      <button type="button" data-time-to="am" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Morning</button>
+      <button type="button" data-time-to="pm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2z"/></svg>Night</button>
+    </div>
+
+    <button class="s-back" type="button" data-back inert><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>All four</button>
+    <button class="s-arr s-prev" type="button" data-go="-1" aria-label="Previous step" inert><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+    <button class="s-arr s-next" type="button" data-go="1" aria-label="Next step" inert><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+
+    <div class="s-looks">
+      {%- for row in data -%}{%- assign f = row | split: '|' -%}{%- assign u = urls[forloop.index0] %}
+      <article class="s-look" data-k="{{ f[0] }}" aria-labelledby="s-l{{ forloop.index }}" inert>
+        <h2 id="s-l{{ forloop.index }}"><span data-n></span>{{ f[1] | escape }}</h2>
+        <p class="s-doses"><span><b>{{ f[3] }}</b>{{ f[4] | escape }}</span><span><b>{{ f[5] }}</b>{{ f[6] | escape }}</span></p>
+        <p class="s-line">{{ f[7] | escape }}</p>
+        <p class="s-much">
+          {%- case f[0] -%}
+          {%- when 'cleanser' -%}<svg viewBox="0 0 56 28" aria-hidden="true"><path d="M6 19c0-6 7-6 11-9 3-2.4 7-6.5 12-4.5 4 1.6 3 5 8 5.5 6 .6 13 2 13 8 0 5-10 6-22 6S6 24 6 19z"/></svg>
+          {%- when 'serum' -%}<svg viewBox="0 0 56 28" aria-hidden="true"><path d="M11 5c3.3 5 6 8.3 6 12a6 6 0 0 1-12 0c0-3.7 2.7-7 6-12zM28 5c3.3 5 6 8.3 6 12a6 6 0 0 1-12 0c0-3.7 2.7-7 6-12z"/><path class="o" d="M45 5c3.3 5 6 8.3 6 12a6 6 0 0 1-12 0c0-3.7 2.7-7 6-12z"/></svg>
+          {%- when 'spf' -%}<svg viewBox="0 0 56 28" aria-hidden="true"><rect x="3" y="4.5" width="50" height="7.5" rx="3.750"/><rect x="3" y="16.5" width="50" height="7.5" rx="3.750"/></svg>
+          {%- else -%}<svg viewBox="0 0 18 28" aria-hidden="true"><circle cx="9" cy="14" r="8"/></svg>
+          {%- endcase -%}
+          <span>{{ f[8] | escape }}</span></p>
+        <a class="s-link" href="{{ u | escape }}">{{ f[14] | escape }}</a>
+      </article>
+      {%- endfor %}
+    </div>
+    <p class="vh" role="status" data-say></p>
+
+    <div class="s-buy">
+      <p class="s-price"><b>{% render 'lum-inr', n: v.price, cents: true %}</b><span>MRP inclusive of all taxes</span></p>
+      {%- form 'product', product, class: 's-form', data-setform: '' -%}
+        <input type="hidden" name="id" value="{{ v.id }}"><input type="hidden" name="quantity" value="1">
+        {%- if v.available -%}<button class="btn" type="submit" data-setbuy>Add the ritual</button>{%- else -%}<button class="btn" type="button" disabled>Sold out</button>{%- endif -%}
+      {%- endform -%}
+    </div>
+  </section>
+
+  {%- comment -%} ---------- what arrives, what it costs apart, delivery, returns ---------- {%- endcomment -%}
+  <section class="s-facts" aria-label="What is in the box, delivery and returns">
+    <dl class="wrap">
+      <div><dt>In the box</dt><dd>{% for row in data %}{% assign f = row | split: '|' %}{{ f[2] | escape | replace: ' ', '&nbsp;' }}&nbsp;{{ sizes[forloop.index0] | replace: ' ', '&nbsp;' }}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>
+      <div><dt>One by one</dt><dd>The same four come to {% render 'lum-inr', n: sum, cents: true %}</dd></div>
+      <div><dt><a href="{{ ship_url }}">Delivery</a></dt><dd>Free in India{% if delivery_days != blank %}. {{ delivery_days | escape }}{% endif %}</dd></div>
+      <div><dt><a href="{{ refund_url }}">Returns</a></dt><dd>Unopened, within {{ settings.returns_days | default: 7 }} days of delivery</dd></div>
+    </dl>
+  </section>
+
+  {% render 'lum-set-share' %}
+  {% render 'lum-set-films', urls: urls %}
+  {% render 'lum-set-week', care: m.care_points.value %}
+  {% render 'lum-set-end', product: product, v: v, data: data, sizes: sizes, sum: sum, rate_n: rate_n, rate_avg: rate_avg, rate_rows: rate_rows, cod: cod, apps: apps %}
+</div>
+
+{%- if v.available -%}
+<div class="s-bar" data-setbar role="region" aria-label="Add to bag" aria-hidden="true" inert>
+  <div class="wrap">
+    <span class="s-bar-t"><b>{{ product.title | escape }}</b><span>{% render 'lum-inr', n: v.price, cents: true %}</span></span>
+    <button class="btn" type="button" data-setbuy>Add the ritual</button>
+  </div>
+</div>
+{%- endif -%}
+<script src="{{ 'lum-set.js' | asset_url }}" defer></script>

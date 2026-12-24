@@ -43,7 +43,7 @@ const short = [
   ...facts, '',
   '## Products', '',
   ...ORDER.map(productLine),
-  `- [The Ritual](${U('/products/' + HANDLE.ritual)}): all four steps together for ${inr(RITUAL.price)} instead of ${inr(RITUAL.full)}.`,
+  `- [The Ritual](${U('/products/' + HANDLE.ritual)}): all four steps together for ${inr(RITUAL.price)}. Bought one by one they come to ${inr(RITUAL.full)}.`,
   `- [Shop all](${U('/collections/all')}): the range, with a side-by-side comparison of actives, doses and concerns.`, '',
   '## How to use the ritual', '',
   ...ORDER.map(k => `- Step ${P[k].step}, ${P[k].short}: ${WHEN[k]}.`), '',
@@ -86,7 +86,7 @@ for (const k of ORDER) {
     '### Questions', '', ...p.faq.flatMap(([q, a]) => [`**${q}**`, a, '']));
 }
 full.push('## The Ritual', '', `- URL: ${U('/products/' + HANDLE.ritual)}`,
-  `- All four steps (${ORDER.map(k => P[k].short).join(', ')}) for ${inr(RITUAL.price)} instead of ${inr(RITUAL.full)}, a saving of ${inr(RITUAL.full - RITUAL.price)}.`, '',
+  `- All four steps (${ORDER.map(k => P[k].short).join(', ')}) for ${inr(RITUAL.price)}. Bought one by one they come to ${inr(RITUAL.full)}.`, '',
   '## Journal', '');
 for (const a of ARTS) full.push(`### ${a.title}`, '', `${U('/blogs/journal/' + a.handle)} (${a.tag}, ${a.date})`, '', a.dek, '', text(a.body).replace(/^## /gm, '#### '), '');
 

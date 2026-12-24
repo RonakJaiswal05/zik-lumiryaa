@@ -1,12 +1,24 @@
 {%- doc -%}
-  The Journal before every product is revealed: its articles name the products and doses they discuss,
-  so it opens with the full ritual.
+  The Journal while an article, or all of them, must still wait: an article opens with the product it talks about.
   @param {number} pl_full - when every product is revealed, in seconds since 1970
+  @param {number} [pl_night] - when the night cream is revealed
+  @param {string} [pl_rv] - on an article page, which reveal it waits for: night or full
 {%- enddoc -%}
+{%- liquid
+  assign at = pl_full
+  if pl_rv == 'night'
+    assign at = pl_night
+  endif
+-%}
 <div class="pl-jr">
-  <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Journal</p>
-  <h1>The Journal opens {{ pl_full | date: '%A %-d %B' }}</h1>
-  <p>Every article names the products and the doses it talks about, so the Journal opens with the full ritual.</p>
-  {% render 'lum-count', at: pl_full, label: 'Time until the Journal opens' %}
-  <a class="pl-btn" href="{{ routes.root_url }}#waitlist">Tell me when it opens</a>
+  <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {% if pl_rv != blank %}<a href="{{ blog.url }}">Journal</a>{% else %}Journal{% endif %}</p>
+  {%- if pl_rv != blank -%}
+    <h1>This article opens {{ at | date: '%A %-d %B' }}</h1>
+    <p>It names a product we have not shown yet, so it opens on the day we reveal it.</p>
+    <a class="pl-btn" href="{{ blog.url }}">Read the Journal</a>
+  {%- else -%}
+    <h1>The Journal opens soon</h1>
+    <p>Our first articles are on their way.</p>
+    <a class="pl-btn" href="{{ pages['waitlist'].url | default: '/#waitlist' }}">Tell me when it opens</a>
+  {%- endif -%}
 </div>

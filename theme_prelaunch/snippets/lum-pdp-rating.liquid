@@ -1,0 +1,29 @@
+{%- doc -%}
+  Approved reviews of one product, counted once for the whole page. Prints "count~average~order": the average is empty below
+  three reviews; the order is "YYYYMMDD:index" pairs, newest first, for snippets/lum-pdp-reviews.liquid.
+  Entries that are not Active never reach Liquid; the status field is the second gate.
+  @param {product} product
+{%- enddoc -%}
+{%- assign n = 0 -%}{%- assign sum = 0 -%}{%- assign rows = '' -%}
+{%- paginate metaobjects.lumiryaa_review.values by 250 -%}
+  {%- for r in metaobjects.lumiryaa_review.values -%}
+    {%- liquid
+      if r.status.value != 'approved' or r.product.value.id != product.id
+        continue
+      endif
+      assign n = n | plus: 1
+      assign sum = sum | plus: r.rating.value
+      assign day = r.date.value | date: '%Y%m%d'
+      assign ix = forloop.index0 | plus: 1000
+      assign rows = rows | append: day | append: ':' | append: ix | append: ','
+    -%}
+  {%- endfor -%}
+{%- endpaginate -%}
+{%- liquid
+  assign avg = ''
+  if n >= 3
+    assign avg = sum | times: 1.0 | divided_by: n | round: 1
+  endif
+  assign rows = rows | split: ',' | sort | reverse | join: ','
+-%}
+{{ n }}~{{ avg }}~{{ rows }}

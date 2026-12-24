@@ -1,46 +1,111 @@
 {%- comment -%}
-  The Journal, from the prototype's journal.html: tag filter, the latest article as the lead, the rest in a grid.
+  The Journal: one large article on the maroon wall, the rest as pictures on paper, in rows of two and three.
+  The topics are links to Shopify's own tag pages, so they work without scripts and can be shared. When every article is on
+  this page, assets/lum-journal.js filters in place instead and keeps the address in step.
   Read time is the article's lumiryaa.read_time metafield.
 {%- endcomment -%}
-<div class="wrap">
-  <header class="jh"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ blog.title | escape }}</p><h1>{{ blog.title | escape }}</h1><p class="l">{{ section.settings.intro | escape }}</p></header>
-  {%- if blog.all_tags.size > 0 -%}
-    <div class="jtags" role="group" aria-label="Filter articles"><button type="button" data-t="All" aria-pressed="true">All</button>
-      {%- assign order = section.settings.tag_order | split: ',' -%}
-      {%- for t in order -%}{%- assign tt = t | strip -%}{%- if blog.all_tags contains tt -%}<button type="button" data-t="{{ tt | escape }}" aria-pressed="false">{{ tt | escape }}</button>{%- endif -%}{%- endfor -%}
-      {%- for t in blog.all_tags -%}{%- assign known = false -%}{%- for o in order -%}{%- assign oo = o | strip -%}{%- if oo == t -%}{%- assign known = true -%}{%- endif -%}{%- endfor -%}{%- unless known -%}<button type="button" data-t="{{ t | escape }}" aria-pressed="false">{{ t | escape }}</button>{%- endunless -%}{%- endfor -%}
-    </div>
-  {%- endif -%}
-  {%- paginate blog.articles by 13 -%}
+{%- liquid
+  comment
+    Which articles may be shown: lumiryaa.reveal is brand, night or full, and an article without it counts as full.
+    The pre-launch theme narrows this list by date; here every article is open.
+  endcomment
+  assign jr_open = 'brand,night,full'
+  assign tag_now = current_tags | first
+-%}
+<div class="jr">
+  {%- paginate blog.articles by 25 -%}
     {%- liquid
-      assign skip = 0
+      assign lead_id = 0
       if paginate.current_page == 1
-        assign skip = 1
+        for a in blog.articles
+          assign rv = a.metafields.lumiryaa.reveal.value | default: 'full'
+          if jr_open contains rv
+            assign lead_id = a.id
+            break
+          endif
+        endfor
+      endif
+
+      comment
+        A topic is offered only when an article that may be shown carries it
+      endcomment
+      assign topics = '|'
+      for a in blogs[blog.handle].articles
+        assign rv = a.metafields.lumiryaa.reveal.value | default: 'full'
+        if jr_open contains rv
+          for t in a.tags
+            assign mark = t | prepend: '|' | append: '|'
+            unless topics contains mark
+              assign topics = topics | append: t | append: '|'
+            endunless
+          endfor
+        endif
+      endfor
+      assign ordered = '|'
+      assign order = section.settings.tag_order | split: ','
+      for o in order
+        assign oo = o | strip
+        assign mark = oo | prepend: '|' | append: '|'
+        if topics contains mark
+          assign ordered = ordered | append: oo | append: '|'
+        endif
+      endfor
+      assign rest = topics | split: '|'
+      for t in rest
+        assign mark = t | prepend: '|' | append: '|'
+        if t != blank
+          unless ordered contains mark
+            assign ordered = ordered | append: t | append: '|'
+          endunless
+        endif
+      endfor
+      assign topic_list = ordered | split: '|'
+
+      assign in_place = false
+      if tag_now == blank and paginate.pages <= 1
+        assign in_place = true
       endif
     -%}
-    {%- if skip == 1 -%}
-      {%- for a in blog.articles limit: 1 -%}
-        <a class="jlead" href="{{ a.url }}" data-tag="{{ a.tags.first | escape }}"><span class="m">{%- if a.image -%}{{ a.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 60vw, 100vw', alt: '', fetchpriority: 'high' }}{%- endif -%}</span><div>{% render 'lum-jmeta', article: a %}<h2>{{ a.title | escape }}</h2><p>{{ a.excerpt | strip_html }}</p></div></a>
-      {%- endfor -%}
-    {%- endif -%}
-    <div class="jgrid">
-      {%- for a in blog.articles offset: skip -%}{% render 'lum-jcard', article: a %}{%- endfor -%}
+    <header class="jr-top jr-ix">
+      <div class="wrap jbar">
+        <div class="jh">
+          <h1>{{ blog.title | escape }}<span class="vh" data-j-topic>{% if tag_now != blank %}: {{ tag_now | escape }}{% endif %}</span></h1>
+          {%- if section.settings.intro != blank -%}<p class="l">{{ section.settings.intro | escape }}</p>{%- endif -%}
+        </div>
+        {%- if topic_list.size > 2 -%}
+          <nav class="jtags" aria-label="Topics"{% if in_place %} data-j-filter{% endif %}><a href="{{ blog.url }}" data-t=""{% if tag_now == blank %} aria-current="page"{% endif %}>All</a>
+            {%- for t in topic_list -%}{%- if t != blank -%}<a href="{{ blog.url }}/tagged/{{ t | handle }}" data-t="{{ t | escape }}"{% if tag_now == t %} aria-current="page"{% endif %}>{{ t | escape }}</a>{%- endif -%}{%- endfor -%}
+          </nav>
+        {%- endif -%}
+      </div>
+      <div class="jlead">
+        {%- if lead_id != 0 -%}
+          {%- for a in blog.articles -%}
+            {%- if a.id == lead_id -%}{% render 'lum-jcard', article: a, tag: 'h2', index: true, lead: true %}{%- break -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </header>
+    <p class="vh" role="status" data-j-said></p>
+    <div class="wrap jr-list">
+      <div class="jbox"><div class="jgrid">
+        {%- for a in blog.articles -%}
+          {%- assign rv = a.metafields.lumiryaa.reveal.value | default: 'full' -%}
+          {%- if a.id != lead_id and jr_open contains rv -%}{% render 'lum-jcard', article: a, tag: 'h2', index: true %}{%- endif -%}
+        {%- endfor -%}
+      </div></div>
+      {%- if paginate.pages > 1 -%}{% render 'lum-pagination', paginate: paginate %}{%- endif -%}
     </div>
-    {%- if paginate.pages > 1 -%}{% render 'lum-pagination', paginate: paginate %}{%- endif -%}
   {%- endpaginate -%}
-  <div style="height:96px"></div>
 </div>
-<script>
-  (function(){ var bs = document.querySelectorAll('.jtags button'), cs = document.querySelectorAll('.jcard,.jlead');
-    bs.forEach(function(b){ b.addEventListener('click', function(){ var t = b.dataset.t; bs.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); cs.forEach(function(c){ c.hidden = !(t === 'All' || c.dataset.tag === t); }); }); }); })();
-</script>
+<script src="{{ 'lum-journal.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
   "name": "Journal",
   "settings": [
-    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Notes on the ritual, the ingredients and the doses we print on the front. Written by the Lumiryaa team, from what is on our packs." },
-    { "type": "text", "id": "tag_order", "label": "Tag order", "default": "Ritual, Ingredients, How to, Our way", "info": "Order of the filter buttons. Other tags follow." }
+    { "type": "text", "id": "intro", "label": "Intro", "default": "Short answers about skin, with sources." },
+    { "type": "text", "id": "tag_order", "label": "Tag order", "default": "Ritual, Ingredients, How to, Our way", "info": "Order of the topic links. Other tags follow." }
   ]
 }
 {% endschema %}

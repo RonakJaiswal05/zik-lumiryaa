@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "page-waitlist", "settings": {} }
+  },
+  "order": ["main"]
+}

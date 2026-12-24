@@ -1,0 +1,41 @@
+{%- doc -%}
+  Where a product link goes. On sale: the product's page. Not yet on sale, on an unpublished theme: Shopify's preview of the page, so
+  the whole site can be walked through before launch. Not yet on sale, on the published theme: the shop. Written by setup/preview_links.mjs.
+  @param {string} k - The product key: cleanser, serum, spf, night or ritual
+  @example
+  {% render 'lum-url', k: 'night' %}
+{%- enddoc -%}
+{%- liquid
+  assign to = routes.all_products_collection_url
+  assign found = false
+  for p in collections.all.products
+    if p.metafields.lumiryaa.key.value == k
+      assign to = p.url
+      assign found = true
+      break
+    endif
+  endfor
+  if found == false and theme.role != 'main'
+    assign pk = ''
+    case k
+      when 'cleanser'
+        assign pk = '384d86654cff93b5f5ee17641d5e2a2b'
+      when 'serum'
+        assign pk = '95dec99cb33305fcef599c1c5954bd43'
+      when 'spf'
+        assign pk = 'f69c598acbad5341516a7fecc6e8b27b'
+      when 'night'
+        assign pk = 'edb01443cefcdc237344e5671a52d67b'
+      when 'ritual'
+        assign pk = 'd301467d479a73bdc4b5c40ff37dd9a0'
+    endcase
+    if pk != ''
+      assign to = '/products_preview?preview_key=' | append: pk | append: '&preview_theme_id=' | append: theme.id
+      case template.suffix
+        when 'brand', 'night', 'full'
+          assign to = to | append: '&view=' | append: template.suffix
+      endcase
+    endif
+  endif
+  echo to
+-%}

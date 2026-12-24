@@ -1,0 +1,52 @@
+{%- comment -%}
+  The family, on the homepage: "One line, three generations".
+  In Devanagari every letter of a word hangs from one line. Here the visitor draws that line: by scrolling on a computer, by
+  swiping on a phone. As it reaches each photograph the maroon print takes on the family's own colours and its word unrolls
+  from the line. After that, touching a photograph opens it.
+  Self-contained: assets/lum-legacy.css and assets/lum-legacy.js. Transparent, so it sits on the maroon room of the page.
+  Without the script the three prints, the line and the words are simply there.
+  Photographs: fam_* are the family's own pictures (print_*) toned to one maroon print, st_*_c the same pictures in colour.
+{%- endcomment -%}
+{{ 'lum-legacy.css' | asset_url | stylesheet_tag }}
+<section class="lgy" id="legacy" aria-labelledby="h-legacy">
+  <h2 id="h-legacy">One line, <span>three generations</span></h2>
+
+  <div class="lgy-pull" data-pull>
+    <ol class="lgy-row" role="list">
+      <li class="lgy-gen">
+        <button class="lgy-ph" type="button" aria-pressed="false">
+          <img src="{{ 'fam_grandfather.webp' | asset_url }}" srcset="{{ 'fam_grandfather_m.webp' | asset_url }} 760w, {{ 'fam_grandfather.webp' | asset_url }} 840w" sizes="(max-width: 900px) 84vw, 44vw" width="840" height="1050" alt="Our grandfather in profile, in a pale shirt" loading="lazy" decoding="async" draggable="false">
+          <span class="lgy-rise"><img src="{{ 'st_grandfather_c.webp' | asset_url }}" srcset="{{ 'st_grandfather_c_m.webp' | asset_url }} 760w, {{ 'st_grandfather_c.webp' | asset_url }} 840w" sizes="(max-width: 900px) 84vw, 44vw" width="840" height="1050" alt="" loading="lazy" decoding="async" draggable="false"></span>
+        </button>
+        <div class="lgy-t">
+          <h3><span class="lgy-w" lang="sa" translate="no">ज्ञानं</span> <span class="lgy-g">Knowledge</span></h3>
+          <p>Our grandfather, in drug and cosmetic law.</p>
+        </div>
+      </li>
+      <li class="lgy-gen">
+        <button class="lgy-ph" type="button" aria-pressed="false">
+          <img src="{{ 'fam_father.webp' | asset_url }}" srcset="{{ 'fam_father_m.webp' | asset_url }} 760w, {{ 'fam_father.webp' | asset_url }} 960w" sizes="(max-width: 900px) 84vw, 44vw" width="960" height="1200" alt="Our father in glasses, looking down at his work" loading="lazy" decoding="async" draggable="false">
+          <span class="lgy-rise"><img src="{{ 'st_father_c.webp' | asset_url }}" srcset="{{ 'st_father_c_m.webp' | asset_url }} 760w, {{ 'st_father_c.webp' | asset_url }} 960w" sizes="(max-width: 900px) 84vw, 44vw" width="960" height="1200" alt="" loading="lazy" decoding="async" draggable="false"></span>
+        </button>
+        <div class="lgy-t">
+          <h3><span class="lgy-w" lang="sa" translate="no">विज्ञानं</span> <span class="lgy-g">Science</span></h3>
+          <p>Our father, a dermatologist and cosmetologist.</p>
+        </div>
+      </li>
+      <li class="lgy-gen">
+        <button class="lgy-ph" type="button" aria-pressed="false">
+          <img src="{{ 'fam_founders.webp' | asset_url }}" srcset="{{ 'fam_founders_m.webp' | asset_url }} 760w, {{ 'fam_founders.webp' | asset_url }} 984w" sizes="(max-width: 900px) 84vw, 44vw" width="984" height="1230" alt="Abhinn and Vedant, the founders, smiling, arms around each other’s shoulders" loading="lazy" decoding="async" draggable="false">
+          <span class="lgy-rise"><img src="{{ 'st_founders_c.webp' | asset_url }}" srcset="{{ 'st_founders_c_m.webp' | asset_url }} 760w, {{ 'st_founders_c.webp' | asset_url }} 984w" sizes="(max-width: 900px) 84vw, 44vw" width="984" height="1230" alt="" loading="lazy" decoding="async" draggable="false"></span>
+        </button>
+        <div class="lgy-t">
+          <h3><span class="lgy-w" lang="sa" translate="no">निखारः</span> <span class="lgy-g">Radiance</span></h3>
+          <p>The two of us, Abhinn and Vedant.</p>
+        </div>
+      </li>
+    </ol>
+    <i class="lgy-ln" aria-hidden="true"></i>
+  </div>
+
+  <p class="lgy-end"><a href="/pages/our-story">Read our story</a></p>
+</section>
+<script src="{{ 'lum-legacy.js' | asset_url }}" defer></script>

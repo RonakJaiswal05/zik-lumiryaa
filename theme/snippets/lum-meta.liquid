@@ -17,7 +17,7 @@
   elsif settings.share_image
     assign og_img = settings.share_image | image_url: width: 1200
   else
-    assign og_img = 'ritual_wide.webp' | asset_url
+    assign og_img = 'share_ritual.jpg' | asset_url
   endif
   if template.name == 'product'
     assign og_type = 'product'
@@ -228,7 +228,8 @@
       "image": { "@type": "ImageObject", "url": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}, "caption": {{ article.image.alt | json }} },
       {%- endif %}
       "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
-      "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      {%- assign am = article.updated_at -%}{%- assign am_s = article.updated_at | date: '%s' | plus: 0 -%}{%- assign ap_s = article.published_at | date: '%s' | plus: 0 -%}{%- if ap_s > am_s -%}{%- assign am = article.published_at -%}{%- endif %}
+      "dateModified": {{ am | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
       "inLanguage": "en-IN",
       "author": { "@type": "Organization", "name": {{ article.author | default: shop.name | json }}, "url": {{ site | json }}, "parentOrganization": { "@id": {{ org_id | json }} } },
       "publisher": { "@id": {{ org_id | json }} },

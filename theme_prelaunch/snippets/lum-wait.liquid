@@ -1,0 +1,12 @@
+{%- doc -%}
+  One field for the waitlist: an email address, or a WhatsApp number. Used in the opening, on the shelf, in the sheet and at the
+  envelope while products are still sealed. Sent by assets/lum-prelaunch.js.
+  @param {string} fid - a name that is unique on the page
+  @param {string} [label] - the button's words
+{%- enddoc -%}
+{%- form 'customer', id: fid, class: 'wf', data-wait: '' -%}
+  <input type="hidden" name="contact[tags]" value="waitlist">
+  <label class="wf-l" for="{{ fid }}-c">Email or WhatsApp number</label>
+  <div class="wf-r"><input id="{{ fid }}-c" name="contact[email]" type="text" autocomplete="email" spellcheck="false" autocapitalize="off" placeholder="Email or WhatsApp"><button class="btn" type="submit">{{ label | default: 'Join the waitlist' }}</button></div>
+  <p class="wf-m" role="status" data-msg></p>
+{%- endform -%}

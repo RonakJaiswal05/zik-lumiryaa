@@ -8,7 +8,12 @@
   <link rel="icon" type="image/png" href="{{ 'favicon.png' | asset_url }}">
   {%- liquid
     assign page_kind = template.name
-    if template.suffix != blank
+    assign pl_view = false
+    case template.suffix
+      when 'brand', 'night', 'full'
+        assign pl_view = true
+    endcase
+    if template.suffix != blank and pl_view == false
       assign page_kind = template.name | append: '.' | append: template.suffix
     endif
   -%}
@@ -21,10 +26,13 @@
   case pl_phase
     when 'full'
       assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
     when 'night'
       assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
     else
       assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
   endcase
 -%}
   {%- liquid
@@ -34,8 +42,20 @@
         unless pl_lit contains product.metafields.lumiryaa.key.value
           assign pl_sealed = true
         endunless
-      elsif template.name == 'article' or template.name == 'blog'
+      elsif template.name == 'article'
+        assign pl_rv = article.metafields.lumiryaa.reveal.value | default: 'full'
+        unless pl_jr contains pl_rv
+          assign pl_sealed = true
+        endunless
+      elsif template.name == 'blog'
         assign pl_sealed = true
+        for a in blog.articles
+          assign pl_rv = a.metafields.lumiryaa.reveal.value | default: 'full'
+          if pl_jr contains pl_rv
+            assign pl_sealed = false
+            break
+          endif
+        endfor
       endif
     endif
     assign pl_next = 0
@@ -52,6 +72,7 @@
     {%- elsif template.name == 'index' -%}{{ shop.name }} | {{ settings.home_title | default: 'Skinimalism. Four products, one ritual.' }}
     {%- elsif template.name == 'cart' -%}Your bag | {{ shop.name }}
     {%- elsif template.name == '404' -%}Page not found | {{ shop.name }}
+    {%- elsif template.name == 'collection' and pl_phase != 'full' -%}Shop | {{ shop.name }}
     {%- else -%}{{ page_title }}{% if current_page != 1 %}, page {{ current_page }}{% endif %} | {{ shop.name }}{%- endif -%}
   </title>
   {%- liquid
@@ -66,7 +87,7 @@
     endif
   -%}
   {%- if meta_desc != blank -%}<meta name="description" content="{{ meta_desc | escape }}">{%- endif -%}
-  {%- if pl_sealed -%}<meta name="robots" content="noindex">{%- else -%}{% render 'lum-meta', meta_desc: meta_desc, pl_phase: pl_phase, pl_lit: pl_lit %}{%- endif -%}
+  {%- if pl_sealed -%}<meta name="robots" content="noindex">{%- else -%}{% render 'lum-meta', meta_desc: meta_desc, pl_phase: pl_phase, pl_lit: pl_lit, pl_jr: pl_jr %}{%- endif -%}
 
   {{ 'marcellus.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
   {{ 'Aspekta-400.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
@@ -97,14 +118,9 @@
   </main>
   {% sections 'footer-group' %}
   {%- unless pl_phase == 'full' -%}
-    {%- assign pl_keys = 'cleanser,serum,spf,night,ritual' | split: ',' -%}
-    {%- for k in pl_keys -%}
-      {%- unless pl_lit contains k -%}
-        {%- if k == 'night' -%}{%- assign pl_at = pl_night -%}{%- else -%}{%- assign pl_at = pl_full -%}{%- endif -%}
-        {%- assign pl_day = pl_at | date: '%A %-d %B, %-l %P' -%}
-        <template id="pl-card-{{ k }}">{% render 'lum-step', k: k, day: pl_day %}<a class="pl-btn" href="{{ routes.root_url }}#waitlist" style="margin-top:20px">Tell me first</a></template>
-      {%- endunless -%}
-    {%- endfor -%}
+    {%- assign pl_day = pl_next | date: '%A %-d %B, %-l %P' -%}
+    <template id="pl-card"><h3 id="pl-card-h">{% if pl_phase == 'night' %}Three are still sealed{% else %}Four, sealed{% endif %}</h3><p class="pl-note">{% if pl_phase == 'night' %}They open {% else %}The first opens {% endif %}{{ pl_day }}.</p>{% render 'lum-wait', fid: 'w-card' %}</template>
+    {%- if pl_phase == 'brand' and page_kind != 'page.waitlist' and template.name != 'cart' -%}<div class="pl-bar" id="plBar" inert><span>First reveal, {{ pl_next | date: '%-d %B' }}</span><button class="pl-btn" type="button" data-step>Join the waitlist</button></div>{%- endif -%}
   {%- endunless -%}
   <script src="{{ 'lum-site.js' | asset_url }}" defer></script>
   <script src="{{ 'lum-prelaunch.js' | asset_url }}" defer></script>

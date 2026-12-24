@@ -1,0 +1,124 @@
+{%- comment -%}
+  About us: the company page, set out like the back of a pack (what it is, contents, how it is decided, what it may claim,
+  who makes it, who to write to). The family's own story is on page-story.liquid.
+  Styles: assets/lum-about.css. Test address before the store page exists: any page with ?view=about. Names no product and no percentage, so it is safe before every reveal.
+  Company, contact, delivery and returns come from the theme settings (Store details).
+{%- endcomment -%}
+{{ 'lum-about.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+  assign wa = care_tel | remove: '+'
+  assign company = settings.company_name | default: shop.name
+-%}
+<div class="ab">
+  <p class="lab-crumbs"><a href="{{ routes.root_url }}">Home</a> / About us</p>
+
+  <div class="ab-sheet">
+    <header class="ab-top">
+      <h1>What goes on your skin should never be a mystery</h1>
+      <p>Neither should the company behind it. So this page is set out the way a pack is: what it is, what is inside, how it is decided, what it may claim, and who to write to.</p>
+    </header>
+
+    <section class="ab-row" aria-labelledby="h-what">
+      <h2 id="h-what">What it is</h2>
+      <div>
+        <p class="ab-big">Lumiryaa is an Indian skincare brand that turns a complicated routine into one simple daily ritual.</p>
+        <p>We started it to end two ideas: that good skincare has to be complicated, and that you have to choose between heritage and science.</p>
+      </div>
+    </section>
+
+    <section class="ab-row" aria-labelledby="h-contents">
+      <h2 id="h-contents">Contents</h2>
+      <div>
+        <p class="ab-big">Four products, one ritual.</p>
+        <p>Three steps in the morning and three in the evening, always in the same order. The order is decided, so you never have to.</p>
+        <dl class="ab-day">
+          <div class="ab-am"><dt>Morning</dt><dd>Cleanse</dd><dd>Treat</dd><dd>Protect</dd></div>
+          <div class="ab-pm"><dt>Evening</dt><dd>Cleanse</dd><dd>Treat</dd><dd>Repair</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="ab-row" aria-labelledby="h-how">
+      <h2 id="h-how">How a formula is decided</h2>
+      <div>
+        <p class="ab-front"><span>One modern active<i>and its percentage</i></span><b aria-hidden="true">+</b><span class="vh">plus</span><span>One ingredient used in Ayurveda<i>and its percentage</i></span></p>
+        <p>That is the line on the front of every pack. Getting to it takes four questions, in this order.</p>
+        <ol class="ab-q">
+          <li><h3>What does skin need at this step?</h3><p>One job: cleanse, treat, protect or repair. If an ingredient does not serve it, it stays out.</p></li>
+          <li><h3>What has Ayurveda used for it?</h3><p>We choose one ingredient with a long history of use for that purpose, and call it what it is: used in Ayurveda.</p></li>
+          <li><h3>Which modern active belongs beside it?</h3><p>One that is well studied, chosen to work alongside the first and not to compete with it.</p></li>
+          <li><h3>How much, and can we print it?</h3><p>Both percentages go on the front of the pack, modern active first, where you can read them before you buy.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="ab-row" aria-labelledby="h-claims">
+      <h2 id="h-claims">What we say, and what we leave out</h2>
+      <div>
+        <p class="ab-big">If we can’t prove it, we don’t say it.</p>
+        <div class="ab-led">
+          <div>
+            <h3>You will read</h3>
+            <ul>
+              <li>“Helps”, “supports” and “the look of”, because these are cosmetics and not medicines.</li>
+              <li>“With consistent use”, because skincare is a habit.</li>
+              <li>Cautions and patch-test advice, in plain sight.</li>
+              <li>Both percentages, on the front.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>You will not read</h3>
+            <ul>
+              <li>A number of days to a result.</li>
+              <li>A test result before the report is in our hands.</li>
+              <li>A promise of lighter skin. Radiance is not a shade.</li>
+              <li>Anything about another brand’s formula.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-row" aria-labelledby="h-made">
+      <h2 id="h-made">Who is behind it</h2>
+      <div class="ab-who">
+        <img src="{{ 'fam_founders_ink.webp' | asset_url }}" width="640" height="800" alt="Abhinn and Vedant, the founders" loading="lazy" decoding="async">
+        <dl class="ab-facts">
+          <div><dt>Founded by</dt><dd>Abhinn and Vedant, the third generation of a family in drug and cosmetic law and dermatology. <a href="/pages/founders">Meet the founders</a></dd></div>
+          <div><dt>Marketed by</dt><dd>{{ company | escape }}{% if settings.company_address != blank %}<br>{{ settings.company_address | escape | newline_to_br }}, India{% endif %}</dd></div>
+          <div><dt>Made in</dt><dd>India. The manufacturer’s name, address and licence number are printed on every pack.</dd></div>
+          <div><dt>Delivery</dt><dd>{% if settings.free_ship_from != blank %}Free above {% render 'lum-inr', n: settings.free_ship_from %}. {% endif %}<a href="/pages/shipping-policy">Shipping policy</a></dd></div>
+          <div><dt>Returns</dt><dd>Unopened products, within {{ settings.returns_days | default: 7 }} days of delivery. <a href="/pages/refund-policy">Return policy</a></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="ab-row ab-write" aria-labelledby="h-write">
+      <h2 id="h-write">Write to us</h2>
+      <div>
+        {%- if settings.care_email != blank %}<p class="ab-mail"><a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a></p>{% endif %}
+        <p>Ask about an ingredient, an order or where to begin. A person answers, not a bot.</p>
+        {%- if settings.care_phone != blank %}
+        <p class="ab-tel"><a href="tel:{{ care_tel }}">Call {{ settings.care_phone }}</a><a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">WhatsApp</a><a href="/pages/contact">Contact form</a></p>
+        {%- if settings.care_hours != blank %}<p class="ab-fine">{{ settings.care_hours | escape }}</p>{% endif %}
+        {%- endif %}
+      </div>
+    </section>
+  </div>
+
+  <nav class="ab-on" aria-label="Keep reading">
+    <a href="/pages/our-story"><b>Our story</b><span>Three generations, and the line that joins them</span></a>
+    <a href="{% render 'lum-purl', h: 'ritual' %}"><b>The ritual</b><span>Four steps, morning and evening</span></a>
+    <a href="/pages/help"><b>Questions</b><span>Orders, delivery and how to use each step</span></a>
+  </nav>
+</div>
+
+{% schema %}
+{
+  "name": "About us",
+  "settings": [
+    { "type": "paragraph", "content": "The company page. Company name, address, email, phone, hours, delivery and returns come from the theme settings (Store details)." }
+  ]
+}
+{% endschema %}

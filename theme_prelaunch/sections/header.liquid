@@ -1,3 +1,21 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
+    else
+      assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
+  endcase
+-%}
 {%- comment -%}
   Two headers, as in the prototype:
   - homepage: the film's own nav (.nav), which changes tone as the film plays (lumiryaa-film.js)
@@ -7,9 +25,13 @@
 {%- liquid
   assign main_menu = linklists[section.settings.menu]
   assign mobile_menu = linklists[section.settings.menu_mobile]
-  assign ritual_url = '/products/the-ritual'
+  assign about_open = false
+  if pages['about-us'].published_at != blank
+    assign about_open = true
+  endif
   assign blog_url = '/blogs/journal'
 -%}
+{%- capture ritual_url -%}{% render 'lum-purl', h: 'ritual' %}{%- endcapture -%}
 {%- capture free_from -%}{% render 'lum-inr', n: settings.free_ship_from %}{%- endcapture -%}
 {%- capture icon_menu -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>{%- endcapture -%}
 {%- capture icon_search -%}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>{%- endcapture -%}
@@ -23,24 +45,32 @@
     <img class="iv" src="{{ 'lockup-ivory.webp' | asset_url }}" alt="" width="1200" height="251">
   </a>
   <nav class="nav-links" aria-label="Main">
-    <a href="{{ routes.all_products_collection_url }}">Shop</a>
-    <button type="button" data-go="7">The ritual</button>
-    <a href="#ingredients">Ingredients</a>
-    <a href="#legacy">Our story</a>
+    {%- unless pl_phase == 'brand' %}
+    <a href="{{ routes.all_products_collection_url }}">Shop</a>{% endunless -%}
+    {%- if pl_phase == 'full' %}
+    <a href="{{ ritual_url }}">The Ritual</a>{% endif %}
+    <a href="/pages/our-story">Our story</a>
+    {%- if about_open %}<a href="/pages/about-us">About us</a>{% endif -%}
     <a href="{{ blog_url }}">Journal</a>
   </nav>
-  <div class="r"><button class="nicon nmenu" type="button" data-menu aria-label="Menu">{{ icon_menu }}</button><button class="nicon" type="button" data-search aria-label="Search">{{ icon_search }}</button><a class="nicon" href="{{ routes.account_url }}" aria-label="Account">{{ icon_user }}</a><button class="bag" type="button" id="bag" data-bag aria-haspopup="dialog">Bag (<span data-count>{{ cart.item_count }}</span>)</button></div>
+  <div class="r"><button class="nicon nmenu" type="button" data-menu aria-label="Menu">{{ icon_menu }}</button><button class="nicon" type="button" data-search aria-label="Search">{{ icon_search }}</button>{%- unless pl_phase == 'brand' -%}<a class="nicon" href="{{ routes.account_url }}" aria-label="Account">{{ icon_user }}</a><button class="bag" type="button" id="bag" data-bag aria-haspopup="dialog">Bag (<span data-count>{{ cart.item_count }}</span>)</button>{%- endunless -%}{%- if pl_phase == 'brand' -%}<button class="pl-join" type="button" data-step>Join the waitlist</button>{%- endif -%}</div>
 </header>
 {%- else -%}
 <div id="hdr">
-  <div class="ann"><p>{{ section.settings.announcement | replace: '[free_from]', free_from }}</p></div>
+  <div class="ann"><p>{% if pl_phase == 'brand' %}The first of the four opens {{ pl_night | date: '%A %-d %B, %-l %P' }}{% else %}{{ section.settings.announcement | replace: '[free_from]', free_from }}{% endif %}</p></div>
   <header class="hd"><div class="hd-in">
     <button class="ic hd-menu" type="button" aria-label="Open menu" data-menu>{{ icon_menu }}</button>
     <nav class="hd-nav" aria-label="Main">
       {%- if main_menu.links.size > 0 -%}
         {%- for link in main_menu.links -%}
+          {%- if pl_phase == 'brand' and link.url contains '/collections' -%}{%- continue -%}{%- endif -%}
+          {%- if pl_phase != 'full' and link.url contains '/products/' -%}{%- continue -%}{%- endif -%}
           {%- liquid
             assign here = false
+            assign to = link.url
+            if to == '/products/the-ritual'
+              assign to = ritual_url
+            endif
             if link.url != '/' and request.path contains link.url
               assign here = true
             endif
@@ -48,21 +78,25 @@
               assign here = true
             endif
           -%}
-          <a href="{{ link.url }}"{% if here %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          <a href="{{ to }}"{% if here %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {%- if link.url == '/pages/our-story' and about_open -%}<a href="/pages/about-us"{% if template.suffix == 'about' %} aria-current="page"{% endif %}>About us</a>{%- endif -%}
         {%- endfor -%}
       {%- else -%}
         <a href="{{ routes.all_products_collection_url }}"{% if template.name == 'collection' %} aria-current="page"{% endif %}>Shop</a>
         <a href="{{ ritual_url }}"{% if request.path == ritual_url %} aria-current="page"{% endif %}>The Ritual</a>
-        <a href="/pages/ingredients"{% if template.suffix == 'ingredients' %} aria-current="page"{% endif %}>Ingredients</a>
         <a href="/pages/our-story"{% if template.suffix == 'story' %} aria-current="page"{% endif %}>Our story</a>
+        <a href="/pages/about-us"{% if template.suffix == 'about' %} aria-current="page"{% endif %}>About us</a>
         <a href="{{ blog_url }}"{% if template.name == 'blog' or template.name == 'article' %} aria-current="page"{% endif %}>Journal</a>
       {%- endif -%}
     </nav>
     <a class="hd-logo" href="{{ routes.root_url }}" aria-label="Lumiryaa home"><img class="lg-red" src="{{ 'lockup-red.webp' | asset_url }}" alt="Lumiryaa" width="1200" height="251"><img class="lg-ivory" src="{{ 'lockup-ivory.webp' | asset_url }}" alt="" width="1200" height="251"></a>
     <div class="hd-act">
       <button class="ic" type="button" aria-label="Search" data-search>{{ icon_search }}</button>
+      {%- unless pl_phase == 'brand' %}
       <a class="ic hd-acc" href="{{ routes.account_url }}" aria-label="Account">{{ icon_user }}</a>
       <button class="ic hd-bag" type="button" aria-label="Open bag" data-bag>{{ icon_bag }}<span class="cnt{% if cart.item_count > 0 %} on{% endif %}" data-count>{{ cart.item_count }}</span></button>
+      {%- endunless %}
+      {%- if pl_phase == 'brand' -%}<button class="pl-join" type="button" data-step>Join the waitlist</button>{%- endif -%}
     </div>
   </div></header>
 </div>
@@ -73,9 +107,9 @@
   window.LUM = window.LUM || {};
   LUM.NAV_M = [
     {%- if mobile_menu.links.size > 0 -%}
-      {%- for link in mobile_menu.links -%}[{{ link.url | json }}, {{ link.title | json }}]{% unless forloop.last %},{% endunless %}{%- endfor -%}
+      {%- for link in mobile_menu.links -%}{%- if pl_phase == 'brand' and link.url contains '/collections' -%}{%- continue -%}{%- endif -%}{%- if pl_phase != 'full' and link.url contains '/products/' -%}{%- continue -%}{%- endif -%}{%- assign to = link.url -%}{%- if to == '/products/the-ritual' -%}{%- assign to = ritual_url -%}{%- endif -%}[{{ to | json }}, {{ link.title | json }}]{% if to == '/pages/our-story' and about_open %}, ["/pages/about-us", "About us"]{% endif %}{% unless forloop.last %},{% endunless %}{%- endfor -%}
     {%- else -%}
-      [{{ routes.all_products_collection_url | json }}, "Shop"], [{{ ritual_url | json }}, "The Ritual"], ["/pages/ingredients", "Ingredients"], ["/pages/our-story", "Our story"], ["/pages/founders", "Founders"], [{{ blog_url | json }}, "Journal"]
+      [{{ routes.all_products_collection_url | json }}, "Shop"], [{{ ritual_url | json }}, "The Ritual"], ["/pages/our-story", "Our story"], ["/pages/about-us", "About us"], ["/pages/founders", "Founders"], [{{ blog_url | json }}, "Journal"]
     {%- endif -%}
   ];
 </script>
@@ -87,7 +121,7 @@
   "settings": [
     { "type": "text", "id": "announcement", "label": "Announcement", "default": "Free delivery above [free_from], cash on delivery available", "info": "[free_from] shows the free-delivery threshold from the theme settings." },
     { "type": "link_list", "id": "menu", "label": "Main menu", "default": "main-menu" },
-    { "type": "link_list", "id": "menu_mobile", "label": "Mobile menu", "info": "The menu drawer on phones. Falls back to Shop, The Ritual, Ingredients, Our story, Founders and Journal." }
+    { "type": "link_list", "id": "menu_mobile", "label": "Mobile menu", "info": "The menu drawer on phones. Falls back to Shop, The Ritual, Our story, About us, Founders and Journal." }
   ]
 }
 {% endschema %}

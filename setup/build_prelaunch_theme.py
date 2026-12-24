@@ -3,8 +3,9 @@
 #   brand  1 Jan 00:00 to 8 Jan noon   the site is open; no product is shown, only its step, Ayurvedic ingredient and benefits
 #   night  8 Jan noon to 15 Jan noon   Repair & Reset is revealed everywhere: shelf, its world in the film, lab, shop, its page
 #   full   from 15 Jan noon            the live theme as it is
-# The film skips the worlds of products not yet revealed, and never loads their films or frames.
+# The homepage leaves out the films, names and links of products not yet revealed.
 # Run from the project root: python setup/build_prelaunch_theme.py
+import os
 import json, re, shutil
 from pathlib import Path
 
@@ -13,7 +14,7 @@ SRC, OUT, OVER = ROOT / 'theme', ROOT / 'theme_prelaunch', ROOT / 'setup' / 'pre
 
 if OUT.exists():
     shutil.rmtree(OUT)
-shutil.copytree(SRC, OUT)
+shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns('*legacy-test*'))
 for f in OVER.rglob('*'):
     if f.is_file():
         dst = OUT / f.relative_to(OVER)
@@ -29,14 +30,25 @@ def wr(rel, s):
     (OUT / rel).write_text(s, encoding='utf-8')
 
 
+# PL_LAX=1 lists every patch that no longer fits instead of stopping at the first. Never push what a lax run wrote:
+# a patch that did not fit is a product shown before its reveal.
+LAX, MISSED = os.environ.get('PL_LAX') == '1', []
+
+
 def sub(s, old, new, n=1, where=''):
     c = s.count(old)
+    if LAX and c != n:
+        MISSED.append(f'{where}: expected {n} of {old[:90]!r}, found {c}')
+        return s
     assert c == n, f'{where}: expected {n} of {old[:70]!r}, found {c}'
     return s.replace(old, new)
 
 
 def rsub(s, pat, fn, n, where=''):
     out, c = re.subn(pat, fn, s, flags=re.S)
+    if LAX and c != n:
+        MISSED.append(f'{where}: expected {n} matches of {pat[:90]!r}, found {c}')
+        return s
     assert c == n, f'{where}: expected {n} matches of {pat[:60]!r}, found {c}'
     return out
 
@@ -50,13 +62,19 @@ HEAD = '''{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
   case pl_phase
     when 'full'
       assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
     when 'night'
       assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
     else
       assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
   endcase
 -%}
 '''
+# Every article says when it may be read: lumiryaa.reveal is brand, night or full. One without it names every product, so it
+# waits for the full ritual. Publishing an article early in the admin does not show it early.
+ART = "{%- assign pl_rv = a.metafields.lumiryaa.reveal.value | default: 'full' -%}{%- unless pl_jr contains pl_rv -%}{%- continue -%}{%- endunless -%}"
 SKIP = '{%- unless pl_phase == \'full\' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}'
 SOON = "{%- unless pl_phase == 'full' -%}{% render 'lum-soon', pl_lit: pl_lit, pl_phase: pl_phase, pl_night: pl_night, pl_full: pl_full %}{%- endunless -%}"
 
@@ -80,7 +98,7 @@ schema = json.loads(rd('config/settings_schema.json'))
 schema.append({
     "name": "Launch",
     "settings": [
-        {"type": "paragraph", "content": "Each product appears on the site at its reveal time. Until then the shelf, the shop and its page show its step, its Ayurvedic ingredient and its benefits: never its name, its clinical active or its doses."},
+        {"type": "paragraph", "content": "Each product appears on the site at its reveal time. Until then the shelf, the shop and its page show a silhouette, the date and the waitlist, and nothing about what it is."},
         {"type": "select", "id": "pl_phase", "label": "What the site shows", "default": "auto", "options": [
             {"value": "auto", "label": "Follow the reveal times"},
             {"value": "brand", "label": "Before the first reveal"},
@@ -92,14 +110,17 @@ schema.append({
 })
 wr('config/settings_schema.json', json.dumps(schema, indent=2, ensure_ascii=False) + '\n')
 
-# previews of each phase on the unpublished theme: /?view=brand, /?view=night, /?view=full
-idx = rd('templates/index.json')
-for v in ('brand', 'night', 'full'):
-    wr(f'templates/index.{v}.json', idx)
+# previews of each phase on the unpublished theme: add ?view=brand, ?view=night or ?view=full to the homepage, the shop, the
+# Journal, an article, a product, search or the bag. The published theme ignores them.
+for kind in ('index', 'collection', 'blog', 'article', 'product', 'search', 'cart'):
+    for v in ('brand', 'night', 'full'):
+        wr(f'templates/{kind}.{v}.json', rd(f'templates/{kind}.json'))
 
 # ---------- layout ----------
 f = 'layout/theme.liquid'
 s = rd(f)
+# a ?view= preview is the same kind of page: body classes, styles and scripts must not notice it
+s = sub(s, "    if template.suffix != blank\n", "    assign pl_view = false\n    case template.suffix\n      when 'brand', 'night', 'full'\n        assign pl_view = true\n    endcase\n    if template.suffix != blank and pl_view == false\n", 1, f)
 s = sub(s, '''      assign page_kind = template.name | append: '.' | append: template.suffix
     endif
   -%}''', '''      assign page_kind = template.name | append: '.' | append: template.suffix
@@ -112,8 +133,20 @@ s = sub(s, '''      assign page_kind = template.name | append: '.' | append: tem
         unless pl_lit contains product.metafields.lumiryaa.key.value
           assign pl_sealed = true
         endunless
-      elsif template.name == 'article' or template.name == 'blog'
+      elsif template.name == 'article'
+        assign pl_rv = article.metafields.lumiryaa.reveal.value | default: 'full'
+        unless pl_jr contains pl_rv
+          assign pl_sealed = true
+        endunless
+      elsif template.name == 'blog'
         assign pl_sealed = true
+        for a in blog.articles
+          assign pl_rv = a.metafields.lumiryaa.reveal.value | default: 'full'
+          if pl_jr contains pl_rv
+            assign pl_sealed = false
+            break
+          endif
+        endfor
       endif
     endif
     assign pl_next = 0
@@ -127,23 +160,19 @@ s = sub(s, '''      assign page_kind = template.name | append: '.' | append: tem
   -%}''', 1, f)
 s = sub(s, "    {%- if template.name == 'index' -%}{{ shop.name }} | {{ settings.home_title",
         "    {%- if pl_sealed -%}{% if template.name == 'product' %}Coming soon{% else %}Journal{% endif %} | {{ shop.name }}\n    {%- elsif template.name == 'index' -%}{{ shop.name }} | {{ settings.home_title", 1, f)
+s = sub(s, "    {%- else -%}{{ page_title }}", "    {%- elsif template.name == 'collection' and pl_phase != 'full' -%}Shop | {{ shop.name }}\n    {%- else -%}{{ page_title }}", 1, f)
 s = sub(s, "    assign meta_desc = meta_desc | default: settings.brand_description | strip_html | strip_newlines | strip\n",
         "    assign meta_desc = meta_desc | default: settings.brand_description | strip_html | strip_newlines | strip\n    if pl_sealed\n      assign meta_desc = settings.brand_description | strip_html | strip_newlines | strip\n    endif\n", 1, f)
 s = sub(s, "  {% render 'lum-meta', meta_desc: meta_desc %}",
-        "  {%- if pl_sealed -%}<meta name=\"robots\" content=\"noindex\">{%- else -%}{% render 'lum-meta', meta_desc: meta_desc, pl_phase: pl_phase, pl_lit: pl_lit %}{%- endif -%}", 1, f)
+        "  {%- if pl_sealed -%}<meta name=\"robots\" content=\"noindex\">{%- else -%}{% render 'lum-meta', meta_desc: meta_desc, pl_phase: pl_phase, pl_lit: pl_lit, pl_jr: pl_jr %}{%- endif -%}", 1, f)
 s = sub(s, "  {%- endif -%}\n  </style>", "  {%- endif -%}\n  {% render 'lum-css-prelaunch' %}\n  </style>", 1, f)
 s = sub(s, "  {% render 'lum-data' %}",
         "  <script>window.LUM_PL = { phase: {{ pl_phase | json }}, lit: {{ pl_lit | json }}, next: {{ pl_next }}, night: {{ pl_night }}, full: {{ pl_full }}, fresh: {% if pl_now < pl_until %}true{% else %}false{% endif %} };</script>\n  {% render 'lum-data', pl_phase: pl_phase, pl_lit: pl_lit %}", 1, f)
 s = sub(s, "  <script src=\"{{ 'lum-site.js' | asset_url }}\" defer></script>",
         '''  {%- unless pl_phase == 'full' -%}
-    {%- assign pl_keys = 'cleanser,serum,spf,night,ritual' | split: ',' -%}
-    {%- for k in pl_keys -%}
-      {%- unless pl_lit contains k -%}
-        {%- if k == 'night' -%}{%- assign pl_at = pl_night -%}{%- else -%}{%- assign pl_at = pl_full -%}{%- endif -%}
-        {%- assign pl_day = pl_at | date: '%A %-d %B, %-l %P' -%}
-        <template id="pl-card-{{ k }}">{% render 'lum-step', k: k, day: pl_day %}<a class="pl-btn" href="{{ routes.root_url }}#waitlist" style="margin-top:20px">Tell me first</a></template>
-      {%- endunless -%}
-    {%- endfor -%}
+    {%- assign pl_day = pl_next | date: '%A %-d %B, %-l %P' -%}
+    <template id="pl-card"><h3 id="pl-card-h">{% if pl_phase == 'night' %}Three are still sealed{% else %}Four, sealed{% endif %}</h3><p class="pl-note">{% if pl_phase == 'night' %}They open {% else %}The first opens {% endif %}{{ pl_day }}.</p>{% render 'lum-wait', fid: 'w-card' %}</template>
+    {%- if pl_phase == 'brand' and page_kind != 'page.waitlist' and template.name != 'cart' -%}<div class="pl-bar" id="plBar" inert><span>First reveal, {{ pl_next | date: '%-d %B' }}</span><button class="pl-btn" type="button" data-step>Join the waitlist</button></div>{%- endif -%}
   {%- endunless -%}
   <script src="{{ 'lum-site.js' | asset_url }}" defer></script>
   <script src="{{ 'lum-prelaunch.js' | asset_url }}" defer></script>''', 1, f)
@@ -152,6 +181,7 @@ wr(f, s)
 # ---------- product data for the site script ----------
 f = 'snippets/lum-data.liquid'
 s = rd(f)
+s = sub(s, "{%- assign lit = 'cleanser,serum,spf,night,ritual' | split: ',' -%}\n{% render 'lum-demo', lit: lit %}", "{% render 'lum-demo', lit: pl_lit %}", 1, f)
 s = sub(s, "  {%- if k == blank -%}{%- continue -%}{%- endif -%}",
         "  {%- if k == blank -%}{%- continue -%}{%- endif -%}\n  {%- unless pl_phase == 'full' or pl_lit contains k -%}{%- continue -%}{%- endunless -%}", 1, f)
 s = sub(s, '{%- enddoc -%}', '''  @param {string} [pl_phase] - the launch phase: brand, night or full
@@ -182,16 +212,36 @@ for k, label in (('cleanser', 'Velvet Melt Cleanser'), ('serum', 'Velvet Radianc
     s = sub(s, li, "      {%- if pl_lit contains '" + k + "' %}\n" + li + "      {%- endif %}\n", 1, f)
 s = sub(s, '      <li><a href="{{ u_ritual }}">The full ritual</a></li>', "      {%- if pl_phase == 'full' %}<li><a href=\"{{ u_ritual }}\">The full ritual</a></li>{% endif -%}", 1, f)
 s = skip_tag(s, '        {%- for p in by_step -%}', 1, f)
+# before anything is on sale the shop column is the waitlist
+s = sub(s, '    <div class="ft-col"><h3>Shop</h3><ul>\n', "    <div class=\"ft-col\"><h3>{% if pl_phase == 'brand' %}The launch{% else %}Shop{% endif %}</h3><ul>\n{%- if pl_phase == 'brand' -%}<li><a href=\"/#waitlist\">Join the waitlist</a></li>{%- endif -%}\n", 1, f)
+s = sub(s, '<li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>', "{% unless pl_phase == 'brand' %}<li><a href=\"{{ routes.all_products_collection_url }}\">Shop all</a></li>{% endunless %}", 1, f)
+s = sub(s, '    <div><h3>Shop</h3>\n', "    <div><h3>{% if pl_phase == 'brand' %}The launch{% else %}Shop{% endif %}</h3>\n{%- if pl_phase == 'brand' -%}<a href=\"/#waitlist\">Join the waitlist</a>{%- endif -%}\n", 1, f)
+s = sub(s, '<a href="{{ routes.all_products_collection_url }}">Shop all</a>{%- if pages', "{% unless pl_phase == 'brand' %}<a href=\"{{ routes.all_products_collection_url }}\">Shop all</a>{% endunless %}{%- if pages", 1, f)
 s = sub(s, '      <a href="{{ u_ritual }}">The Ritual</a>', "      {%- if pl_phase == 'full' %}<a href=\"{{ u_ritual }}\">The Ritual</a>{% endif -%}", 1, f)
 wr(f, s)
 
-# ---------- shop ----------
-f = 'sections/main-collection.liquid'
+# ---------- header: until something is on sale there is no shop and no bag, there is the waitlist ----------
+f = 'sections/header.liquid'
 s = head(rd(f))
-s = skip_tag(s, '{%- for p in collection.products -%}', 3, f)
-s = sub(s, "    assign intro = section.settings.intro\n", "    assign intro = section.settings.intro\n    unless pl_phase == 'full'\n      assign intro = 'Four steps, each pairing one Ayurvedic ingredient with one clinical active, at doses printed on the pack. Each step goes on sale the moment it is revealed.'\n    endunless\n", 1, f)
-s = sub(s, '<div class="filt">', "<div class=\"filt\"{% unless pl_phase == 'full' %} hidden{% endunless %}>", 1, f)
-s = sub(s, '<div class="shop-grid" data-grid>{{ grid }}</div>', '<div class="shop-grid" data-grid>{{ grid }}</div>\n    ' + SOON, 1, f)
+JOIN = "{%- if pl_phase == 'brand' -%}<button class=\"pl-join\" type=\"button\" data-step>Join the waitlist</button>{%- endif -%}"
+s = sub(s, '    <a href="{{ routes.all_products_collection_url }}">Shop</a>\n    <a href="{{ ritual_url }}">The Ritual</a>\n', "    {%- unless pl_phase == 'brand' %}\n    <a href=\"{{ routes.all_products_collection_url }}\">Shop</a>{% endunless -%}\n    {%- if pl_phase == 'full' %}\n    <a href=\"{{ ritual_url }}\">The Ritual</a>{% endif %}\n", 1, f)
+s = rsub(s, r'(<a class="nicon" href="\{\{ routes\.account_url \}\}".*?</a>)(<button class="bag"[^>]*data-bag.*?</button>)', lambda m: "{%- unless pl_phase == 'brand' -%}" + m.group(1) + m.group(2) + "{%- endunless -%}" + JOIN, 1, f)
+s = sub(s, "        {%- for link in main_menu.links -%}\n", '''        {%- for link in main_menu.links -%}
+          {%- if pl_phase == 'brand' and link.url contains '/collections' -%}{%- continue -%}{%- endif -%}
+          {%- if pl_phase != 'full' and link.url contains '/products/' -%}{%- continue -%}{%- endif -%}
+''', 1, f)
+s = rsub(s, r'(      <a class="ic hd-acc".*?</a>\n      <button class="ic hd-bag".*?</button>\n)', lambda m: "      {%- unless pl_phase == 'brand' %}\n" + m.group(1) + "      {%- endunless %}\n      " + JOIN + "\n", 1, f)
+s = sub(s, "      {%- for link in mobile_menu.links -%}", "      {%- for link in mobile_menu.links -%}{%- if pl_phase == 'brand' and link.url contains '/collections' -%}{%- continue -%}{%- endif -%}{%- if pl_phase != 'full' and link.url contains '/products/' -%}{%- continue -%}{%- endif -%}", 1, f)
+s = sub(s, "{{ section.settings.announcement | replace: '[free_from]', free_from }}", "{% if pl_phase == 'brand' %}The first of the four opens {{ pl_night | date: '%A %-d %B, %-l %P' }}{% else %}{{ section.settings.announcement | replace: '[free_from]', free_from }}{% endif %}", 1, f)
+wr(f, s)
+
+# ---------- shop ----------
+LAUNCH = r"\{%- comment -%\} launch \{%- endcomment -%\}.*?\{%- comment -%\} /launch \{%- endcomment -%\}\n"
+f = 'sections/main-collection.liquid'
+s = rd(f)
+s = rsub(s, LAUNCH, lambda m: HEAD + "{%- assign phase = pl_phase -%}{%- assign lit = pl_lit -%}\n{%- if pl_phase == 'brand' -%}\n  {% render 'lum-sealed', k: 'all', pl_night: pl_night, pl_full: pl_full, pl_phase: pl_phase, pl_lit: pl_lit %}\n{%- else -%}\n", 1, f)
+s = sub(s, "    {%- comment -%} still to come {%- endcomment -%}\n", '    ' + SOON + '\n', 1, f)
+s = sub(s, '{% schema %}', '{%- endif -%}\n{% schema %}', 1, f)
 wr(f, s)
 
 f = 'sections/collection-compare.liquid'
@@ -218,10 +268,10 @@ s = sub(s, "-%}\n{%- capture icon_minus -%}", '''-%}
   endunless
 -%}
 {%- if pl_sealed -%}
-  {% render 'lum-sealed', k: pl_k, pl_night: pl_night, pl_full: pl_full %}
+  {% render 'lum-sealed', k: pl_k, pl_night: pl_night, pl_full: pl_full, pl_phase: pl_phase, pl_lit: pl_lit %}
 {%- else -%}
 {%- capture icon_minus -%}''', 1, f)
-s = sub(s, "      {%- endfor -%}\n    </div></div></section>\n\n  {%- unless is_set -%}", "      {%- endfor -%}\n    </div></div></section>\n  " + SOON + "\n\n  {%- unless is_set -%}", 1, f)
+s = sub(s, "      {%- endfor -%}\n    </div></div></section>\n\n  {% render 'lum-pdp-faq'", "      {%- endfor -%}\n    </div></div></section>\n  " + SOON + "\n\n  {% render 'lum-pdp-faq'", 1, f)
 s = sub(s, '{% schema %}', '{%- endif -%}\n{% schema %}', 1, f)
 wr(f, s)
 
@@ -231,9 +281,11 @@ s = head(rd(f))
 s = skip_tag(s, '{%- for p in prods -%}', 1, f)
 s = skip_tag(s, '        {%- for p in collections.all.products -%}', 1, f)
 s = sub(s, "        assign others = search.results | where: 'object_type', 'article'\n",
-        "        assign others = search.results | where: 'object_type', 'article'\n        unless pl_phase == 'full'\n          assign others = '' | split: ','\n        endunless\n", 1, f)
-s = sub(s, 'placeholder="Try neem, retinol or SPF"', "placeholder=\"{% if pl_phase == 'full' %}Try neem, retinol or SPF{% else %}Try neem, saffron or kumkumadi{% endif %}\"", 1, f)
-s = sub(s, 'Try neem, retinol or SPF.', "{% if pl_phase == 'full' %}Try neem, retinol or SPF.{% else %}Try neem, saffron or kumkumadi.{% endif %}", 1, f)
+        "        assign others = search.results | where: 'object_type', 'article'\n", 1, f)
+s = sub(s, "{%- for a in others -%}", "{%- for a in others -%}" + ART, 1, f)
+s = sub(s, "      {%- if others.size > 0 or pages_found.size > 0 -%}", "      {%- assign pl_found = false -%}{%- for a in others -%}" + ART + "{%- assign pl_found = true -%}{%- endfor -%}\n      {%- if pl_found or pages_found.size > 0 -%}", 1, f)
+s = sub(s, 'placeholder="Try neem, retinol or SPF"', "placeholder=\"{% if pl_phase == 'full' %}Try neem, retinol or SPF{% else %}Search the Journal{% endif %}\"", 1, f)
+s = sub(s, 'Try neem, retinol or SPF.', "{% if pl_phase == 'full' %}Try neem, retinol or SPF.{% else %}Try skin barrier or patch test.{% endif %}", 1, f)
 s = sub(s, "      {%- endfor -%}\n    </div>\n  {%- endif -%}\n", "      {%- endfor -%}\n    </div>\n  {%- endif -%}\n  " + SOON + "\n", 1, f)
 wr(f, s)
 
@@ -257,24 +309,47 @@ s = sub(s, HEAD, HEAD + '''{%- liquid
 s = skip_tag(s, '          {%- for p in collections.all.products -%}', 1, f)
 wr(f, s)
 
+from prelaunch_store_pages import store_pages
+store_pages(rd, wr, head, skip_tag, skip_liquid)
+
+# the terms name the night cream in one sentence: said without its name until it is out
+f = 'sections/main-page-policy.liquid'
+s = head(rd(f))
+s = sub(s, "  assign parts = page.content | split: '<section id=\"'\n", '''  assign pl_body = page.content
+  unless pl_lit contains 'night'
+    assign pl_body = pl_body | replace: 'Repair &amp; Reset Night Cream contains Retinol and is', 'Our night step is'
+    assign lede = lede | replace: 'Repair & Reset Night Cream', 'our night step'
+  endunless
+  assign parts = pl_body | split: '<section id="'
+''', 1, f)
+s = sub(s, '{{ page.content }}', '{{ pl_body }}', 1, f)
+wr(f, s)
+
 f = 'sections/page-ingredients.liquid'
 s = head(rd(f))
 s = skip_tag(s, '      {%- for p in collections.all.products -%}', 1, f)
 s = sub(s, '  </div>\n  <div style="height:72px"></div>\n</div>', '  </div>\n  ' + SOON + '\n  <div style="height:72px"></div>\n</div>', 1, f)
 wr(f, s)
 
-f = 'sections/page-founders.liquid'
-s = head(rd(f))
-s = sub(s, '<p>One clinical active alongside it: Niacinamide, Cica Exosomes, Retinol, at a dose a dermatologist stands behind.</p>',
-        "<p>One clinical active alongside it{% if pl_phase == 'full' %}: Niacinamide, Cica Exosomes, Retinol,{% endif %} at a dose a dermatologist stands behind.</p>", 1, f)
+# ---------- the Journal opens article by article ----------
+SEALED = "{%- else -%}\n  {% render 'lum-sealed-journal', pl_full: pl_full, pl_night: pl_night, pl_rv: pl_rv %}\n{%- endif -%}\n"
+f = 'sections/main-article.liquid'
+s = rd(f)
+s = sub(s, "  assign jr_open = 'brand,night,full'\n", "  assign jr_open = pl_jr\n", 1, f)
+i = s.index('{% schema %}')
+s = HEAD + "{%- assign pl_rv = article.metafields.lumiryaa.reveal.value | default: 'full' -%}\n{%- if pl_jr contains pl_rv -%}\n" + s[:i] + SEALED + s[i:]
 wr(f, s)
-
-# ---------- the Journal names every product: closed until the full ritual ----------
-for f in ('sections/main-blog.liquid', 'sections/main-article.liquid'):
-    s = rd(f)
-    i = s.index('{% schema %}')
-    s = HEAD + "{%- if pl_phase == 'full' -%}\n" + s[:i] + "{%- else -%}\n  {% render 'lum-sealed-journal', pl_full: pl_full %}\n{%- endif -%}\n" + s[i:]
-    wr(f, s)
+f = 'sections/main-blog.liquid'
+s = rd(f)
+s = sub(s, "  assign jr_open = 'brand,night,full'\n", "  assign jr_open = pl_jr\n", 1, f)
+i = s.index('{% schema %}')
+s = HEAD + "{%- assign pl_any = false -%}{%- for a in blog.articles -%}" + ART + "{%- assign pl_any = true -%}{%- break -%}{%- endfor -%}{%- assign pl_rv = blank -%}\n{%- if pl_any -%}\n" + s[:i] + SEALED + s[i:]
+wr(f, s)
+f = 'snippets/lum-meta.liquid'
+s = rd(f)
+s = rsub(s, r"\{%- for a in blog\.articles limit: 20 -%\}(\{ \"@type\": \"BlogPosting\".*?\})\{% unless forloop\.last %\},\{% endunless %\}\{%- endfor -%\}",
+         lambda m: "{%- assign pl_n = 0 -%}{%- for a in blog.articles limit: 40 -%}" + ART + "{% if pl_n > 0 %},{% endif %}" + m.group(1) + "{%- assign pl_n = pl_n | plus: 1 -%}{%- endfor -%}", 1, f)
+wr(f, s)
 
 # ---------- answers for AI assistants: the brand only, until the full ritual ----------
 BRAND_LLMS = '''# Lumiryaa
@@ -300,125 +375,19 @@ for f in ('templates/llms.txt.liquid', 'templates/llms-full.txt.liquid'):
     wr(f, s)
 
 # ---------- the homepage ----------
+# theme/sections/lumiryaa-film.liquid already holds every phase; it only needs to be told the date's.
 f = 'sections/lumiryaa-film.liquid'
-s = head(rd(f))
-s = sub(s, HEAD, HEAD + '''{%- liquid
-  assign pl_nday = pl_night | date: '%A %-d %B, %-l %P'
-  assign pl_fday = pl_full | date: '%A %-d %B, %-l %P'
-  assign pl_nshort = pl_night | date: '%-d %b'
-  assign pl_fshort = pl_full | date: '%-d %b'
+s = rd(f)
+s = rsub(s, r"\{%- comment -%\} launch \{%- endcomment -%\}.*?\{%- comment -%\} /launch \{%- endcomment -%\}\n", lambda m: HEAD + '''{%- liquid
+  assign phase = pl_phase
+  assign lit = pl_lit
+  assign nday = pl_night | date: '%A %-d %B, %-l %P'
+  assign fday = pl_full | date: '%A %-d %B, %-l %P'
+  assign nshort = pl_night | date: '%-d %b'
+  assign fshort = pl_full | date: '%-d %b'
 -%}
 ''', 1, f)
-s = sub(s, '<button class="btn" type="button" data-go="7">Shop the ritual</button>',
-        "<button class=\"btn\" type=\"button\" data-go=\"7\">{% if pl_phase == 'full' %}Shop the ritual{% else %}See the ritual shelf{% endif %}</button>", 1, f)
-s = sub(s, '<p>Care became Lumiryaa. Keep scrolling to meet the four.</p>',
-        "<p>{% case pl_phase %}{% when 'full' %}Care became Lumiryaa. Keep scrolling to meet the four.{% when 'night' %}Care became Lumiryaa. Keep scrolling to meet the first of the four.{% else %}Care became Lumiryaa. Keep scrolling to the ritual shelf.{% endcase %}</p>", 1, f)
-
-STATE_KEY = {'3': 'cleanser', '4': 'serum', '5': 'spf', '6': 'night'}
-
-
-def prod_block(m):
-    k = STATE_KEY[m.group(1)]
-    return ("{%- if pl_lit contains '" + k + "' -%}\n" + m.group(0) + "{%- else -%}\n      <div class=\"prod ov\" data-s=\"" + m.group(1) + "\" hidden><span class=\"drag-hint\"></span></div>\n{%- endif -%}\n")
-
-
-s = rsub(s, r'      <div class="prod ov" data-s="([3-6])".*?<span class="drag-hint">.*?</span>\n      </div>\n', prod_block, 4, f)
-
-for st, k in STATE_KEY.items():
-    s = rsub(s, r'        <button type="button" data-go="' + st + r'"><span>[^<]*</span><i></i></button>\n',
-             lambda m, st=st, k=k: "        {%- if pl_lit contains '" + k + "' %}\n" + m.group(0) + "        {%- else %}\n        <button type=\"button\" data-go=\"" + st + "\" hidden tabindex=\"-1\"><span></span><i></i></button>\n        {%- endif %}\n", 1, f)
-
-SIL = {'cleanser': ('481', '1147'), 'serum': ('479', '1146'), 'spf': ('471', '1092'), 'night': ('931', '705')}
-VERB = {'cleanser': ('Cleanse', 1), 'serum': ('Treat', 2), 'spf': ('Protect', 3), 'night': ('Repair', 4)}
-
-
-def shelf_item(m):
-    k, style, rest = m.group(1), m.group(2), m.group(3)
-    w, h = SIL[k]
-    sil = "{{ 'pl_sil_%s.webp' | asset_url }}" % k
-    lit = m.group(0).replace('<button class="sp" type="button" data-open="%s"' % k, '<button class="sp" type="button" data-open="%s" data-k="%s"' % (k, k), 1)
-    lit = lit.replace('"><img src=', '"><i class="pl-halo" aria-hidden="true"></i><img class="pl-silb" src="%s" width="%s" height="%s" alt=""><img src=' % (sil, w, h), 1)
-    lit = lit.replace('<span class="sp-lab">', '<i class="pl-beam" aria-hidden="true"></i><span class="sp-lab">', 1)
-    date = '{{ pl_nshort }}' if k == 'night' else '{{ pl_fshort }}'
-    day = '{{ pl_nday }}' if k == 'night' else '{{ pl_fday }}'
-    verb, n = VERB[k]
-    dark = ('<button class="sp pl-dark" type="button" data-step="%s" data-k="%s" style="%s" aria-label="Step %d, %s: revealed %s"><img src="%s" width="%s" height="%s" alt=""><span class="sp-lab"><b>%s</b><span>%s</span></span></button>'
-            % (k, k, style, n, verb.lower(), day, sil, w, h, verb, date))
-    return "{%- if pl_lit contains '" + k + "' -%}\n" + lit + "\n          {%- else -%}\n          " + dark + "\n          {%- endif -%}"
-
-
-s = rsub(s, r'<button class="sp" type="button" data-open="(\w+)" style="([^"]*)" aria-label="[^"]*">(.*?)</button>', shelf_item, 4, f)
-
-s = sub(s, '<div class="shelf-head"><h2>The ritual</h2><p>Four steps, used in this order. Select a product to see what is inside.</p></div>',
-        "<div class=\"shelf-head\"><h2>The ritual</h2><p>{% case pl_phase %}{% when 'full' %}Four steps, used in this order. Select a product to see what is inside.{% when 'night' %}Repair is here. Cleanse, treat and protect arrive {{ pl_fday }}.{% else %}Four steps, revealed in turn. The first arrives {{ pl_nday }}. Select a step to see what is in it.{% endcase %}</p></div>", 1, f)
-
-foot = re.search(r'        <div class="shelf-foot">.*?\n        </div>\n', s, re.S).group(0)
-s = sub(s, foot, "{%- if pl_phase == 'full' -%}\n" + foot + '''{%- elsif pl_phase == 'night' -%}
-        <div class="shelf-foot">
-          <div class="t"><b>The other three arrive</b><span>{{ pl_fday }}</span></div>
-          {% render 'lum-count', at: pl_full, label: 'Time until cleanse, treat and protect are revealed' %}
-          <div class="r"><div class="amt"><b>{{ pr_night }}</b><s></s></div><button class="btn brass add" type="button" data-add="night">Add Repair &amp; Reset</button></div>
-        </div>
-{%- else -%}
-        <div class="shelf-foot">
-          <div class="t"><b>The first step arrives</b><span>{{ pl_nday }}</span></div>
-          {% render 'lum-count', at: pl_night, label: 'Time until the first product is revealed' %}
-          <div class="r"><a class="btn brass" href="#waitlist">Tell me first</a></div>
-        </div>
-{%- endif -%}
-''', 1, f)
-
-LAB = {'0': ('cleanser', 'Neem', 1), '1': ('serum', 'Kumkumadi', 2), '2': ('spf', 'Hibiscus', 3), '3': ('night', 'Saffron', 4)}
-
-
-def lab_pair(m):
-    k, herb, n = LAB[m.group(1)]
-    w, h = SIL[k]
-    date = '{{ pl_nshort }}' if k == 'night' else '{{ pl_fshort }}'
-    wide = ' wide' if k == 'night' else ''
-    dark = ('      <div class="lpair" data-k="%s">\n        <div class="lsrc"><span>Ayurveda</span><b>%s</b></div>\n'
-            '        <div class="ldst"><span>Clinical</span><b><span class="pl-vh">Revealed %s</span><span aria-hidden="true"><span class="pl-rd" style="--n:2"></span> <span class="pl-rd" style="--n:9"></span></span></b></div>\n'
-            '        <button class="lprod" type="button" data-step="%s"><img class="pl-silimg%s" src="{{ \'pl_sil_%s.webp\' | asset_url }}" width="%s" height="%s" alt="">Step %d, revealed %s</button>\n      </div>\n'
-            % (m.group(1), herb, date, k, wide, k, w, h, n, date))
-    return "{%- if pl_lit contains '" + k + "' -%}\n" + m.group(0) + "{%- else -%}\n" + dark + "{%- endif -%}\n"
-
-
-s = rsub(s, r'      <div class="lpair" data-k="([0-3])">\n.*?\n      </div>\n', lab_pair, 4, f)
-
-s = sub(s, '<button class="link" type="button" data-open="cleanser">Begin with Velvet Melt</button>',
-        "{% if pl_lit contains 'cleanser' %}<button class=\"link\" type=\"button\" data-open=\"cleanser\">Begin with Velvet Melt</button>{% else %}<button class=\"link\" type=\"button\" data-step=\"cleanser\">Step 1, revealed {{ pl_fshort }}</button>{% endif %}", 1, f)
-s = sub(s, '<p>One drop of Velvet Radiance, with 4% Kumkumadi.</p><button class="link" type="button" data-open="serum">See the serum</button>',
-        "{% if pl_lit contains 'serum' %}<p>One drop of Velvet Radiance, with 4% Kumkumadi.</p><button class=\"link\" type=\"button\" data-open=\"serum\">See the serum</button>{% else %}<p>One drop of the serum, with Kumkumadi.</p><button class=\"link\" type=\"button\" data-step=\"serum\">Step 2, revealed {{ pl_fshort }}</button>{% endif %}", 1, f)
-s = sub(s, '<button class="link" type="button" data-open="spf">See Radiance Veil</button>',
-        "{% if pl_lit contains 'spf' %}<button class=\"link\" type=\"button\" data-open=\"spf\">See Radiance Veil</button>{% else %}<button class=\"link\" type=\"button\" data-step=\"spf\">Step 3, revealed {{ pl_fshort }}</button>{% endif %}", 1, f)
-s = sub(s, '<p class="lead">Join the waitlist for first access and priority shipping at launch.</p>',
-        "<p class=\"lead\">{% case pl_phase %}{% when 'full' %}Join the waitlist for first access and priority shipping at launch.{% when 'night' %}Cleanse, treat and protect arrive {{ pl_fday }}. Join the list and we’ll write the moment they’re here.{% else %}The first product is revealed {{ pl_nday }}. Join the list and we’ll write the moment it’s here.{% endcase %}</p>", 1, f)
-wr(f, s)
-
-# the reviews placeholder ("For skin that tells your story"): left out until the full launch, at the client's request
-f = 'sections/lumiryaa-film.liquid'
-s = rd(f)
-voices = re.search(r'  <section class="voices".*?\n  </section>\n', s, re.S).group(0)
-s = sub(s, voices, "{%- if pl_phase == 'full' -%}\n" + voices + "{%- endif -%}\n", 1, f)
-wr(f, s)
-
-# ---------- the film: worlds of products not yet revealed are skipped and never loaded ----------
-f = 'assets/lumiryaa-film.js'
-s = rd(f)
-loop_line = re.search(r"  scenes\.forEach\(function\(s\)\{ var d = SEQ\[s\.id\]; if \(d && d\.loop\).*?\n", s).group(0)
-s = sub(s, loop_line, loop_line + '''  // pre-launch: a product's world stays dark, and is never fetched, until the product is revealed (window.LUM_PL, from the layout)
-  var PL_LIT = (window.LUM_PL && window.LUM_PL.lit) || ['cleanser','serum','spf','night'];
-  var PL_KEY = {cleanser:'cleanser', serum:'serum', sunscreen:'spf', nightcream:'night', p_cleanser:'cleanser', p_serum:'serum', p_sunscreen:'spf', p_nightcream:'night'};
-  function plLit(id){ return !PL_KEY[id] || PL_LIT.indexOf(PL_KEY[id]) > -1; }
-  function plState(st){ return st < 3 || st > 6 || plLit(['cleanser','serum','sunscreen','nightcream'][st - 3]); }
-  function plGap(a, b){ for (var s2 = a + 1; s2 < b; s2++) if (plState(s2)) return false; return true; }
-  scenes.forEach(function(s){ if (!plLit(s.id)) { s.poster = null; s.vsrc = null; s.still = true; s.dark = true; } });
-''', 1, f)
-s = sub(s, "PROD_IDS.forEach(function(id){ if (SEQ[id]) scenes.push(", "PROD_IDS.forEach(function(id){ if (SEQ[id] && plLit(id)) scenes.push(", 1, f)
-s = sub(s, "    totalBytes += s.total;\n", "    if (!s.dark) totalBytes += s.total;\n", 1, f)
-s = sub(s, "    if (b === a + 1 && b >= 3) return {type:'world', dur:2400};", "    if (b > a && b >= 3 && plGap(a, b)) return {type:'world', dur:2400};", 1, f)
-s = sub(s, "    b = clamp(b, 0, LAST);\n    if (F.tr || b === F.state) return false;",
-        "    b = clamp(b, 0, LAST);\n    if (!plState(b)) { var pd = b > F.state ? 1 : -1; while (!plState(b)) b += pd; }\n    if (F.tr || b === F.state) return false;", 1, f)
+s = sub(s, "    {%- for a in blogs['journal'].articles -%}\n", "    {%- for a in blogs['journal'].articles -%}\n      " + ART + "\n", 1, f)
 wr(f, s)
 
 # ---------- FAQ answers that name a product not yet revealed (the night cream's names Radiance Veil) ----------
@@ -427,10 +396,15 @@ f = 'snippets/lum-data.liquid'
 s = rd(f)
 s = sub(s, "faq: {{ m.faq.value | json }}", "faq: {% if pl_phase == 'full' %}{{ m.faq.value | json }}{% else %}{{ m.faq.value | json | " + RV + " }}{% endif %}", 1, f)
 wr(f, s)
-f = 'sections/main-product.liquid'
+f = 'snippets/lum-pdp-faq.liquid'
+s = head(rd(f))
+s = sub(s, "      {%- assign ans = q[1] -%}\n",
+        "      {%- assign ans = q[1] -%}{%- unless pl_phase == 'full' -%}{%- assign ans = ans | " + RV + " -%}{%- endunless -%}\n", 1, f)
+wr(f, s)
+f = 'snippets/lum-meta.liquid'
 s = rd(f)
-s = sub(s, "          {% render 'lum-acc', title: q[0], body: q[1], para: true %}",
-        "          {%- assign pl_a = q[1] -%}{%- unless pl_phase == 'full' -%}{%- assign pl_a = pl_a | " + RV + " -%}{%- endunless -%}\n          {% render 'lum-acc', title: q[0], body: pl_a, para: true %}", 1, f)
+s = sub(s, "  assign og_title = page_title\n", "  assign og_title = page_title\n  if template.name == 'collection' and pl_phase != 'full'\n    assign og_title = 'Shop ' | append: shop.name\n  endif\n", 1, f)
+s = sub(s, "    assign og_img = 'share_ritual.jpg' | asset_url\n", "    assign og_img = 'share_open.jpg' | asset_url\n    if pl_phase == 'full'\n      assign og_img = 'share_ritual.jpg' | asset_url\n    endif\n", 1, f)
 wr(f, s)
 f = 'snippets/lum-meta.liquid'
 s = rd(f)
@@ -449,15 +423,19 @@ s = sub(s, '{%- for q in p.metafields.lumiryaa.faq.value -%}{% unless first_q %}
         '{%- for q in p.metafields.lumiryaa.faq.value -%}{%- assign pl_a = q[1] -%}{%- unless pl_phase == \'full\' -%}{%- assign pl_a = pl_a | ' + RV + ' -%}{%- endunless -%}{% unless first_q %},{% endunless %}{ "@type": "Question", "name": {{ q[0] | strip_html | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ pl_a | strip_html | json }} } }', 1, f)
 wr(f, s)
 
+# ---------- Our story: the way on to the ritual opens with the full reveal ----------
+f = 'sections/page-story.liquid'
+s = rd(f)
+L = """<a class="st-lnk" href="{% render 'lum-url', k: 'ritual' %}">See the ritual</a>"""
+s = sub(s, L, "{%- if pl_phase == 'full' -%}" + L + "{%- endif -%}", 1, f)
+s = sub(s, "{%- if st_set.id != blank -%}", "{%- if pl_phase == 'full' and st_set.id != blank -%}", 1, f)
+wr(f, head(s))
+
 # ---------- the site script's instant search hint ----------
 f = 'assets/lum-site.js'
 s = rd(f)
-s = sub(s, "Try neem, retinol or SPF.</p>';", "' + ((window.LUM_PL && window.LUM_PL.phase !== 'full') ? 'Try neem, saffron or kumkumadi.' : 'Try neem, retinol or SPF.') + '</p>';", 1, f)
+s = sub(s, "Try neem, retinol or SPF.</p>';", "' + ((window.LUM_PL && window.LUM_PL.phase !== 'full') ? 'Try skin barrier or patch test.' : 'Try neem, retinol or SPF.') + '</p>';", 1, f)
 wr(f, s)
-
-# ---------- the opening film: the banner video (see setup/apply_opening4.py; theme/ carries it too) ----------
-from apply_opening4 import apply as apply_opening4
-apply_opening4(OUT)
 
 # ---------- what differs from the live theme ----------
 changed = []
@@ -472,3 +450,5 @@ for p in sorted(OUT.rglob('*')):
 print(len(changed), 'files differ from the live theme')
 for c in changed:
     print(' ', c)
+for m in MISSED:
+    print('MISSED', m)

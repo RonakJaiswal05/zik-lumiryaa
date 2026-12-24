@@ -1,7 +1,24 @@
 {%- doc -%}
-  Journal card, as in the prototype's journal grid.
+  Journal card: the cover, the title and one line (topic and read time).
   @param {article} article - The article
+  @param {string} [tag] - heading level of the title: h2 or h3 (default h3)
+  @param {boolean} [index] - on the Journal page: carries the topics for the filter and the sentence shown when the card leads
+  @param {boolean} [lead] - the large first article: its picture loads at once
   @example
   {% render 'lum-jcard', article: article %}
 {%- enddoc -%}
-<a class="jcard" href="{{ article.url }}" data-tag="{{ article.tags.first | escape }}"><span class="m">{%- if article.image -%}{{ article.image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 990px) 31vw, (min-width: 750px) 50vw, 100vw', alt: '', loading: 'lazy' }}{%- endif -%}</span>{% render 'lum-jmeta', article: article %}<h3>{{ article.title | escape }}</h3><p>{{ article.excerpt | strip_html }}</p></a>
+{%- liquid
+  assign h = tag | default: 'h3'
+  if index and lead
+    assign sizes = '(min-width: 900px) 64vw, 100vw'
+  elsif index
+    assign sizes = '(min-width: 700px) 62vw, 92vw'
+  else
+    assign sizes = '(min-width: 990px) 31vw, (min-width: 750px) 50vw, 76vw'
+  endif
+-%}
+<a class="jcard" href="{{ article.url }}"{% if index %} data-tags="{{ article.tags | join: '|' | escape }}"{% endif %}><span class="m">
+  {%- if article.image and lead -%}{{ article.image | image_url: width: 1800 | image_tag: widths: '500, 800, 1100, 1400, 1800', sizes: sizes, alt: '', fetchpriority: 'high' }}
+  {%- elsif article.image -%}{{ article.image | image_url: width: 1800 | image_tag: widths: '300, 500, 800, 1100, 1400, 1800', sizes: sizes, alt: '', loading: 'lazy' }}
+  {%- endif -%}
+</span><{{ h }}>{{ article.title | escape }}</{{ h }}>{% if index %}<p class="d">{{ article.excerpt | strip_html }}</p>{% endif %}{% render 'lum-jmeta', article: article %}</a>

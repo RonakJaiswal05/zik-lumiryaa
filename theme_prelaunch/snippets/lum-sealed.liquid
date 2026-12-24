@@ -1,38 +1,10 @@
 {%- doc -%}
-  A product page before its reveal: the arch with the product's silhouette, its step card, a countdown
-  and the sign-up. The page is kept out of search (see layout/theme.liquid).
+  A product page before its reveal: the sealed shelf, the date and the sign-up. It never says which product it will be.
+  The page is kept out of search (see layout/theme.liquid).
   @param {string} k - the product key: cleanser, serum, spf, night or ritual
-  @param {number} pl_night - when Repair & Reset is revealed, in seconds since 1970
+  @param {number} pl_night - when the first is revealed, in seconds since 1970
   @param {number} pl_full - when every product is revealed, in seconds since 1970
+  @param {string} pl_phase - brand or night
+  @param {object} pl_lit - the product keys already revealed
 {%- enddoc -%}
-{%- liquid
-  assign at = pl_full
-  if k == 'night'
-    assign at = pl_night
-  endif
-  assign day = at | date: '%A %-d %B, %-l %P'
-  assign keys = 'cleanser,serum,spf,night' | split: ','
--%}
-<div class="pl-sealed">
-  {%- if keys contains k -%}
-    <div class="pl-arch" aria-hidden="true"><img src="{{ 'pl_sil_' | append: k | append: '.webp' | asset_url }}" alt="" width="{% if k == 'night' %}931{% else %}481{% endif %}" height="{% if k == 'night' %}705{% else %}1147{% endif %}"{% if k == 'night' %} class="wide"{% endif %}></div>
-  {%- else -%}
-    <div class="pl-arch pl-four-a" aria-hidden="true"><span class="pl-four">{%- for kk in keys -%}<img src="{{ 'pl_sil_' | append: kk | append: '.webp' | asset_url }}" alt="" width="{% if kk == 'night' %}931{% else %}481{% endif %}" height="{% if kk == 'night' %}705{% else %}1147{% endif %}"{% if kk == 'night' %} class="wide"{% endif %}>{%- endfor -%}</span></div>
-  {%- endif -%}
-  <div class="pl-st">
-    <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ routes.all_products_collection_url }}">Shop</a> / Coming soon</p>
-    {% render 'lum-step', k: k, day: day, h: 'h1' %}
-    {% render 'lum-count', at: at, label: 'Time until this step is revealed' %}
-    {%- form 'customer', class: 'pl-form' -%}
-      <input type="hidden" name="contact[tags]" value="waitlist,reveal-{{ k }}">
-      {%- if form.posted_successfully? -%}
-        <p class="pl-msg" role="status">You’re on the list. We’ll write the moment it’s here.</p>
-      {%- else -%}
-        <label class="pl-vh" for="pl-email">Your email</label>
-        <input id="pl-email" type="email" name="contact[email]" autocomplete="email" spellcheck="false" autocapitalize="off" required placeholder="you@example.com"{% if form.errors %} aria-invalid="true" aria-describedby="pl-err"{% endif %}>
-        <button class="pl-btn" type="submit">Tell me first</button>
-        {%- if form.errors -%}<p class="pl-msg" id="pl-err" role="alert">Please check the email address and try again.</p>{%- endif -%}
-      {%- endif -%}
-    {%- endform -%}
-  </div>
-</div>
+<div class="pl-only">{% render 'lum-soon', pl_lit: pl_lit, pl_phase: pl_phase, pl_night: pl_night, pl_full: pl_full %}</div>

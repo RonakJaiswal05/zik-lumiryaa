@@ -1,0 +1,50 @@
+{%- doc -%}
+  Reviews of The Ritual in one line, the reviews themselves and the form behind a tap. Same source and rules as
+  snippets/lum-pdp-reviews.liquid: only what a customer wrote, an average from three reviews on, a Shopify contact form.
+  @param {product} product
+  @param {object} rows - "YYYYMMDD:index" pairs, newest first
+  @param {number} [rate_n]
+  @param {string} [rate_avg]
+{%- enddoc -%}
+{%- capture star -%}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.8l-5.2 2.9L6 11.9l-4.4-4 5.9-.7z"/></svg>{%- endcapture -%}
+{%- assign ld = '' -%}
+<div class="s-rev" id="reviews">
+  <h2>Reviews</h2>
+  <p class="s-rev-l">{% if rate_avg != blank %}<b>{{ rate_avg }}</b> out of 5, from {{ rate_n }} reviews.{% elsif rate_n > 0 %}{{ rate_n }} so far.{% else %}None yet. We print every one as written.{% endif %}</p>
+  {%- if rows.size > 0 -%}
+    <ul class="s-rev-r" role="list">
+    {%- paginate metaobjects.lumiryaa_review.values by 250 -%}
+      {%- for row in rows limit: 8 -%}
+        {%- assign ix = row | split: ':' | last | minus: 1000 -%}
+        {%- for r in metaobjects.lumiryaa_review.values -%}
+          {%- if forloop.index0 != ix -%}{%- continue -%}{%- endif -%}
+          <li><p class="s-rev-s" role="img" aria-label="{{ r.rating.value }} out of 5">{% for n in (1..r.rating.value) %}{{ star }}{% endfor %}</p>
+            {%- if r.title.value != blank -%}<h3>{{ r.title.value | escape }}</h3>{%- endif -%}
+            <p>{{ r.text.value | escape | newline_to_br }}</p>
+            <p class="s-small">{{ r.first_name.value | escape }}{% if r.city.value != blank %}, {{ r.city.value | escape }}{% endif %}. {{ r.date.value | date: '%-d %B %Y' }}.{% if r.verified.value %} Verified buyer.{% endif %}{% if r.gifted.value %} Received the product free.{% endif %}</p></li>
+          {%- capture ld -%}{{ ld }}{% if ld != blank %},{% endif %}{ "@type": "Review", "author": { "@type": "Person", "name": {{ r.first_name.value | json }} }, "datePublished": {{ r.date.value | date: '%Y-%m-%d' | json }}, "reviewRating": { "@type": "Rating", "ratingValue": {{ r.rating.value }}, "bestRating": 5, "worstRating": 1 }, "reviewBody": {{ r.text.value | json }} }{%- endcapture -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endpaginate -%}
+    </ul>
+  {%- endif -%}
+  {%- form 'contact', id: 'review-form', class: 's-rform', data-ajaxform: '', data-ok: 'Thank you. We read every review before it goes up.' -%}
+    <p class="s-msg" data-formmsg role="status">{% if form.posted_successfully? %}Thank you. We read every review before it goes up.{% elsif form.errors %}Please check your email address and try again.{% endif %}</p>
+    <details class="s-write"{% if form.errors %} open{% endif %}><summary>Write {% if rate_n > 0 %}a review{% else %}the first{% endif %}</summary>
+      <div class="s-fields">
+        <input type="hidden" name="contact[source]" value="Product review">
+        <input type="hidden" name="contact[product]" value="{{ product.title | escape }} ({{ product.handle }})">
+        <fieldset class="s-rate"><legend>Your rating</legend>{%- for s in (1..5) -%}<input type="radio" name="contact[rating]" id="rt{{ s }}" value="{{ s }}" required><label for="rt{{ s }}"><span class="vh">{{ s }} out of 5</span>{{ star }}</label>{%- endfor -%}</fieldset>
+        <label class="s-f">Your review<textarea name="contact[body]" required rows="4"></textarea></label>
+        <label class="s-f">First name<input name="contact[name]" required autocomplete="given-name"></label>
+        <label class="s-f">City, if you like<input name="contact[city]" autocomplete="address-level2"></label>
+        <label class="s-f">Email, which we never show<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
+        <label class="s-ok"><input type="checkbox" name="contact[consent]" value="Yes" required><span>You may publish this review with my first name and city.</span></label>
+        <button class="btn" type="submit">Send review</button>
+      </div>
+    </details>
+  {%- endform -%}
+</div>
+{%- if rate_avg != blank -%}
+<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Product", "@id": {{ request.origin | append: product.url | append: '#product' | json }}, "name": {{ product.title | json }}, "aggregateRating": { "@type": "AggregateRating", "ratingValue": {{ rate_avg }}, "reviewCount": {{ rate_n }}, "bestRating": 5, "worstRating": 1 }, "review": [{{ ld }}] }</script>
+{%- endif -%}

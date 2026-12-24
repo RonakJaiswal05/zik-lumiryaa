@@ -1,0 +1,66 @@
+{%- doc -%}
+  Where it sits in her day: the maroon shelf in morning light or at night. A step that is not on the store yet is only a plain step
+  of any routine: no name, no picture, no dose. Names, packs and links come from the products themselves.
+  @param {product} product
+  @param {object} handles - the steps on the store
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign plain = 'Cleanse|Serum|Moisturiser and sunscreen|Night cream' | split: '|'
+  assign mine = m.step.value | default: 0
+  assign when = m.when.value
+  assign now = when | last
+  assign parts = 'am,pm' | split: ','
+  assign alone = true
+  for h in handles
+    if h != product.handle
+      assign alone = false
+    endif
+  endfor
+-%}
+{%- if when.size > 0 -%}
+<section class="p-day" aria-labelledby="h-day" data-day data-now="{{ now }}">
+  <img class="p-d-bg" src="{{ 'shelf_maroon.webp' | asset_url }}" alt="" width="1536" height="1024" loading="lazy">
+  <span class="p-d-am" aria-hidden="true"></span><span class="p-d-pm" aria-hidden="true"></span>
+  <div class="wrap p-d-h"><div><h2 id="h-day">Where it sits in your day</h2>
+    <p aria-live="polite">{% for part in parts %}<span data-in="{{ part }}"{% if part != now %} hidden{% endif %}>{% if when contains part %}{{ m.place.value | escape }}{% elsif part == 'am' %}For the night only.{% else %}For the morning only.{% endif %}</span>{% endfor %}</p></div>
+    <div class="p-seg" role="group" aria-label="Time of day"><button type="button" data-part="am" aria-pressed="{% if now == 'am' %}true{% else %}false{% endif %}">Morning</button><button type="button" data-part="pm" aria-pressed="{% if now == 'pm' %}true{% else %}false{% endif %}">Night</button></div>
+  </div>
+  {%- for part in parts -%}
+    {%- liquid
+      assign order = '1,2,3' | split: ','
+      if part == 'pm'
+        assign order = '1,2,4' | split: ','
+      endif
+    -%}
+    <div class="p-d-set{% if part == now %} on{% endif %}" data-set-of="{{ part }}"{% if part != now %} inert{% endif %}>
+      <ol>
+        {%- for o in order -%}
+          {%- liquid
+            assign n = o | plus: 0
+            assign ix = n | minus: 1
+            assign q = nil
+            if n == mine
+              assign q = product
+            else
+              for h in handles
+                if all_products[h].metafields.lumiryaa.step.value == n
+                  assign q = all_products[h]
+                endif
+              endfor
+            endif
+            assign qm = q.metafields.lumiryaa
+          -%}
+          <li{% if n == mine %} class="me" aria-current="true"{% endif %}>
+            {%- if q and qm.cutout.value != blank and alone == false -%}<img src="{{ qm.cutout.value | append: '.webp' | asset_url }}" alt="" loading="lazy"{% if qm.key.value == 'night' %} class="low"{% elsif qm.key.value == 'serum' %} class="mid"{% endif %} width="{% if qm.key.value == 'night' %}626{% else %}480{% endif %}" height="{% if qm.key.value == 'night' %}572{% else %}1146{% endif %}">{%- endif -%}
+            {%- if q and n != mine -%}<a href="{% render 'lum-url', k: qm.key.value %}">{{ qm.short_name.value | default: q.title | escape }}</a>{%- elsif q -%}<span>{{ qm.short_name.value | default: q.title | escape }}</span>{%- else -%}<span>{{ plain[ix] }}</span>{%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  {%- endfor -%}
+  {%- if alone and m.cutout.value != blank -%}
+    {%- if when.size == 1 -%}<img class="p-d-one shade{% if m.key.value == 'night' %} low{% endif %}" src="{{ m.cutout.value | append: '.webp' | asset_url }}" alt="" loading="lazy" width="{% if m.key.value == 'night' %}626{% else %}480{% endif %}" height="{% if m.key.value == 'night' %}572{% else %}1146{% endif %}">{%- endif -%}
+    <img class="p-d-one{% if m.key.value == 'night' %} low{% endif %}" data-only="{{ when | join: ' ' }}" src="{{ m.cutout.value | append: '.webp' | asset_url }}" alt="{{ product.title | escape }}" loading="lazy" width="{% if m.key.value == 'night' %}626{% else %}480{% endif %}" height="{% if m.key.value == 'night' %}572{% else %}1146{% endif %}">{%- endif -%}
+</section>
+{%- endif -%}

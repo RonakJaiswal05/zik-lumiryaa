@@ -1,0 +1,11 @@
+{%- doc -%}
+  Delivery, returns and payment in four plain facts, from Theme settings > Store details. Used on the shop page.
+{%- enddoc -%}
+{%- capture free_from -%}{% render 'lum-inr', n: settings.free_ship_from %}{%- endcapture -%}
+{%- capture std -%}{% render 'lum-inr', n: settings.standard_ship %}{%- endcapture -%}
+<ul class="lp-facts" aria-label="Delivery, returns and payment">
+  <li><b>Delivery across India</b>Free from {{ free_from }}, {{ std }} below that. <a href="/pages/shipping-policy">Delivery details</a></li>
+  <li><b>{{ settings.returns_days | default: 7 }} days to return</b>Unopened, in its own packaging. <a href="/pages/refund-policy">Returns and refunds</a></li>
+  <li><b>Pay your way</b>UPI, cards, net banking, wallets or cash on delivery.</li>
+  <li><b>One price</b>Every price already includes GST.</li>
+</ul>

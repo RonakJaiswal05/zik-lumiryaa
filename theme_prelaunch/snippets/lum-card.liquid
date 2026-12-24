@@ -3,6 +3,7 @@
   @param {product} product - A Lumiryaa product (one of the four steps, or The Ritual)
   @param {boolean} [btn] - Show the "Add to bag" button under the card
   @param {boolean} [cur] - Mark the card as the product being viewed
+  @param {boolean} [feature] - The only product on the page: a wide card with what it is, how to begin and its price
   @param {string} [sizes] - The sizes attribute for the card image
   @param {boolean} [eager] - Load the image straight away (cards in the first row of a page)
   @param {boolean} [lcp] - Fetch the image at high priority (the first card, usually the largest image on screen)
@@ -22,20 +23,35 @@
   if lcp
     assign img_fp = 'high'
   endif
+  assign img_alt = product.title | remove: ' SPF 50 PA+++'
 -%}
 {%- if k == 'ritual' -%}
-  {%- liquid
-    assign full = v.compare_at_price | default: v.price
-    assign save = full | minus: v.price
-    assign wide = product.media[1] | default: product.featured_media
-  -%}
+  {%- assign wide = product.media[1] | default: product.featured_media -%}
   <article class="card set" data-step="set" data-price="{{ v.price | divided_by: 100 }}" data-order="5">
-    <a class="card-m" href="{{ product.url }}"><span class="card-tag">Save {% render 'lum-inr', n: save, cents: true %}</span>
-      {%- if wide -%}{{ wide.preview_image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 50vw, 100vw', alt: 'All four Lumiryaa products', loading: 'lazy' }}{%- endif -%}
+    <a class="card-m" href="{{ product.url }}" tabindex="-1" aria-hidden="true"><span class="card-tag">All four steps</span>
+      {%- if wide -%}{{ wide.preview_image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 50vw, 100vw', alt: '', loading: 'lazy' }}{%- endif -%}
     </a>
-    <div class="card-t"><a href="{{ product.url }}"><h3>The Ritual, all four steps</h3></a><b>{% render 'lum-inr', n: v.price, cents: true %} <s class="fine">{% render 'lum-inr', n: full, cents: true %}</s></b></div>
+    <div class="card-t"><a href="{{ product.url }}"><h3>The Ritual, all four steps</h3></a><b>{% render 'lum-inr', n: v.price, cents: true %}</b></div>
     <p class="card-a">Cleanse, treat, protect, repair</p>
     {%- if v.available -%}<button class="btn" type="button" data-addritual>Add the ritual</button>{%- else -%}<button class="btn" type="button" disabled>Sold out</button>{%- endif -%}
+  </article>
+{%- elsif feature -%}
+  {%- assign front = product.media[0] -%}
+  <article class="card card-f" data-step="{{ m.verb.value | downcase }}" data-price="{{ v.price | divided_by: 100 }}" data-order="{{ m.step.value | default: 1 }}">
+    <a class="card-m" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      {%- if front -%}{{ front.preview_image | image_url: width: 1400 | image_tag: widths: '450, 700, 1000, 1400', sizes: img_sizes, alt: '', loading: img_load, fetchpriority: img_fp }}{%- endif -%}
+    </a>
+    <div class="card-b">
+      <a href="{{ product.url }}" style="text-decoration:none"><h3>{{ img_alt | escape }}</h3></a>
+      {%- if m.actives.value != blank -%}<p class="card-dose">{{ m.actives.value | escape }}</p>{%- endif -%}
+      <p>{% if m.step.value %}Step {{ m.step.value }} of the ritual, {{ m.verb.value | downcase }}. {% endif %}{% if m.with_line.value != blank %}{{ m.with_line.value | escape }}.{% endif %}</p>
+      {%- if k == 'night' -%}<p class="fine">For night only. Begin with two or three nights a week and wear sunscreen the next morning. Not recommended in pregnancy or while breastfeeding; ask your doctor.</p>{%- endif -%}
+      <p class="card-p">{% render 'lum-inr', n: v.price, cents: true %}<small>{{ m.size.value | escape }}, including GST</small></p>
+      <div class="lp-acts" style="margin-top:0">
+        {%- if v.available -%}<button class="btn" type="button" data-add="{{ k }}">Add to bag</button>{%- else -%}<button class="btn" type="button" disabled>Sold out</button>{%- endif -%}
+        <a class="lp-link" href="{{ product.url }}">See what is inside</a>
+      </div>
+    </div>
   </article>
 {%- else -%}
   {%- liquid
@@ -44,15 +60,14 @@
     assign angle = product.media[1]
   -%}
   <article class="card{% if cur %} cur{% endif %}" data-step="{{ verb }}" data-price="{{ v.price | divided_by: 100 }}" data-order="{{ m.step.value }}" data-concern="{{ m.concern.value | join: '|' | escape }}">
-    <a class="card-m" href="{{ product.url }}"><span class="card-tag">Step {{ m.step.value }}, {{ verb }}</span>
-      {%- if front -%}{{ front.preview_image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: img_sizes, alt: product.title, loading: img_load, fetchpriority: img_fp }}{%- endif -%}
+    <div style="position:relative"><a class="card-m" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if m.step.value %}<span class="card-tag">Step {{ m.step.value }}, {{ verb }}</span>{% endif %}
+      {%- if front -%}{{ front.preview_image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: img_sizes, alt: '', loading: img_load, fetchpriority: img_fp }}{%- endif -%}
       {%- if angle -%}{{ angle.preview_image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: img_sizes, alt: '', class: 'alt', loading: 'lazy' }}{%- endif -%}
-      {%- if v.available -%}<span class="card-q"><button class="btn wide" type="button" data-add="{{ k }}">Quick add</button></span>{%- endif -%}
-    </a>
+    </a>{%- if v.available -%}<span class="card-q"><button class="btn wide" type="button" data-add="{{ k }}">Quick add<span class="vh"> {{ m.short_name.value | escape }}</span></button></span>{%- endif -%}</div>
     <div class="card-t"><a href="{{ product.url }}"><h3>{{ m.short_name.value | default: product.title | escape }}</h3></a><b>{% render 'lum-inr', n: v.price, cents: true %}</b></div>
     <p class="card-a">{{ m.actives.value | escape }}, {{ m.size.value | escape }}</p>
     {%- if btn -%}
-      {%- if v.available -%}<button class="btn ghost sm" type="button" data-add="{{ k }}">Add to bag</button>{%- else -%}<button class="btn ghost sm" type="button" disabled>Sold out</button>{%- endif -%}
+      {%- if v.available -%}<button class="btn ghost sm" type="button" data-add="{{ k }}">Add to bag<span class="vh">, {{ m.short_name.value | escape }}</span></button>{%- else -%}<button class="btn ghost sm" type="button" disabled>Sold out</button>{%- endif -%}
     {%- endif -%}
   </article>
 {%- endif -%}

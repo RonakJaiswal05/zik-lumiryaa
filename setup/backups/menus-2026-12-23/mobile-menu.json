@@ -1,0 +1,55 @@
+{
+ "id": "gid://shopify/Menu/325456363798",
+ "handle": "mobile-menu",
+ "title": "Mobile menu",
+ "items": [
+  {
+   "id": "gid://shopify/MenuItem/871193870614",
+   "title": "Shop",
+   "type": "CATALOG",
+   "url": "/collections/all",
+   "resourceId": null,
+   "tags": []
+  },
+  {
+   "id": "gid://shopify/MenuItem/871193903382",
+   "title": "The Ritual",
+   "type": "PRODUCT",
+   "url": "/products/the-ritual",
+   "resourceId": "gid://shopify/Product/15573888631062",
+   "tags": []
+  },
+  {
+   "id": "gid://shopify/MenuItem/871193936150",
+   "title": "Ingredients",
+   "type": "PAGE",
+   "url": "/pages/ingredients",
+   "resourceId": "gid://shopify/Page/172161499414",
+   "tags": []
+  },
+  {
+   "id": "gid://shopify/MenuItem/871193968918",
+   "title": "Our story",
+   "type": "PAGE",
+   "url": "/pages/our-story",
+   "resourceId": "gid://shopify/Page/172161433878",
+   "tags": []
+  },
+  {
+   "id": "gid://shopify/MenuItem/871194001686",
+   "title": "Founders",
+   "type": "PAGE",
+   "url": "/pages/founders",
+   "resourceId": "gid://shopify/Page/172161466646",
+   "tags": []
+  },
+  {
+   "id": "gid://shopify/MenuItem/871194034454",
+   "title": "Journal",
+   "type": "BLOG",
+   "url": "/blogs/journal",
+   "resourceId": "gid://shopify/Blog/125720133910",
+   "tags": []
+  }
+ ]
+}

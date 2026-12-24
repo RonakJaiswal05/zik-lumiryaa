@@ -1,0 +1,8 @@
+{%- doc -%}
+  The product that belongs to a step of the ritual guide: small picture, short name and its printed dose. Prints nothing until the product is on sale.
+  @param {product} [product] - The product, or nothing
+{%- enddoc -%}
+{%- if product -%}
+  {%- assign m = product.metafields.lumiryaa -%}
+  <a class="rg-prod" href="{{ product.url }}">{%- if product.media[0] -%}{{ product.media[0].preview_image | image_url: width: 200 | image_tag: alt: '', width: 64, height: 64, loading: 'lazy' }}{%- endif -%}<span><b>{{ m.short_name.value | default: product.title | escape }}</b><span>{{ m.actives.value | escape }}</span></span></a>
+{%- endif -%}

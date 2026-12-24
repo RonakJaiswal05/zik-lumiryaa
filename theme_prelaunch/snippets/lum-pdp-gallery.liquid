@@ -1,0 +1,109 @@
+{%- doc -%}
+  Product gallery: a scroll-snapping row, so it swipes, scrolls and shows its pictures without any script.
+  Order: the product's media as arranged in the admin, then the 3D view, then the film. Both of those load only when reached.
+  Desktop adds thumbnails; every picture opens full screen (assets/lum-product.js), where text in it can be read.
+  @param {product} product
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign sk = m.spin_key.value
+  assign wv = m.world_video.value
+  assign still = wv | append: '.webp'
+  assign clip = ''
+  case m.key.value
+    when 'cleanser'
+      assign clip = 'wg1_s.mp4'
+    when 'serum'
+      assign clip = 'wg2_s.mp4'
+    when 'spf'
+      assign clip = 'wg3_s.mp4'
+    when 'night'
+      assign clip = 'wg4_s.mp4'
+      assign sk = ''
+  endcase
+  if clip != blank
+    assign wv = clip
+    assign still = 'wr_' | append: m.key.value | append: '_m.webp'
+  endif
+  assign has_video = false
+  for media in product.media
+    if media.media_type == 'video'
+      assign has_video = true
+    endif
+  endfor
+  if has_video
+    assign wv = ''
+  endif
+  assign total = product.media.size
+  if sk != blank
+    assign total = total | plus: 1
+  endif
+  if wv != blank
+    assign total = total | plus: 1
+  endif
+  assign pw = 900
+  assign ph = 1200
+  if sk == 'p_nightcream'
+    assign pw = 1200
+    assign ph = 900
+  endif
+-%}
+<div class="p-gal" data-gal data-total="{{ total }}" role="region" aria-roledescription="carousel" aria-label="Pictures of {{ product.title | escape }}">
+  {%- if total > 1 -%}
+  <div class="p-thumbs" data-thumbs style="--n:{{ total }}">
+    {%- assign gi = 0 -%}
+    {%- for media in product.media -%}
+      <button type="button" data-gi="{{ gi }}" aria-label="Picture {{ forloop.index }}: {{ media.alt | default: product.title | escape }}"{% if gi == 0 %} aria-current="true"{% endif %}>{{ media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 72 }}{% if media.media_type == 'video' %}<span>Film</span>{% endif %}</button>
+      {%- assign gi = gi | plus: 1 -%}
+    {%- endfor -%}
+    {%- if sk != blank -%}<button type="button" data-gi="{{ gi }}" aria-label="Turn it in 3D"><img src="{{ sk | append: '.poster.webp' | asset_url }}" alt="" width="72" height="72" loading="lazy" class="fit"><span>3D</span></button>{%- assign gi = gi | plus: 1 -%}{%- endif -%}
+    {%- if wv != blank -%}<button type="button" data-gi="{{ gi }}" aria-label="Watch the film"><img src="{{ still | asset_url }}" alt="" width="72" height="72" loading="lazy"><span>Film</span></button>{%- endif -%}
+  </div>
+  {%- endif -%}
+  <div class="p-stage" data-stage>
+    <ul class="p-track" data-track tabindex="0" aria-label="Pictures, scroll sideways">
+      {%- for media in product.media -%}
+        {%- liquid
+          assign lazy = 'lazy'
+          assign fp = 'auto'
+          if forloop.first
+            assign lazy = 'eager'
+            assign fp = 'high'
+          endif
+          assign alt = media.alt | default: product.title
+        -%}
+        <li data-slide data-kind="{{ media.media_type }}">
+          {%- if media.media_type == 'video' -%}
+            {{ media | video_tag: image_size: '1200x', controls: false, muted: true, loop: true, preload: 'none', playsinline: true, class: 'p-film' }}<button type="button" class="p-pause" data-pause hidden aria-label="Pause the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 6v12M15 6v12"/><path class="b" d="M8.5 5.5l10 6.5-10 6.5z"/></svg></button>
+          {%- else -%}
+            <a href="{{ media.preview_image | image_url: width: 2000 }}" data-zoom aria-label="Enlarge: {{ alt | escape }}">{{ media.preview_image | image_url: width: 1600 | image_tag: widths: '400, 600, 800, 1000, 1300, 1600', sizes: '(min-width: 1440px) 660px, (min-width: 900px) 50vw, 100vw', alt: alt, loading: lazy, fetchpriority: fp }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+      {%- if sk != blank -%}
+        <li data-slide data-kind="spin" class="p-spin">
+          <img src="{{ sk | append: '.poster.webp' | asset_url }}" alt="" width="{{ pw }}" height="{{ ph }}" loading="lazy">
+          <canvas tabindex="0" role="img" data-spin="{{ sk }}" width="1000" height="1000" aria-label="3D view of {{ product.title | escape }}. Drag, or use the left and right arrow keys, to turn it."></canvas>
+          <span class="p-hint">Drag to turn it</span>
+        </li>
+      {%- endif -%}
+      {%- if wv != blank -%}
+        <li data-slide data-kind="film">
+          <video class="p-film" {% if clip != blank %}data-f="{{ clip | file_url }}"{% else %}data-v="{{ wv }}"{% endif %} muted loop playsinline preload="none" poster="{{ still | asset_url }}" aria-label="Film of {{ product.title | escape }}"></video><button type="button" class="p-pause" data-pause hidden aria-label="Pause the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 6v12M15 6v12"/><path class="b" d="M8.5 5.5l10 6.5-10 6.5z"/></svg></button>
+        </li>
+      {%- endif -%}
+    </ul>
+    {%- if total > 1 -%}
+    <div class="p-gnav" data-gnav hidden>
+      <button type="button" data-go="-1" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+      <span class="p-dots" aria-hidden="true">{% for i in (1..total) %}<i{% if i == 1 %} class="on"{% endif %}></i>{% endfor %}</span>
+      <span class="vh" data-gsay aria-live="polite"></span>
+      {%- assign gx = product.media.size -%}
+      {%- if sk != blank -%}<button type="button" class="p-gk" data-gk="{{ gx }}">3D view</button>{%- assign gx = gx | plus: 1 -%}{%- endif -%}
+      {%- if wv != blank -%}<button type="button" class="p-gk" data-gk="{{ gx }}">Film</button>{%- endif -%}
+      <button type="button" data-go="1" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+      <button type="button" class="p-full" data-full aria-label="See this picture full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+    </div>
+    {%- endif -%}
+  </div>
+</div>

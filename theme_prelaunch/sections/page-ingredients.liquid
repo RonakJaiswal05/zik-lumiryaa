@@ -7,10 +7,13 @@
   case pl_phase
     when 'full'
       assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
     when 'night'
       assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
     else
       assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
   endcase
 -%}
 {%- comment -%}

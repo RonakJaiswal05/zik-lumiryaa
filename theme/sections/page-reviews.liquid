@@ -1,0 +1,122 @@
+{%- comment -%}
+  Every published review in one place, from the metaobject lumiryaa_review (the same entries the product pages show).
+  Nothing is shown that a customer did not write, and an average appears only from three reviews. A review of a product that is
+  not on sale yet stays out. With no reviews the page says so and explains how they will work; the form opens with the first
+  product on sale, because before that nobody has anything to review. The form is Shopify's contact form: it emails the store.
+{%- endcomment -%}
+{%- liquid
+  assign on_sale = ''
+  assign n_on = 0
+  for p in collections.all.products
+    if p.metafields.lumiryaa.key.value != blank
+      assign on_sale = on_sale | append: '|' | append: p.id | append: '|'
+      assign n_on = n_on | plus: 1
+    endif
+  endfor
+  assign n = 0
+  assign sum = 0
+  assign rows = ''
+-%}
+{%- capture wait_url -%}{% render 'lum-purl', h: 'waitlist' %}{%- endcapture -%}
+{%- capture star -%}<path d="M10 1.8l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.8l-5.2 2.9L6 11.9l-4.4-4 5.9-.7z"/>{%- endcapture -%}
+{%- capture items -%}
+  {%- paginate metaobjects.lumiryaa_review.values by 250 -%}
+    {%- for r in metaobjects.lumiryaa_review.values -%}
+      {%- liquid
+        assign rp = r.product.value
+        assign rk = '|' | append: rp.id | append: '|'
+        if r.status.value != 'approved' or rp == blank
+          continue
+        endif
+        unless on_sale contains rk
+          continue
+        endunless
+        assign n = n | plus: 1
+        assign sum = sum | plus: r.rating.value
+        assign day = r.date.value | date: '%Y%m%d'
+        assign score = r.rating.value | times: 1
+        assign off = 5 | minus: score
+      -%}
+      {%- capture row -%}<li><p class="rv-st"><span class="rv-s" aria-hidden="true">{% for i in (1..5) %}<svg viewBox="0 0 20 20"{% if i > score %} class="off"{% endif %}>{{ star }}</svg>{% endfor %}</span><span>{{ score }} out of 5</span></p>{% if r.title.value != blank %}<h3>{{ r.title.value | escape }}</h3>{% endif %}<blockquote>{{ r.text.value | escape | newline_to_br }}</blockquote>{% if r.photo.value %}{{ r.photo.value | image_url: width: 560 | image_tag: loading: 'lazy', widths: '280, 560', sizes: '280px', alt: 'Photo sent with this review' }}{% endif %}<p class="rv-by"><b>{{ r.first_name.value | escape }}{% if r.city.value != blank %}, {{ r.city.value | escape }}{% endif %}</b>, on <a href="{{ rp.url }}">{{ rp.metafields.lumiryaa.short_name.value | default: rp.title | escape }}</a><br>{{ r.date.value | date: '%-d %B %Y' }}{% if r.verified.value %}. Verified buyer{% endif %}{% if r.gifted.value %}. Received the product free{% endif %}</p></li>{%- endcapture -%}
+      {%- assign rows = rows | append: day | append: '~' | append: row | append: '¶' -%}
+    {%- endfor -%}
+  {%- endpaginate -%}
+{%- endcapture -%}
+{%- assign rows = rows | split: '¶' | sort | reverse -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp">
+  <header class="lp-top {% if n > 0 %}small{% else %}tall haspic{% endif %}">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    {%- if n == 0 -%}<figure class="lp-pic rv-pic"><img src="{{ 'skin_1.webp' | asset_url }}" alt="" width="1672" height="941" fetchpriority="high"></figure>{%- endif -%}
+    <div class="wrap">
+      <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p>
+      {%- if n > 0 -%}
+        <h1>{{ section.settings.heading | escape }}</h1>
+        <p class="lp-lead">{{ section.settings.lead | escape }}</p>
+      {%- else -%}
+        <h1>{{ section.settings.empty_heading | escape }}</h1>
+        <p class="lp-lead">{% if n_on > 0 %}{{ section.settings.first_lead | escape }}{% else %}{{ section.settings.empty_lead | escape }}{% endif %}</p>
+        <div class="lp-acts">{% if n_on > 0 %}<a class="btn" href="#write">Write a review</a>{% else %}<a class="btn" href="{{ wait_url }}">Join the waitlist</a>{% endif %}</div>
+      {%- endif -%}
+    </div>
+  </header>
+
+  {%- if n > 0 -%}
+  <section class="lp-band" aria-labelledby="h-all"><div class="wrap">
+    <div class="rv-h">
+      <h2 id="h-all">{% if n == 1 %}One review{% else %}{{ n }} reviews{% endif %}</h2>
+      {%- if n >= 3 -%}{%- assign avg = sum | times: 1.0 | divided_by: n | round: 1 -%}<p class="rv-avg"><b>{{ avg }}</b><span>out of 5, the average<br>of all {{ n }} reviews</span></p>{%- endif -%}
+      <a class="btn ghost" href="#write">Write a review</a>
+    </div>
+    <ul class="rv-g">{%- for row in rows -%}{{ row | split: '~' | slice: 1, 9 | join: '~' }}{%- endfor -%}</ul>
+  </div></section>
+  {%- endif -%}
+
+  <section class="lp-band{% if n > 0 %} lp-dark{% endif %}" aria-labelledby="h-how"><div class="wrap lp-two">
+    <h2 id="h-how">How reviews work here</h2>
+    <ul class="rv-how">
+      <li><b>As you wrote them</b>We publish what you send, good or bad, and we do not edit what you mean.</li>
+      <li><b>“Verified buyer” means we checked</b>It appears only when we have found the order in our store.</li>
+      <li><b>Nothing in return for praise</b>We never offer anything for a kind review. If someone was given a product free, their review says so.</li>
+      <li><b>Just enough about you</b>Your first name, and your city if you give it. Your email address is never shown.</li>
+    </ul>
+  </div></section>
+
+  {%- if n_on > 0 -%}
+  <section class="lp-band{% unless n > 0 %} flush{% endunless %}" id="write" aria-labelledby="h-write"><div class="wrap lp-two">
+    <div><h2 id="h-write">Write a review</h2><p>What it felt like, how you used it, what you would tell a friend. A few honest lines are plenty. If a product did not suit your skin, <a href="/pages/contact">write to us</a> as well, so we can help.</p></div>
+    {%- form 'contact', id: 'review', class: 'lf', data-ajaxform: '', data-ok: 'Thank you. We read every review before it goes up.', style: 'margin-top:0' -%}
+      <p class="full" data-formmsg role="status">{% if form.posted_successfully? %}Thank you. We read every review before it goes up.{% elsif form.errors %}Please check your email address and try again.{% endif %}</p>
+      <input type="hidden" name="contact[source]" value="Reviews page">
+      <label class="full">What did you use?<select name="contact[product]" required>
+        {%- if n_on > 1 -%}<option value="">Choose a product</option>{%- endif -%}
+        {%- for i in (1..4) -%}{%- for p in collections.all.products -%}{%- if p.metafields.lumiryaa.step.value == i and p.metafields.lumiryaa.key.value != 'ritual' -%}<option>{{ p.title | remove: ' SPF 50 PA+++' | escape }}</option>{%- endif -%}{%- endfor -%}{%- endfor -%}
+        {%- for p in collections.all.products -%}{%- if p.metafields.lumiryaa.key.value == 'ritual' -%}<option>{{ p.title | escape }}, all four</option>{%- endif -%}{%- endfor -%}
+      </select></label>
+      <fieldset class="full"><legend style="padding:0;margin-bottom:8px">Your rating, out of 5</legend><div class="rate">{% for i in (1..5) %}<label><input type="radio" name="contact[rating]" value="{{ i }}" required aria-label="{{ i }} out of 5"><span aria-hidden="true">{{ i }}</span></label>{% endfor %}</div></fieldset>
+      <label class="full">Your review<textarea name="contact[body]" required rows="6"></textarea></label>
+      <label>First name<input name="contact[name]" required autocomplete="given-name"></label>
+      <label>City, if you like<input name="contact[city]" autocomplete="address-level2"></label>
+      <label>Email, which we never show<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
+      <label>Order number, if you have it<input name="contact[order]" autocomplete="off"></label>
+      <label class="ck full"><input type="checkbox" name="contact[consent]" value="Yes" required><span>You may publish this review with my first name and city.</span></label>
+      <button class="btn" type="submit">Send review</button>
+    {%- endform -%}
+  </div></section>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Reviews",
+  "settings": [
+    { "type": "paragraph", "content": "Reviews are entries in Content > Metaobjects > Product review. They show once the entry is Active, its status is approved and its product is on sale." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "In their own words" },
+    { "type": "textarea", "id": "lead", "label": "Text", "default": "Reviews from people who have used the products, as they wrote them." },
+    { "type": "header", "content": "Before the first review" },
+    { "type": "text", "id": "empty_heading", "label": "Heading", "default": "No reviews yet, and we won’t pretend" },
+    { "type": "textarea", "id": "empty_lead", "label": "Text, before anything is on sale", "default": "This page fills up when people have used what we make and have something to say about it. Until then it stays honest." },
+    { "type": "textarea", "id": "first_lead", "label": "Text, once a product is on sale", "default": "If you have used one of our products, yours could be the first. Good or bad, it goes up as you wrote it." }
+  ]
+}
+{% endschema %}

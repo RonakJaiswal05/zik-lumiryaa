@@ -1,0 +1,17 @@
+{%- doc -%}
+  Unpublished themes only: products that are not on sale yet, so the bag, the search and the shelf can be tried before launch.
+  Nothing here is ever printed on the published theme, and nothing in this bag can be paid for.
+  @param {object} lit - The product keys this date may show
+{%- enddoc -%}
+{%- if theme.role != 'main' -%}
+{%- assign rows = 'cleanser~Velvet Melt Cleanser~Velvet Melt~50 g~499~Cleanse~5% Niacinamide + 2% Neem|serum~Velvet Radiance Serum~Velvet Radiance~30 ml~1299~Treat~1% Cica exosomes + 4% Kumkumadi|spf~Radiance Veil~Radiance Veil~50 g~799~Protect~5% Niacinamide + 2% Amla|night~Repair & Reset Night Cream~Repair & Reset~50 g~1599~Repair~0.3% Retinol + 2% Saffron' | split: '|' -%}
+{%- for r in rows -%}
+  {%- assign c = r | split: '~' -%}{%- assign k = c[0] -%}
+  {%- unless lit contains k -%}{%- continue -%}{%- endunless -%}
+  {%- capture to -%}{% render 'lum-url', k: k %}{%- endcapture -%}
+if (!LUM.PRODUCTS[{{ k | json }}]) LUM.PRODUCTS[{{ k | json }}] = { demo: true, id: {{ k | json }}, url: {{ to | json }}, avail: true, img: {{ 'wr_' | append: k | append: '_m.webp' | asset_url | json }}, thumb: {{ 'wr_' | append: k | append: '_m.webp' | asset_url | json }}, step: {{ forloop.index }}, verb: {{ c[5] | json }}, name: {{ c[1] | json }}, short: {{ c[2] | json }}, size: {{ c[3] | json }}, price: {{ c[4] }}, actives: {{ c[6] | json }} };
+{%- endfor -%}
+{%- if lit contains 'ritual' -%}{%- capture to -%}{% render 'lum-url', k: 'ritual' %}{%- endcapture %}
+if (!LUM.RITUAL) LUM.RITUAL = { demo: true, id: 'ritual', name: 'The Ritual', short: 'The Ritual', size: 'All four', price: 3649, url: {{ to | json }}, vid: 'demo' };
+{%- endif -%}
+{%- endif -%}

@@ -1,0 +1,67 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
+    else
+      assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
+  endcase
+-%}
+{%- doc -%}
+  Questions in two topics: this product (the first four of lumiryaa.faq in sight, the rest behind "More questions"), and delivery,
+  payment and returns, answered from the theme's own settings. The FAQPage data for search engines is printed by
+  snippets/lum-meta.liquid from lumiryaa.faq. setup/build_prelaunch_theme.py patches the `assign ans` line.
+  @param {product} product
+  @param {string} [delivery_days]
+  @param {string} [dispatch]
+  @param {string} [cod]
+  @param {string} [pay]
+{%- enddoc -%}
+{%- liquid
+  assign faq = product.metafields.lumiryaa.faq.value
+  assign wa = settings.care_phone | remove: ' ' | remove: '-' | remove: '+'
+  assign contact = routes.root_url | append: '/pages/contact' | replace: '//', '/'
+  assign refund_url = routes.root_url | append: '/pages/refund-policy' | replace: '//', '/'
+  assign ship_url = routes.root_url | append: '/pages/shipping-policy' | replace: '//', '/'
+-%}
+{%- if faq.size > 0 -%}
+<section class="p-sheet p-faq" id="questions" aria-labelledby="h-faq"><div class="wrap">
+  <div><h2 id="h-faq">Questions</h2><p>Not answered here? {% if wa != blank %}<a href="https://wa.me/{{ wa }}?text={{ 'Hello, I have a question about ' | append: product.title | append: '.' | url_encode | replace: '+', '%20' }}" target="_blank" rel="noopener">Ask on WhatsApp</a> or <a href="{{ contact }}">write to us</a>.{% else %}<a href="{{ contact }}">Ask us</a>.{% endif %}</p></div>
+  <div data-tabs>
+    <div class="p-seg" role="tablist" aria-label="Topic">
+      <button type="button" role="tab" id="q-t1" aria-controls="q-1" aria-selected="true">This product</button><button type="button" role="tab" id="q-t2" aria-controls="q-2" aria-selected="false" tabindex="-1">Delivery and returns</button>
+    </div>
+    <div class="p-q on" role="tabpanel" id="q-1" aria-labelledby="q-t1">
+    {%- for q in faq -%}
+      {%- assign ans = q[1] -%}{%- unless pl_phase == 'full' -%}{%- assign ans = ans | replace: 'Radiance Veil', 'our SPF step, revealed with the full ritual,' -%}{%- endunless -%}
+      {%- if forloop.index == 5 -%}<details class="p-moreq"><summary>More questions</summary><div>{%- endif -%}
+      {% render 'lum-pdp-fold', title: q[0], body: ans %}
+      {%- if forloop.last and forloop.index > 4 -%}</div></details>{%- endif -%}
+    {%- endfor -%}
+    </div>
+    <div class="p-q" role="tabpanel" id="q-2" aria-labelledby="q-t2">
+      {%- if delivery_days != blank -%}
+        {%- capture body -%}<p>{{ delivery_days | escape }}.{% if dispatch != blank %} {{ dispatch | escape }}.{% endif %} <a href="{{ ship_url }}">Delivery details</a></p>{%- endcapture -%}
+        {% render 'lum-pdp-fold', title: 'How long does delivery take?', body: body, html: true %}
+      {%- endif -%}
+      {%- capture body -%}<p>Free on orders from {% render 'lum-inr', n: settings.free_ship_from %}. Below that, {% render 'lum-inr', n: settings.standard_ship %}.</p>{%- endcapture -%}
+      {% render 'lum-pdp-fold', title: 'What does delivery cost?', body: body, html: true %}
+      {%- if cod != blank or pay != blank -%}
+        {%- capture body -%}<p>{% if cod != blank %}Cash on delivery: {{ cod | downcase | escape }}. {% endif %}{% if pay != blank %}Ways to pay: {{ pay | escape }}.{% endif %}</p>{%- endcapture -%}
+        {% render 'lum-pdp-fold', title: 'How can I pay?', body: body, html: true %}
+      {%- endif -%}
+      {%- capture body -%}<p>Unopened products can be returned within {{ settings.returns_days | default: 7 }} days of delivery. If it arrives damaged or wrong, we replace it. <a href="{{ refund_url }}">Returns policy</a></p>{%- endcapture -%}
+      {% render 'lum-pdp-fold', title: 'Can I return it?', body: body, html: true %}
+    </div>
+  </div>
+</div></section>
+{%- endif -%}

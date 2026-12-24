@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(T/marcellus.woff2)}@font-face{font-family:A;src:url(T/Aspekta-400.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#777}
+.s{position:relative;width:2000px;height:2000px;overflow:hidden;color:#F8EEE1}.s.ink{color:#3B0F0D}
+.s img,.s svg,.v{position:absolute;inset:0;width:100%;height:100%}
+/* 3: a real ingredient, named where it lies */
+.c{position:absolute;white-space:nowrap}.c.r{text-align:right}
+.c b{display:block;font:400 158px/.92 M;letter-spacing:-.01em}
+.c i{display:block;font:400 86px/1.12 M;font-style:normal;margin-top:14px}
+.c em{display:block;font:400 60px/1.25 A;margin-top:10px;opacity:.94}
+line{stroke:#F0C98A;stroke-width:3.5}circle{fill:#F0C98A;stroke:rgba(24,7,6,.6);stroke-width:6}
+/* 4: three actives, each with what it does */
+.three{position:absolute;left:120px;right:100px;top:118px;display:grid;grid-template-columns:repeat(3,1fr);gap:50px}
+.three .c{position:static;white-space:normal;border-top:3.5px solid #F0C98A;padding-top:44px}
+.three b{font-size:168px}.three i{font-size:76px;white-space:nowrap}.three em{font-size:60px}
+/* 6: what it does for the skin */
+.b{position:absolute;left:120px;right:120px;top:104px;list-style:none;padding:0;font:400 104px/1.1 M;letter-spacing:-.005em}
+.b li{padding:30px 0 34px;border-bottom:3px solid #F0C98A}.ink .b li{border-color:#A62825}
+.b li:nth-child(3){border:0}.b li:last-child{border:0;font:400 60px/1.2 A;letter-spacing:0;padding-top:4px}
+/* 5: how much */
+.h{position:absolute;font:400 148px/1.04 M;letter-spacing:-.005em;white-space:nowrap}
+</style><script>
+const low='linear-gradient(0deg,rgba(24,7,6,.86),rgba(24,7,6,.62) 20%,rgba(24,7,6,0) 38%)', side='radial-gradient(46% 42% at 0 0,rgba(24,7,6,.62),transparent),radial-gradient(46% 42% at 100% 0,rgba(24,7,6,.62),transparent)';
+// callouts: left (or r: right edge), top, percent, name, role, line x1 y1 x2 y2 (the dot is at x2 y2)
+const IN={
+ night_3:{g:side+','+low,c:[[120,104,'2%','Ginseng','For tired-<br>looking skin',[126,540,126,860]],['r120',104,'2%','Black reishi','Antioxidant, calming',[1874,466,1874,640]],[640,1600,'2%','Saffron','For radiance',[646,1580,646,1470]]]},
+ cleanser_3:{g:'radial-gradient(60% 50% at 100% 0,rgba(24,7,6,.7),transparent)',c:[[1420,104,'2%','Neem leaf','For clean, clear-<br>looking skin',[1426,540,1426,700]]]},
+ serum_3:{g:low,c:[[1010,104,'1%','Cica exosomes','Plant-derived, soothing',[985,176,620,176]],['r120',560,'4%','Kumkumadi oil','For radiance',[1874,920,1874,1062]],[1240,1610,'2%','Licorice root','For a more even look',[1246,1590,1246,1385]]]},
+ spf_3:{g:side+','+low,c:[[1440,120,'0.5%','Hibiscus','For smooth-<br>looking skin',[1446,560,1446,1090]],[770,1600,'2%','Amla','Antioxidant care',[745,1640,540,1640]]]}};
+const ACT={
+ night_4:[['0.3%','Retinol','Smoother-looking texture'],['4%','Squalane','Soft, cushioned skin'],['1%','Ceramides','Supports the skin barrier']],
+ cleanser_4:[['5%','Niacinamide','Refines the look of pores'],['2%','Panthenol','Soft after rinsing, never tight'],['0.5%','Salicylic acid','Clears excess oil']],
+ serum_4:[['5%','Niacinamide','More even-looking tone'],['2%','Alpha arbutin','Helps fade the look of dark spots'],['1%','Hyaluronic acid','Fresh, plump-looking skin']],
+ spf_4:[['5%','Niacinamide','More even-looking tone'],['2.5%','Squalane','Light, soft moisture'],['2%','Hyaluronic acid','Plump, smooth-looking skin']]};
+const BEN={
+ night_6:['','Smoother-looking texture','More even-looking tone','Barrier support overnight'],
+ cleanser_6:['ink','Cleans without stripping','Clearer-looking pores','Balanced, less shine'],
+ serum_6:['ink','Visible radiance','Helps fade the look of dark spots','Calm, comfortable skin'],
+ spf_6:['ink','Lasting hydration','More even-looking tone','Moisturiser and sunscreen in one']};
+const HOW={night_5:['left:110px;top:120px','Pea-sized,<br>at night'],cleanser_5:['left:110px;top:84px;font-size:118px','Rinse with<br>lukewarm water'],serum_5:['left:110px;top:120px','Two to three<br>drops'],spf_5:['left:1010px;top:120px','Two finger-<br>lengths']};
+const one=(p,n,r)=>`<b>${p}</b><i>${n}</i><em>${r}</em>`;
+document.addEventListener('DOMContentLoaded',()=>{const add=(k,h,g,x)=>{const s=document.createElement('section');s.className='s '+(x||'');s.id=k;s.innerHTML=`<img src="f_${k}.png"><div class="v" style="background:${g||'none'}"></div>`+h;document.body.append(s)};
+ for(const k in IN) add(k,`<svg viewBox="0 0 2000 2000">${IN[k].c.map(c=>{const l=c[5];return `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/><circle cx="${l[2]}" cy="${l[3]}" r="13"/>`}).join('')}</svg>`+IN[k].c.map(c=>`<div class="c ${c[0][0]=='r'?'r':''}" style="${c[0][0]=='r'?'right:'+c[0].slice(1):'left:'+c[0]}px;top:${c[1]}px">${one(c[2],c[3],c[4])}</div>`).join(''),IN[k].g);
+ for(const k in ACT) add(k,`<div class="three">${ACT[k].map(a=>`<div class="c">${one(...a)}</div>`).join('')}</div>`,'linear-gradient(rgba(24,7,6,.5),transparent 42%)');
+ for(const k in BEN) add(k,`<ul class="b">${BEN[k].slice(1).map(t=>`<li>${t}</li>`).join('')}<li>With consistent use</li></ul>`,'',BEN[k][0]);
+ for(const k in HOW) add(k,`<div class="h" style="${HOW[k][0]}">${HOW[k][1]}</div>`)});
+</script>

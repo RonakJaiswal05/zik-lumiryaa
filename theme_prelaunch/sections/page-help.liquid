@@ -7,10 +7,13 @@
   case pl_phase
     when 'full'
       assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
     when 'night'
       assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
     else
       assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
   endcase
 -%}
 {%- liquid
@@ -22,55 +25,77 @@
   endunless
 -%}
 {%- comment -%}
-  Help and FAQ, from the prototype's help.html. Delivery and returns figures come from the theme settings,
-  the questions from each product's lumiryaa.faq metafield, and the form is Shopify's contact form.
+  Help and FAQ. Delivery and returns figures come from the theme settings, so they always match the bag; times are only in the
+  shipping policy. The product questions come from each product's lumiryaa.faq metafield, for products that are on sale.
 {%- endcomment -%}
 {%- liquid
   assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
   assign wa = care_tel | remove: '+'
+  assign n_on = 0
 -%}
 {%- capture free_from -%}{% render 'lum-inr', n: settings.free_ship_from %}{%- endcapture -%}
 {%- capture std -%}{% render 'lum-inr', n: settings.standard_ship %}{%- endcapture -%}
 {%- capture exp -%}{% render 'lum-inr', n: settings.express_ship %}{%- endcapture -%}
-<div class="wrap">
-  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Help</p><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.intro | escape }}</p></header>
-  <div class="help">
-    <nav aria-label="Help topics"><a href="#shipping">Delivery</a><a href="#returns">Returns</a><a href="#payments">Payments</a><a href="#faq">Using the ritual</a><a href="#contact">Contact</a></nav>
-    <div>
-      <section id="shipping">{% if section.settings.show_drafts %}<span class="draft">Draft: Lumiryaa to confirm the delivery terms</span>{% endif %}<h2>Delivery</h2>
-        <p>Standard delivery is free on orders above {{ free_from }} and {{ std }} below that. Express delivery is {{ exp }} where the courier offers it. Cash on delivery is available.</p><p>Orders ship across India. You get a tracking link by email and WhatsApp as soon as your parcel leaves us.</p></section>
-      <section id="returns">{% if section.settings.show_drafts %}<span class="draft">Draft: Lumiryaa to confirm the returns terms</span>{% endif %}<h2>Returns</h2>
-        <p>Unopened products in their original packaging can be returned within {{ settings.returns_days }} days of delivery. For hygiene reasons, opened skincare cannot be returned unless it arrived damaged or wrong.</p><p>If anything arrives damaged or wrong, write to us with your order number and a photo within 48 hours and we will replace it.</p></section>
-      <section id="payments"><h2>Payments</h2><p>Pay with UPI, credit or debit card, net banking, wallets, or cash on delivery. Card and UPI payments are handled on the payment provider's secure page; we never see or store your card details.</p></section>
-      <section id="faq"><h2>Using the ritual</h2><div class="qa" data-faq>
-        {% render 'lum-acc', title: 'In what order do I use the four steps?', body: pl_order, para: true %}
+{%- capture guide_url -%}{% render 'lum-purl', h: 'ritual-guide' %}{%- endcapture -%}
+{%- capture prodfaq -%}
         {%- for i in (1..4) -%}
           {%- for p in collections.all.products -%}{%- unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value -%}{%- continue -%}{%- endunless -%}
             {%- assign m = p.metafields.lumiryaa -%}
             {%- if m.step.value == i and m.key.value != 'ritual' -%}
+              {%- assign n_on = n_on | plus: 1 -%}
               {%- for q in m.faq.value -%}
-                {%- capture qt -%}{{ m.short_name.value }}: {{ q[0] }}{%- endcapture -%}
+                {%- if forloop.first -%}<h3 class="hp-p">{{ m.short_name.value | default: p.title | escape }}</h3><div class="qa">{%- endif -%}
+                {%- assign qt = q[0] -%}
                 {%- assign pl_a = q[1] -%}{%- unless pl_phase == 'full' -%}{%- assign pl_a = pl_a | replace: 'Radiance Veil', 'our SPF step, revealed with the full ritual,' -%}{%- endunless -%}
                 {% render 'lum-acc', title: qt, body: pl_a, para: true %}
+                {%- if forloop.last -%}</div>{%- endif -%}
               {%- endfor -%}
             {%- endif -%}
           {%- endfor -%}
         {%- endfor -%}
-      </div></section>
-      <section id="contact"><h2>Contact</h2>
-        <div class="cards2"><a href="mailto:{{ settings.care_email }}"><span class="fine">Email</span><b>{{ settings.care_email }}</b></a><a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><span class="fine">Phone and WhatsApp</span><b>{{ settings.care_phone }}</b></a></div>
-        {%- form 'contact', id: 'help-form', data-ajaxform: '', data-ok: 'Thank you. We reply within one working day.' -%}
-          <input type="hidden" name="contact[source]" value="Help page">
-          <label class="fld">Name<input name="contact[name]" required autocomplete="name"></label>
-          <label class="fld">Email<input name="contact[email]" type="email" required autocomplete="email" spellcheck="false"></label>
-          <label class="fld full">Order number, if you have one<input name="contact[order]"></label>
-          <textarea name="contact[body]" required aria-label="Your message" placeholder="How can we help?"></textarea>
-          <button class="btn" type="submit">Send message</button>
-          <p class="fine" data-formmsg role="status" style="grid-column:1/-1">{% if form.posted_successfully? %}Thank you. We reply within one working day.{% elsif form.errors %}Please check your name, email and message.{% endif %}</p>
-        {%- endform -%}
+{%- endcapture -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<noscript><style>.lp .acc > div{display:block}</style></noscript>
+<div class="lp">
+  <header class="lp-top small">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <div class="wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Help</p><h1>{{ section.settings.heading | escape }}</h1><p class="lp-lead">{{ section.settings.intro | escape }}</p></div>
+  </header>
+  <div class="lp-band"><div class="wrap hp">
+    <nav class="hp-nav" aria-label="On this page"><a href="#shipping">Delivery</a><a href="#returns">Returns</a><a href="#payments">Payments</a><a href="#faq">Using the ritual</a><a href="#contact">Contact</a></nav>
+    <div>
+      <section class="hp-sec" id="shipping"><h2>Delivery</h2>
+        <table class="hp-t"><tbody>
+          <tr><th scope="row">Standard, orders of {{ free_from }} and above</th><td>Free</td></tr>
+          <tr><th scope="row">Standard, orders below {{ free_from }}</th><td>{{ std }}</td></tr>
+          <tr><th scope="row">Express, where the courier offers it</th><td>{{ exp }}</td></tr>
+        </tbody></table>
+        <p>We deliver to most pin codes across India. A tracking link comes by email and WhatsApp when your parcel leaves us. How long each part of the country takes is in the <a href="/pages/shipping-policy">shipping policy</a>, and you can <a href="/pages/track-order">follow an order</a> at any time.</p></section>
+      <section class="hp-sec" id="returns"><h2>Returns</h2>
+        <p>Unopened products in their original packaging can come back within {{ settings.returns_days }} days of delivery. For hygiene, we cannot take back skincare that has been opened, unless it arrived damaged or wrong.</p>
+        <p>If something arrives damaged or wrong, send us your order number and a photo within 48 hours and we will replace it. The details are in the <a href="/pages/refund-policy">refund policy</a>.</p></section>
+      <section class="hp-sec" id="payments"><h2>Payments</h2>
+        <p>Pay by UPI, credit or debit card, net banking, wallet, or cash on delivery. Card and UPI payments happen on the payment provider’s own secure page, and we never see or store your card details. Every price on the site already includes GST.</p></section>
+      <section class="hp-sec" id="faq"><h2>Using the ritual</h2>
+        <p>The <a href="{{ guide_url }}">ritual guide</a> shows the four steps, morning and night, with amounts.</p>
+        <div class="qa" data-faq>
+        {% if n_on > 3 %}{% render 'lum-acc', title: 'In what order do I use the four steps?', body: pl_order, para: true %}{% else %}{% render 'lum-acc', title: 'In what order do I use the steps?', body: 'Cleanse, then treat. In the morning, finish with protect. At night, finish with repair.', para: true %}{% endif %}
+        {% render 'lum-acc', title: 'Can I use one step on its own?', body: 'Yes. Every step works on its own. Used in order, each one prepares skin for the next.', para: true %}
+        {% render 'lum-acc', title: 'Should I patch test?', body: 'Yes, with any new skincare. Put a little on the inside of your forearm and leave it for 24 hours. If there is redness, itching or burning, do not use it on your face.', para: true %}
+        {% render 'lum-acc', title: 'My skin has reacted. What should I do?', body: 'Stop using the product and rinse with cool water. Then write to us with the batch number from the pack and a photo. If it is severe or does not settle, see a doctor.', para: true %}
+        {% render 'lum-acc', title: 'I have a skin condition. Is this right for me?', body: 'That is best discussed with a dermatologist who can see your skin. Take the ingredients list with you.', para: true %}
+        </div>
+        {{ prodfaq }}
+      </section>
+      <section class="hp-sec" id="contact"><h2>Contact</h2>
+        <ul class="ways">
+          <li><a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><span>WhatsApp and phone</span><b>{{ settings.care_phone }}</b><span>{{ settings.care_hours | default: 'Mon to Sat, 10am to 6pm IST' }}</span></a></li>
+          <li><a href="mailto:{{ settings.care_email }}"><span>Email</span><b>{{ settings.care_email }}</b><span>We reply within one working day</span></a></li>
+        </ul>
+        <div class="lp-acts"><a class="btn" href="/pages/contact#form">Write to us</a></div>
       </section>
     </div>
-  </div>
+  </div></div>
 </div>
 
 {% schema %}
@@ -78,8 +103,7 @@
   "name": "Help and FAQ",
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "How can we help?" },
-    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Orders, delivery, returns and how to use each step. If you cannot find an answer, write to us." },
-    { "type": "checkbox", "id": "show_drafts", "label": "Show the draft notes on delivery and returns", "default": true, "info": "Turn off once Lumiryaa has confirmed the delivery and returns terms." }
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Orders, delivery, returns and how to use each step. If you cannot find an answer, write to us." }
   ]
 }
 {% endschema %}

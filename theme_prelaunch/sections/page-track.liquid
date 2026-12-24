@@ -1,35 +1,58 @@
 {%- comment -%}
-  Track your order, from the prototype's track-order.html. Once the courier is confirmed, put its tracking page
-  in Theme settings > Store details > Tracking page URL (with {awb} where the number goes); the form then opens it.
-  Customers can always see their orders and shipping updates in their account.
+  Track your order. Until a courier is confirmed the page says where the tracking link already is and who to ask. Once its
+  tracking page is in Theme settings > Store details > Tracking page URL (with {awb} where the number goes), the form appears.
+  Shopify ends an output tag at the first closing brace, so the mark is cut off in the block below, never inside an output.
 {%- endcomment -%}
-{%- assign lede = page.metafields.lumiryaa.lede.value | default: 'Enter your order number to see where your parcel is.' -%}
-<div class="pol">
-  <header class="pol-h wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Track order</p><h1>{{ page.title | default: 'Track your order' | escape }}</h1><p class="pol-lede">{{ lede | escape }}</p></header>
-  <div class="pol-body wrap"><article class="pol-art">
-    <form class="trk" data-track data-url="{{ settings.tracking_url | escape }}" action="{{ routes.account_url }}" method="get">
-      <label>Tracking or order number<input name="o" required placeholder="AWB or #1001" autocomplete="off"></label>
-      <button class="btn" type="submit">Track order</button>
-    </form>
-    <div class="trk-out" data-trackout role="status"></div>
-    <p class="fine">You can also use the tracking link we send by SMS, email and WhatsApp when your order ships, or <a href="{{ routes.account_url }}">see your orders in your account</a>.</p>
-  </article></div>
+{%- liquid
+  assign care_tel = settings.care_phone | remove: ' ' | remove: '-'
+  assign wa = care_tel | remove: '+'
+  assign url = settings.tracking_url | strip
+  assign url_plain = url | split: '{' | first
+-%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp">
+  <header class="lp-top small">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <div class="wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Track order</p><h1>{{ page.title | default: 'Track your order' | escape }}</h1><p class="lp-lead">{% if url != blank %}Enter the tracking number from your shipping message to see where your parcel is.{% else %}Your tracking link comes to you as soon as the parcel leaves. Here is where to find it.{% endif %}</p></div>
+  </header>
+  <div class="lp-band"><div class="wrap lp-two">
+    <div>
+      <h2>{% if url != blank %}Find your parcel{% else %}Where your link is{% endif %}</h2>
+      {%- if url != blank -%}
+        <form class="trk" data-track data-url="{{ url | escape }}" action="{{ url_plain | escape }}" method="get">
+          <label>Tracking number<input class="lp-field" name="o" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <button class="btn" type="submit">Track order</button>
+        </form>
+        <p data-trackout role="status" style="margin-top:16px"></p>
+      {%- else -%}
+        <p>Have your order number ready if you write to us. It is in the subject of your confirmation email, and it starts with a #.</p>
+        <div class="lp-acts"><a class="btn" href="{{ routes.account_url }}">See my orders</a></div>
+      {%- endif -%}
+    </div>
+    <dl class="pr-l">
+      <div><dt>In your messages</dt><dd>When the parcel leaves us, the courier’s tracking link comes by email and WhatsApp. If you cannot see the email, look in Promotions and Spam.</dd></div>
+      <div><dt>In your account</dt><dd><a href="{{ routes.account_url }}">Sign in</a> with the email address you ordered with. We send a one-time code to it, so there is no password to remember.</dd></div>
+      <div><dt>From us</dt><dd>Send your order number on <a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">WhatsApp</a>, or to <a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a>, and we will look it up. {{ settings.care_hours | default: 'Mon to Sat, 10am to 6pm IST' }}.</dd></div>
+      <div><dt>How long it should take</dt><dd>Times for each part of India are in the <a href="/pages/shipping-policy">shipping policy</a>. If yours is late, tell us and we will chase the courier.</dd></div>
+    </dl>
+  </div></div>
 </div>
+{%- if url != blank -%}
 <script>
   document.querySelector('[data-track]').addEventListener('submit', function(e){
-    var f = e.currentTarget, tpl = f.getAttribute('data-url'), n = f.o.value.trim(), out = document.querySelector('[data-trackout]');
-    if (!tpl) { e.preventDefault(); out.innerHTML = '<p>Live tracking opens here once the courier is connected. Until then, <a href="{{ routes.account_url }}">sign in to see your orders</a> or write to <a href="mailto:{{ settings.care_email }}">{{ settings.care_email }}</a>.</p>'; return; }
     e.preventDefault();
-    window.open(tpl.indexOf('{awb}') >= 0 ? tpl.replace('{awb}', encodeURIComponent(n.replace(/^#/, ''))) : tpl, '_blank', 'noopener');
-    out.innerHTML = '<p>The courier’s tracking page has opened in a new tab.</p>';
+    var f = e.currentTarget, tpl = f.getAttribute('data-url'), n = f.o.value.trim().replace(/^#/, '');
+    window.open(tpl.indexOf('{awb}') >= 0 ? tpl.replace('{awb}', encodeURIComponent(n)) : tpl, '_blank', 'noopener');
+    document.querySelector('[data-trackout]').textContent = 'The courier’s tracking page has opened in a new tab.';
   });
 </script>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "Track order",
   "settings": [
-    { "type": "paragraph", "content": "Set the courier's tracking page in Theme settings > Store details > Tracking page URL." }
+    { "type": "paragraph", "content": "Set the courier's tracking page in Theme settings > Store details > Tracking page URL. The form appears once it is there." }
   ]
 }
 {% endschema %}

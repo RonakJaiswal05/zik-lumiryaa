@@ -1,5 +1,5 @@
 {%- comment -%}
-  "Which step does what": the prototype's comparison table, one column per ritual step, read from the lumiryaa.* metafields.
+  "Which step does what": one column per ritual step, read from the lumiryaa.* metafields. Needs at least two products to compare.
 {%- endcomment -%}
 {%- liquid
   assign cols = ''
@@ -12,23 +12,29 @@
   endfor
   assign handles = cols | split: ','
 -%}
+{%- if handles.size > 1 -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp"><div class="lp-band flush">
 <div class="wrap">
   <section class="cmp" aria-labelledby="h-cmp-{{ section.id }}">
-    <div class="sec-h"><div><h2 id="h-cmp-{{ section.id }}">{{ section.settings.heading | escape }}</h2><p>{{ section.settings.text | escape }}</p></div></div>
-    <table>
-      <thead><tr><th><span class="vh">Compare</span></th>{% for h in handles %}{% assign p = all_products[h] %}<th scope="col"><a href="{{ p.url }}" style="text-decoration:none">{{ p.metafields.lumiryaa.short_name.value | escape }}</a></th>{% endfor %}</tr></thead>
+    <h2 id="h-cmp-{{ section.id }}">{{ section.settings.heading | escape }}</h2><p>{{ section.settings.text | escape }}</p>
+    <div class="lp-scroll" data-scroll tabindex="0" role="region" aria-labelledby="h-cmp-{{ section.id }}"><table>
+      <thead><tr><th><span class="vh">Compare</span></th>{% for h in handles %}{% assign p = all_products[h] %}<th scope="col"><a href="{{ p.url }}">{{ p.metafields.lumiryaa.short_name.value | default: p.title | escape }}</a></th>{% endfor %}</tr></thead>
       <tbody>
         <tr><th scope="row">Step</th>{% for h in handles %}{% assign m = all_products[h].metafields.lumiryaa %}<td>{{ m.step.value }}, {{ m.verb.value | downcase }}</td>{% endfor %}</tr>
-        <tr><th scope="row">What it is</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.kind.value | escape }}</td>{% endfor %}</tr>
-        <tr><th scope="row">Key actives</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.actives.value | escape }}</td>{% endfor %}</tr>
-        <tr><th scope="row">Best for</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.concern.value | join: ', ' | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">When</th>{% for h in handles %}{% case all_products[h].metafields.lumiryaa.key.value %}{% when 'spf' %}<td>Every morning</td>{% when 'night' %}<td>At night</td>{% else %}<td>Morning and night</td>{% endcase %}{% endfor %}</tr>
+        {%- comment -%} the SPF figure is a claim for the pack until its report is on file, so it is not repeated here {%- endcomment -%}
+        <tr><th scope="row">What it is</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.kind.value | replace: 'SPF 50 PA+++', 'sunscreen' | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">On the front</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.actives.value | escape }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Concern</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.concern.value | join: ', ' | escape }}</td>{% endfor %}</tr>
         <tr><th scope="row">Size</th>{% for h in handles %}<td>{{ all_products[h].metafields.lumiryaa.size.value | escape }}</td>{% endfor %}</tr>
         <tr><th scope="row">Price</th>{% for h in handles %}<td>{% render 'lum-inr', n: all_products[h].selected_or_first_available_variant.price, cents: true %}</td>{% endfor %}</tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
-  <div style="height:96px"></div>
 </div>
+</div></div>
+{%- endif -%}
 
 {% schema %}
 {

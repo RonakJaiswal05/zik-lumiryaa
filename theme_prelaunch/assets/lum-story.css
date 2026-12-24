@@ -1,0 +1,179 @@
+/* Our story (sections/page-story.liquid, assets/lum-story.js). One brass line stays on the screen; the family passes under it.
+   Base = everything visible, one scene under the other (no script, reduced motion). .st.on = the pinned scenes.
+   Deva font metrics, measured: with line-height 1 the headline of a word starts .121em from the top of its line box and is
+   .086em thick. The drawn line is a hair deeper on both sides (.112em, .1em), so rounding never shows a step. */
+.st{
+  --deep:#1a0806;--shade:#2b0f0b;--wall:#451c16;--red:#A62825;--paper:#EFE5D6;--ink:#3b1210;--ink-soft:#6b3a33;
+  --ivory:#F4ECE1;--soft:#e9d9c6;--brass:#F0C98A;
+  --x:clamp(20px,4vw,64px);--at:69svh;--w:min(15.5vw,25svh);--top:var(--hd,68px);
+  background:var(--shade);color:var(--ivory);font-size:1.0625rem;line-height:1.55
+}
+.st *{box-sizing:border-box}
+.st h1,.st h2,.st p{margin:0}
+.st h1,.st h2{font-family:var(--display);font-weight:400;text-wrap:balance}
+.st p{text-wrap:pretty}
+.st ::selection{background:var(--brass);color:var(--deep)}
+.st :focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.st img{max-width:none;user-select:none;-webkit-user-drag:none}
+.st-pic{position:relative;overflow:hidden;background:var(--shade)}
+.st-pic img,.st-pic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st-pic .st-c{opacity:0;transition:opacity .45s ease-out}
+.st-pic .st-c.is-on{opacity:1}
+.st-pic canvas{pointer-events:none}
+
+.st-see,.st-turn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid rgba(240,201,138,.55);border-radius:999px;background:rgba(43,15,11,.78);color:var(--ivory);font:500 1rem/1 var(--body);cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,border-color .2s ease,transform .15s ease-out}
+.st-see[hidden],.st-turn[hidden]{display:none}
+.st-see:active,.st-turn:active{transform:scale(.96)}
+.st-see.is-on,.st-turn.is-on{border-color:var(--brass);color:var(--brass)}
+@media (hover:hover){.st-see:hover,.st-turn:hover{background:var(--shade);border-color:var(--brass)}}
+
+/* ---------- 1. the family ---------- */
+.st-fam{position:relative;height:calc(100svh - var(--hd,68px) - var(--ann,34px));min-height:460px;max-height:1200px;overflow:hidden;background:var(--deep)}
+.st-pan{position:absolute;inset:0}
+.st-pan .st-pic{position:absolute;right:0;top:0;height:105%;aspect-ratio:1280/960;max-width:100%;cursor:crosshair;background:none;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 18%,#000 38%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 18%,#000 38%)}
+.st-fam::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(rgba(26,8,6,0),rgba(26,8,6,.6) 52%,rgba(26,8,6,.92));pointer-events:none}
+.st-fam-t{position:absolute;z-index:1;left:var(--x);right:var(--x);bottom:clamp(24px,3.4vw,48px);pointer-events:none}
+.st-fam h1{font-size:min(9.1vw,19svh);line-height:.98;letter-spacing:-.02em;white-space:nowrap}
+.st-fam-t p{margin-top:clamp(10px,1.2vw,18px);font-size:clamp(1.0625rem,1.35vw,1.375rem);color:var(--soft)}
+.st-fam .st-see{position:absolute;z-index:2;right:var(--x);bottom:clamp(20px,3vw,42px)}
+
+/* ---------- the line, and a word that hangs from it ---------- */
+.st-run{position:relative}
+.st-stage{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:520px}
+.st-ln{position:absolute;z-index:1;left:0;right:0;top:calc(var(--at) + var(--w) * .112);height:calc(var(--w) * .1);background:var(--brass);transform-origin:0 0;pointer-events:none}
+.st-word,.st-big{font-family:"Deva","Tiro Devanagari Sanskrit",serif;line-height:1;color:var(--brass);white-space:nowrap}
+.st-word{position:absolute;z-index:1;top:var(--at);left:var(--x);font-size:var(--w)}
+.st-say h2{font-size:clamp(28px,min(3.5vw,6.2svh),60px);line-height:1.06;letter-spacing:-.01em}
+.st-say p{color:var(--soft);font-size:clamp(1.0625rem,1.3vw,1.3125rem);line-height:1.5}
+.st-say h2 + p{margin-top:.7em}
+
+
+/* ---------- 2. the grandfather: a print to turn over ---------- */
+.st-law{background:radial-gradient(90% 80% at 30% 38%,#4a1d16,var(--shade) 72%)}
+.st-print{--pw:min(38vw,64svh);position:absolute;left:clamp(20px,9vw,160px);top:calc(var(--top) + (100svh - var(--top) - var(--pw) * 1.235) / 2);width:var(--pw);aspect-ratio:1/1.235;perspective:1800px;z-index:3;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.st-print:active{cursor:grabbing}
+.st-leaf{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,0,0,1)}
+.st-leaf.is-held{transition:none}
+.st-front,.st-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px;background:#efe3d2;box-shadow:0 30px 60px -18px rgba(10,2,1,.72),0 4px 10px rgba(10,2,1,.3)}
+.st-front{padding:3.2%}
+.st-front img{width:100%;height:100%;object-fit:cover;display:block}
+.st-back{transform:rotateY(180deg);display:grid;align-items:center;padding:9%;background:#efe3d2 var(--back,none) center/cover}
+.st-back p{font-family:var(--display);font-size:calc(var(--pw) * .148);line-height:1.08;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.st-law .st-say{position:absolute;left:min(56vw,calc(clamp(20px,9vw,160px) + min(38vw,64svh) + 7vw));right:var(--x);bottom:calc(100svh - var(--at) + clamp(24px,3.4vw,48px))}
+.st-law .st-say p{max-width:32ch}
+.st-turn{margin-top:clamp(20px,2.4vw,32px)}
+.st-law .st-word{left:min(56vw,calc(clamp(20px,9vw,160px) + min(38vw,64svh) + 7vw))}
+
+/* ---------- 3. the father: full screen, close ---------- */
+.st-sci{background:var(--wall)}
+.st-sci .st-pic,.st-rad .st-pic{position:absolute;inset:0}
+.st-sci .st-pic{cursor:crosshair;touch-action:pan-y}
+.st-sci .st-pic img{object-position:50% 53%}
+.st-sci .st-pic::after,.st-rad .st-pic::after{content:"";position:absolute;inset:calc(var(--at) - 26svh) 0 0;background:linear-gradient(rgba(26,8,6,0),rgba(26,8,6,.7) 48%,rgba(26,8,6,.94));pointer-events:none}
+.st-sci .st-say,.st-rad .st-say{position:absolute;z-index:1;top:calc(var(--at) + var(--w) * .3);left:calc(var(--x) + var(--w) * 3.5);right:var(--x)}
+.st-sci .st-say p{max-width:42ch}
+.st-sci .st-see{position:absolute;z-index:2;right:var(--x);bottom:calc(100svh - var(--at) + 22px)}
+
+/* ---------- 4. the founders: colour rises from the line ---------- */
+.st-rad{background:#1c0906}
+.st-rad .st-pic{left:auto;width:min(100%,max(142svh,76vw));background:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}
+.st-rad .st-pic img{object-position:50% 18%}
+.st-rise{position:absolute;inset:-22svh 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22svh);mask-image:linear-gradient(transparent,#000 22svh)}
+.st-pic .st-rise img{inset:22svh 0 0;height:calc(100% - 22svh)}
+
+/* ---------- 5. the three words ---------- */
+.st-all{background:var(--red);height:auto;min-height:100svh}
+.st-all .st-ln{display:none}
+.st-track{padding:12svh var(--x);display:grid;gap:9svh}
+.st-one{position:relative;display:block}
+.st-big{position:relative;display:block;font-size:min(27vw,34svh)}
+.st-big::before{content:"";position:absolute;left:-100vw;right:-100vw;top:.112em;height:.1em;background:currentColor}
+.st-en{display:block;margin-top:.35em;font-size:clamp(28px,4.4vw,64px);line-height:1.1;letter-spacing:-.01em;color:var(--ivory)}
+.st-dd{display:none}
+
+/* ---------- 6. the next step ---------- */
+.st-end{position:relative;z-index:3;background:var(--paper);color:var(--ink);padding:clamp(80px,11vw,168px) var(--x) clamp(56px,6vw,88px)}
+.st-end ::selection{background:var(--red);color:var(--paper)}
+.st-end :focus-visible{outline-color:var(--red)}
+.st-end h2{font-size:clamp(40px,7.2vw,124px);line-height:1;letter-spacing:-.02em;color:var(--red)}
+.st-end h2 span{display:block}
+.st-keep{position:absolute;right:calc(var(--x) + 1vw);top:-9vw;width:min(29vw,460px);height:auto;padding:min(.9vw,14px);background:#f6eee2;border-radius:3px;box-shadow:0 30px 60px -22px rgba(42,8,6,.6),0 3px 8px rgba(42,8,6,.18);transform:rotate(3deg)}
+.st-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;margin-top:clamp(32px,4vw,60px)!important}
+.st-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:999px;background:var(--red);color:#FFF7EC;font-size:1.0625rem;font-weight:500;text-decoration:none;transition:background-color .2s ease,transform .15s ease-out}
+.st-btn:hover{background:#8f201d}
+.st-btn:active{transform:scale(.96)}
+.st-lnk{display:inline-flex;align-items:center;min-height:48px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.st-lnk:hover{text-decoration-thickness:2px}
+.st-note{margin-top:clamp(48px,6vw,88px)!important;max-width:64ch;font-size:.9375rem;line-height:1.5;color:var(--ink-soft)}
+
+/* ---------- pinned: one view, and each scene drawn over the last one from left to right, the way the line runs ---------- */
+.st.on .st-run{height:800svh}
+.st.on .st-view{position:sticky;top:0;height:100svh;overflow:hidden}
+.st.on .st-stage{position:absolute;inset:0;height:auto;min-height:0}
+.st.on .st-sci,.st.on .st-rad,.st.on .st-all{clip-path:inset(0 100% 0 0)}
+.st.on .st-all .st-ln{display:block;top:0}
+.st.on .st-big::before{content:none}
+.st.on .st-track{--f:52svh;position:absolute;z-index:1;left:0;top:0;padding:0;display:flex;gap:0;transform-origin:0 0;will-change:transform;white-space:nowrap;font-size:var(--f)}
+.st.on .st-big{font-size:1em}
+.st.on .st-one{margin-right:.42em}
+.st.on .st-en{position:absolute;left:0;top:calc(100% + .1em);margin:0;font-size:.132em;transition:opacity .3s ease-out}
+.st.on .st-dd{display:block;font-family:"Deva",serif;line-height:1;color:var(--brass);margin-right:.36em}
+.st.on .st-dd:last-child{margin:0}
+.st.on .st-track.is-near .st-en{opacity:0}
+.st.on .st-rise,.st.on .st-rise img{will-change:transform}
+.st.on .st-end{margin-top:-34svh}
+
+/* ---------- phone, and a tablet held upright (the script asks the same question) ---------- */
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+  .st{--x:20px;--at:61svh;--w:min(29vw,16svh);--top:var(--hd,60px)}
+  .st-fam{display:flex;flex-direction:column;min-height:0;height:calc(100svh - var(--hd,60px) - var(--ann,32px))}
+  .st-pan{position:relative;inset:auto;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .st-pan{-webkit-mask-image:linear-gradient(#000 58%,transparent 97%);mask-image:linear-gradient(#000 58%,transparent 97%)}
+  .st-pan::-webkit-scrollbar{display:none}
+  .st-pan .st-pic{position:relative;height:100%;width:auto;max-width:none;min-width:100%;-webkit-mask-image:none;mask-image:none}
+  .st-fam::after{content:none}
+  .st-fam-t{position:relative;left:auto;right:auto;bottom:auto;margin:-15vw 20px 0;padding-bottom:22px}
+  .st-fam h1{font-size:min(18.4vw,12svh);line-height:.95}
+  .st-fam h1 span{display:block}
+  .st-fam-t p{margin-top:12px}
+  .st-fam .st-see{position:relative;right:auto;bottom:auto;align-self:flex-start;margin:0 20px 24px}
+
+  .st-print{--pw:min(76vw,calc((var(--at) - var(--top) - 46px) / 1.235));left:50%;margin-left:calc(var(--pw) / -2);top:calc(var(--top) + 24px)}
+  .st-law .st-say,.st-sci .st-say,.st-rad .st-say{left:20px;right:20px;top:calc(var(--at) + var(--w) * 1.08);bottom:auto}
+  .st-law .st-word{left:20px}
+  .st-say h2{font-size:clamp(25px,7.2vw,44px)}
+  .st-say p{font-size:1.0625rem;line-height:1.45}
+  .st-say h2 + p{margin-top:.45em}
+  .st-turn{margin-top:14px}
+  .st-sci .st-see{right:auto;left:20px;bottom:clamp(16px,3.4svh,34px)}
+  .st-rad .st-pic{bottom:auto;width:100%;height:82svh;-webkit-mask-image:none;mask-image:none}
+  .st-rad .st-pic img{object-position:84% 0}
+  .st-rad .st-pic::after{inset:calc(var(--at) - 24svh) 0 -1px;background:linear-gradient(rgba(28,9,6,0),rgba(28,9,6,.78) 62%,#1c0906)}
+
+  .st.on .st-track{--f:min(74vw,36svh)}
+  .st.on .st-en{top:calc(100% + .4em);font-size:.097em}
+  .st.on .st-track.is-far .st-en{opacity:0}
+  .st-end{padding-top:44vw}
+  .st-keep{right:20px;top:-14vw;width:64vw;padding:7px}
+  .st-end h2{font-size:min(13.4vw,64px)}
+  .st-acts{gap:8px 28px}
+}
+@media (max-width:560px){.st-btn{width:100%}}
+@media (min-width:761px) and (max-height:760px) and (orientation:landscape){
+  .st{--at:66svh}
+}
+@media (max-width:760px) and (max-height:720px){
+  .st{--at:52svh;--w:min(29vw,15.5svh)}
+  .st-say h2{font-size:24px}
+  .st-say p{font-size:1rem;line-height:1.35}
+  .st-turn{margin-top:10px;min-height:44px}
+  .st-sci .st-see{min-height:44px;bottom:14px}
+  .st-end h2{font-size:min(12.4vw,56px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-leaf{transition:none;transform:none!important}
+  .st-front,.st-back{transition:opacity .25s ease-out}
+  .st-back{transform:none;opacity:0}
+  .is-turned .st-back{opacity:1}
+}
+@media print{.st{background:#fff;color:#000}}

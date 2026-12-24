@@ -15,7 +15,7 @@ LUM.CONFIG = {
 
 LUM.PRODUCTS = {
   cleanser: {
-    id: 'cleanser', step: 1, verb: 'Cleanse', name: 'Velvet Melt Cleanser', short: 'Velvet Melt', size: '50 g', price: 599,
+    id: 'cleanser', step: 1, verb: 'Cleanse', name: 'Velvet Melt Cleanser', short: 'Velvet Melt', size: '50 g', price: 499,
     actives: '5% Niacinamide + 2% Neem', withs: 'With Probiotics, Ceramide complex and Salicylic Acid',
     benefits: ['Purifies', 'Balances', 'Protects'], kind: 'Gel-to-milk cleanser',
     line: 'A gel that turns into a light milk with water, and rinses clean without the tight feeling.',
@@ -33,7 +33,7 @@ LUM.PRODUCTS = {
     faq: [['Will it dry my skin out?', 'It starts as a gel and turns into a light milk with water. Ceramides, Panthenol and Squalane are in the formula to replenish the barrier while it cleans.'], ['Can I use it twice a day?', 'Yes. The pack directions are morning and night.'], ['Is it suitable for acne-prone skin?', 'Neem, Salicylic Acid and Zinc PCA are in the formula to purify, clear pores and balance oil. Patch test before first use.']]
   },
   serum: {
-    id: 'serum', step: 2, verb: 'Treat', name: 'Velvet Radiance Serum', short: 'Velvet Radiance', size: '30 ml', price: 999,
+    id: 'serum', step: 2, verb: 'Treat', name: 'Velvet Radiance Serum', short: 'Velvet Radiance', size: '30 ml', price: 1299,
     actives: '1% Cica Exosomes + 4% Kumkumadi', withs: 'With Tranexamic Acid, Alpha-Arbutin and Niacinamide',
     benefits: ['Fades spots', 'Evens tone', 'Radiates'], kind: 'Brightening face serum',
     line: 'Three drops, tapped in. Spots fade, tone evens and skin looks lit from within.',
@@ -70,7 +70,7 @@ LUM.PRODUCTS = {
     faq: [['Do I still need a moisturiser?', 'No. Radiance Veil is a moisturiser and an SPF 50 PA+++ sunscreen in one step.'], ['How often should I reapply?', 'Every 2-3 hours during extended outdoor exposure, as the pack directs.'], ['Will it leave a white cast?', 'It is made to settle into a smooth, luminous finish. Apply an even layer over face and neck.']]
   },
   night: {
-    id: 'night', step: 4, verb: 'Repair', name: 'Repair & Reset Night Cream', short: 'Repair & Reset', size: '50 g', price: 1499,
+    id: 'night', step: 4, verb: 'Repair', name: 'Repair & Reset Night Cream', short: 'Repair & Reset', size: '50 g', price: 1599,
     actives: '0.3% Retinol + 2% Saffron', withs: 'With PDRN, Copper Peptide and Cica Exosomes',
     benefits: ['Renews', 'Brightens', 'Firms'], kind: 'Retinol night cream',
     line: 'Retinol renews overnight, buffered for comfort, with saffron for a brighter morning.',

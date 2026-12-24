@@ -1,7 +1,6 @@
 {
   "sections": {
-    "main": { "type": "main-collection", "settings": {} },
-    "compare": { "type": "collection-compare", "settings": {} }
+    "main": { "type": "main-collection", "settings": {} }
   },
-  "order": ["main", "compare"]
+  "order": ["main"]
 }

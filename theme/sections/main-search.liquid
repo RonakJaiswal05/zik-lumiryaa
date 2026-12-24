@@ -1,16 +1,31 @@
 {%- comment -%}
   Full search results, reached from the search overlay (Enter) or /search?q=. Products use the shop card;
-  Journal articles and pages are listed under them.
+  Journal articles and pages are listed under them. With nothing found, or nothing asked yet, the page still leads somewhere.
 {%- endcomment -%}
-<div class="wrap">
-  <header class="pg-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Search</p><h1>Search</h1>
-    <form class="sr-f" action="{{ routes.search_url }}" method="get" role="search">
-      <label class="vh" for="sr-q">Search products, ingredients and articles</label>
-      <input id="sr-q" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Try neem, retinol or SPF" autocomplete="off">
-      <button class="btn" type="submit">Search</button>
-    </form>
-    {%- if search.performed -%}<p role="status">{% if search.results_count == 0 %}Nothing matches “{{ search.terms | escape }}”. Try neem, retinol or SPF.{% elsif search.results_count == 1 %}One result for “{{ search.terms | escape }}”.{% else %}{{ search.results_count }} results for “{{ search.terms | escape }}”.{% endif %}</p>{%- endif -%}
+{%- liquid
+  assign n_on = 0
+  for p in collections.all.products
+    if p.metafields.lumiryaa.step.value > 0 and p.metafields.lumiryaa.key.value != 'ritual'
+      assign n_on = n_on | plus: 1
+    endif
+  endfor
+-%}
+{%- capture guide_url -%}{% render 'lum-purl', h: 'ritual-guide' %}{%- endcapture -%}
+{%- capture promise_url -%}{% render 'lum-purl', h: 'promise' %}{%- endcapture -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp">
+  <header class="lp-top small">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <div class="wrap"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / Search</p><h1>Search</h1>
+      <form class="lp-sr" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="vh" for="sr-q">Search products, ingredients and articles</label>
+        <input class="lp-field" id="sr-q" type="search" name="q" value="{{ search.terms | escape }}" {% if n_on > 3 %}placeholder="Try neem, retinol or SPF"{% else %}placeholder="Try delivery or patch test"{% endif %} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      {%- if search.performed -%}<p class="lp-note" role="status">{% if search.results_count == 0 %}Nothing matches “{{ search.terms | escape }}”. {% if n_on > 3 %}Try neem, retinol or SPF.{% else %}Try a shorter word, or start from one of these.{% endif %}{% elsif search.results_count == 1 %}One result for “{{ search.terms | escape }}”.{% else %}{{ search.results_count }} results for “{{ search.terms | escape }}”.{% endif %}</p>{%- endif -%}
+    </div>
   </header>
+  <div class="lp-band"><div class="wrap">
   {%- if search.performed and search.results_count > 0 -%}
     {%- paginate search.results by 24 -%}
       {%- liquid
@@ -18,27 +33,37 @@
         assign others = search.results | where: 'object_type', 'article'
         assign pages_found = search.results | where: 'object_type', 'page'
       -%}
-      {%- if prods.size > 0 -%}
-        <div class="shop-grid sr-grid">{%- for p in prods -%}{% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw' %}{%- endfor -%}</div>
+      {%- capture prod_cards -%}{%- for p in prods -%}{% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1000px) 31vw, 50vw' %}{%- endfor -%}{%- endcapture -%}
+      {%- if prod_cards contains '<article' -%}
+        <h2 class="vh">Products</h2><div class="shop-grid sr-grid">{{ prod_cards }}</div>
       {%- endif -%}
       {%- if others.size > 0 or pages_found.size > 0 -%}
-        <ul class="sr-o" aria-label="Articles and pages">
-          {%- for a in others -%}<li><a href="{{ a.url }}"><span class="k">Journal</span><b>{{ a.title | escape }}</b><span>{{ a.excerpt_or_content | strip_html | truncatewords: 24 }}</span></a></li>{%- endfor -%}
-          {%- for pg in pages_found -%}<li><a href="{{ pg.url }}"><span class="k">Page</span><b>{{ pg.title | escape }}</b><span>{{ pg.metafields.global.description_tag | default: pg.content | strip_html | truncatewords: 24 | escape }}</span></a></li>{%- endfor -%}
-        </ul>
+        <div class="lp-two sr-more"><h2>{% if prod_cards contains '<article' %}Also worth reading{% else %}To read{% endif %}</h2>
+        <ul class="lp-list">
+          {%- for a in others -%}<li><a href="{{ a.url }}"><b>{{ a.title | escape }}</b><span>Journal. {{ a.excerpt_or_content | strip_html | truncatewords: 22, '' | escape }}</span></a></li>{%- endfor -%}
+          {%- for pg in pages_found -%}<li><a href="{{ pg.url }}"><b>{{ pg.title | escape }}</b><span>{{ pg.metafields.global.description_tag | default: pg.content | strip_html | truncatewords: 22, '' | escape }}</span></a></li>{%- endfor -%}
+        </ul></div>
       {%- endif -%}
       {%- if paginate.pages > 1 -%}{% render 'lum-pagination', paginate: paginate %}{%- endif -%}
     {%- endpaginate -%}
-  {%- elsif search.performed == false -%}
-    <div class="shop-grid sr-grid">
+  {%- else -%}
+    <div class="lp-two sr-more"><h2>{% if search.performed %}Start from here{% else %}Often looked for{% endif %}</h2>
+      <ul class="lp-list">
+        <li><a href="{{ guide_url }}"><b>How to use the four steps</b><span>Order, amounts, and how to begin slowly</span></a></li>
+        <li><a href="{{ promise_url }}"><b>What is on the pack</b><span>Doses, ingredients, batch numbers and prices</span></a></li>
+        <li><a href="/pages/shipping-policy"><b>Delivery</b><span>Charges and times across India</span></a></li>
+        <li><a href="/pages/refund-policy"><b>Returns and refunds</b><span>What can come back, and how</span></a></li>
+        <li><a href="/pages/contact"><b>Ask us</b><span>Email, phone or WhatsApp</span></a></li>
+      </ul></div>
+    <div class="shop-grid sr-grid sr-after">
       {%- for i in (1..4) -%}
         {%- for p in collections.all.products -%}
-          {%- if p.metafields.lumiryaa.step.value == i and p.metafields.lumiryaa.key.value != 'ritual' -%}{% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1100px) 31vw, 50vw' %}{%- endif -%}
+          {%- if p.metafields.lumiryaa.step.value == i and p.metafields.lumiryaa.key.value != 'ritual' -%}{% render 'lum-card', product: p, btn: true, sizes: '(min-width: 1000px) 23vw, 50vw' %}{%- endif -%}
         {%- endfor -%}
       {%- endfor -%}
     </div>
   {%- endif -%}
-  <div style="height:96px"></div>
+  </div></div>
 </div>
 
 {% schema %}

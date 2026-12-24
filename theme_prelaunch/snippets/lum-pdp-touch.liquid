@@ -1,0 +1,79 @@
+{%- doc -%}
+  What it does, as a picture to touch: her portrait (or the pack, for a product without one) with up to five points. Touching a
+  point, or its line in the list, moves the picture closer and shows the actives behind that benefit with their percentages.
+  The words come from lumiryaa.benefits_powered, the percentages from lumiryaa.actives_table. Only the places are set here:
+  benefit (counted from 0) : across : down : how close. Across and down are parts of the square picture.
+  To give a product its own portrait: add assets/pdp_<key>_face.webp and _face_m.webp (square), its key to `have`, and a map.
+  @param {product} product
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign k = m.key.value
+  assign list = m.benefits_powered.value
+  assign acts = m.actives_table.value
+  assign have = 'night,cleanser,serum,spf' | split: ','
+  assign alt = 'A model with bare, natural skin against a maroon wall'
+  assign map = '0:.45:.17:1.5|1:.56:.33:1.6|2:.44:.48:1.6|3:.56:.64:1.6|4:.46:.8:1.5'
+  assign face = false
+  if have contains k
+    assign face = true
+    case k
+      when 'cleanser'
+        assign map = '2:.56:.23:1.8|1:.51:.455:2|0:.71:.47:2|3:.6:.665:1.8|6:.67:.76:1.7'
+        assign alt = 'A model with foam on her cheek, the tube of Velvet Melt Cleanser standing beside her'
+      when 'serum'
+        assign map = '1:.33:.2:1.8|0:.5:.515:2.1|2:.37:.54:1.9|4:.29:.71:1.9|3:.46:.7:1.8'
+        assign alt = 'A model letting a drop of the white serum fall onto her cheek'
+      when 'spf'
+        assign map = '0:.19:.665:1.7|2:.5:.235:1.8|1:.615:.44:2|3:.45:.46:1.9|4:.5:.62:1.8'
+        assign alt = 'A model with a stroke of Radiance Veil on her cheek, the tube standing beside her'
+      else
+        assign map = '0:.72:.392:2.1|1:.55:.235:1.8|4:.745:.5:1.9|2:.665:.695:1.9|6:.725:.785:1.7'
+    endcase
+  endif
+  assign map = map | split: '|'
+-%}
+{%- if list.size > 0 -%}
+<section class="p-touch{% if face == false %} p-touch-pack{% elsif k != 'night' %} p-touch-w{% if k != 'serum' %} p-touch-l{% endif %}{% endif %}" aria-labelledby="h-touch" data-touch>
+  <div class="p-t-f" data-frame>
+    <div class="p-t-pic" data-pic>
+      {%- if face -%}
+        {%- assign big = 'pdp_' | append: k | append: '_face.webp' -%}{%- assign small = 'pdp_' | append: k | append: '_face_m.webp' -%}
+        <img src="{{ big | asset_url }}" srcset="{{ small | asset_url }} 840w, {{ big | asset_url }} 1254w" sizes="(min-width: 900px) 62vw, 200vw" alt="{{ alt }}" width="1254" height="1254" loading="lazy">
+      {%- elsif m.cutout.value != blank -%}
+        <img class="pack" src="{{ m.cutout.value | append: '.webp' | asset_url }}" alt="{{ product.title | escape }}" width="480" height="1146" loading="lazy">
+      {%- endif -%}
+      {%- for p in map -%}
+        {%- assign c = p | split: ':' -%}{%- assign i = c[0] | plus: 0 -%}
+        {%- if i >= list.size -%}{%- continue -%}{%- endif -%}
+        <button type="button" class="p-t-pt" data-pt="{{ forloop.index0 }}" data-x="{{ c[1] }}" data-y="{{ c[2] }}" data-z="{{ c[3] }}" style="left:calc({{ c[1] }}*100%);top:calc({{ c[2] }}*100%);--i:{{ forloop.index0 }}" tabindex="-1" aria-hidden="true"><i></i></button>
+      {%- endfor -%}
+    </div>
+    <button type="button" class="p-t-out" data-out hidden aria-label="See the whole picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+  </div>
+  <div class="wrap p-t-in">
+    <h2 id="h-touch">What it does for your skin</h2>
+    <ul class="p-t-l">
+      {%- for p in map -%}
+        {%- assign c = p | split: ':' -%}{%- assign i = c[0] | plus: 0 -%}
+        {%- if i >= list.size -%}{%- continue -%}{%- endif -%}
+        <li><button type="button" data-row="{{ forloop.index0 }}" aria-pressed="false"><i aria-hidden="true"></i>{{ list[i].t | escape }}</button></li>
+      {%- endfor -%}
+    </ul>
+    <div class="p-t-by" aria-live="polite">
+      <p class="p-t-hint on" data-hint>Touch a point to look closer.</p>
+      {%- for p in map -%}
+        {%- assign c = p | split: ':' -%}{%- assign i = c[0] | plus: 0 -%}
+        {%- if i >= list.size -%}{%- continue -%}{%- endif -%}
+        <ul data-by="{{ forloop.index0 }}" hidden>
+          {%- for name in list[i].by limit: 4 -%}
+            {%- assign pc = '' -%}
+            {%- for x in acts -%}{%- if x.n contains name -%}{%- assign pc = x.p -%}{%- break -%}{%- endif -%}{%- endfor -%}
+            <li>{% if pc != blank %}<b>{{ pc | escape }}</b> {% endif %}<span>{{ name | escape }}</span></li>
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}

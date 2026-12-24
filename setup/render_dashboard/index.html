@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lumiryaa render progress</title>
+<meta name="claude:search" content="Live progress of the Lumiryaa product film renders: which film is rendering now, frames finished out of the total, and when each film should be ready. The render computer writes its frame counts here; between reports the page estimates the rest. Dark maroon page with film strips that fill up. Also called render dashboard, render tracker or queue status.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#37110f;--deep:#1f0b08;--line:#6a3029;--ivory:#f4ece1;--soft:#dfc6b8;--brass:#f0c98a;--red:#c8453a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ivory);font:16px/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
+p{margin:0}
+.in{max-width:1180px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
+header{background:var(--deep) url(night.jpg) right clamp(-250px,calc((1180px - 100vw)*.5 - 190px),-60px) center/auto 100% no-repeat;position:relative;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--deep) 32%,rgba(31,11,8,.72) 58%,rgba(31,11,8,.1) 86%)}
+header .in{display:grid;gap:22px;align-content:center;min-height:min(540px,78vh);padding-block:44px}
+.who{color:var(--soft)}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.06;max-width:13ch}
+.big{display:flex;flex-wrap:wrap;gap:16px 40px}.big b{white-space:nowrap}
+.big div{display:grid;gap:2px}
+.big b{font:400 clamp(26px,3.4vw,36px)/1.1 Marcellus,Georgia,serif;color:var(--brass)}
+.big span{color:var(--soft)}
+.strip{--n:101;height:34px;position:relative;background:#59231d;border-radius:3px;overflow:hidden;
+ -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 1px),transparent 0 calc(100%/var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 1px),transparent 0 calc(100%/var(--n)))}
+.strip i{position:absolute;inset:0 auto 0 0;width:0;transition:width .6s ease-out}
+.strip .est{background:#a9764a}.strip .done{background:var(--brass)}
+header .strip{max-width:560px;width:100%}.big{max-width:720px}
+.seen{padding:14px 0;background:var(--deep);border-block:1px solid var(--line);color:var(--soft)}
+.seen.warn{background:#7a1f19;color:#fff}
+main{padding-block:44px 64px}
+h2{font-size:30px;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--soft);max-width:66ch;margin-bottom:22px}
+ol,ul{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8.5em 10.5em;gap:6px 24px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+#list li:last-child{border-bottom:1px solid var(--line)}
+#list h3{font-size:19px;line-height:1.25}
+#list .strip{height:18px}
+#list .num{white-space:nowrap}
+#list .when{color:var(--soft);text-align:right}
+#list .now h3,#list .now .when{color:var(--brass)}
+section+section{margin-top:52px}
+#asks li{padding:13px 0;border-top:1px solid var(--line);max-width:76ch}
+#asks b{font-weight:600}
+@media(max-width:760px){
+ header{background-size:auto 250px;background-position:center top -10px}
+ header::before{background:linear-gradient(180deg,rgba(31,11,8,0) 90px,var(--deep) 236px)}
+ header .in{padding-top:226px;min-height:0}
+ #list li{grid-template-columns:minmax(0,1fr) auto}
+ #list h3{grid-column:1}#list .when{grid-column:2;grid-row:1}
+ #list .strip{grid-column:1/-1}#list .num{grid-column:1/-1;color:var(--soft)}
+}
+@media(prefers-reduced-motion:reduce){.strip i{transition:none}}
+</style></head><body>
+<header><div class="in">
+ <p class="who">Lumiryaa product films, rendering on the home PC</p>
+ <h1 id="title">Reading the latest numbers</h1>
+ <div class="strip" id="top" role="progressbar" aria-label="Film rendering now"><i class="est"></i><i class="done"></i></div>
+ <div class="big"><div><b id="k1">–</b><span id="l1">frames in this film</span></div><div><b id="k2">–</b><span>this film ready, about</span></div><div><b id="k3">–</b><span>everything ready, about</span></div></div>
+</div></header>
+<div class="seen" id="seen" role="status"><div class="in" id="seenText">Waiting for the first report from the home PC.</div></div>
+<main class="in">
+<section><h2>Every film, in render order</h2>
+<p class="sub">One bar is one frame. Bright brass is finished and reported. The darker part is an estimate of what has been done since that report.</p>
+<ol id="list"></ol></section>
+<section id="askBox" hidden><h2>Waiting for your answer</h2>
+<p class="sub">None of these is holding up the renders. Answer them in the “Lumiryaa Blender run” chat.</p><ul id="asks"></ul></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i), MIN=6e4;
+let run=null, note='';
+const day=t=>{const d=new Date(t),n=new Date(),k=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+ const h=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+ return (k===0?'':Math.abs(k)<7?d.toLocaleDateString('en-IN',{weekday:'short'})+' ':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' ')+h.replace(' ','\u00a0')};
+const ago=m=>m<1?'just now':m<60?Math.round(m)+' min ago':Math.floor(m/60)+' h '+Math.round(m%60)+' min ago';
+const near=t=>Math.ceil(t/(5*MIN))*5*MIN;
+// walk the queue from the last report to now, then on to the end
+function plan(){
+ const at=Date.parse(run.at), now=Date.now(), stopped=run.state==='stopped';
+ const live=stopped?at:Math.min(now,at+4*60*MIN);           // stop guessing after four hours of silence
+ let t=at; const late=Math.max(0,now-live);
+ return Object.entries(run.jobs||{}).map(([id,j])=>({id,...j})).sort((a,b)=>a.order-b.order).map(j=>{
+  const total=+j.total||1,done=Math.min(+j.done||0,total),spf=(+j.spf||60)*1e3,extra=(+j.extra||0)*1e3;
+  if(j.state==='done') return {...j,total,done,est:done,end:null};
+  if(j.state==='hold') return {...j,total,done,est:done,end:null};
+  const start=t; t+=(total-done)*spf+extra;
+  const est=Math.max(done,Math.min(total,done+Math.floor((live-start)/spf)));
+  return {...j,total,done,est,start,end:t+late,now:live>=start&&live<t};
+ });
+}
+function bar(el,j){el.style.setProperty('--n',j.total);el.children[0].style.width=j.est/j.total*100+'%';el.children[1].style.width=j.done/j.total*100+'%';
+ el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',j.total);el.setAttribute('aria-valuenow',j.est)}
+const rows=new Map();
+function row(id){
+ if(rows.has(id)) return rows.get(id);
+ const li=document.createElement('li'),h=document.createElement('h3'),s=document.createElement('div'),n=document.createElement('span'),w=document.createElement('span');
+ s.className='strip';s.setAttribute('role','progressbar');for(const c of['est','done']){const i=document.createElement('i');i.className=c;s.append(i)}
+ n.className='num';w.className='when';li.append(h,s,n,w);const r={li,h,s,n,w};rows.set(id,r);return r;
+}
+function draw(){
+ if(!run){ if(note) $('seenText').textContent=note; return }
+ const jobs=plan(), cur=jobs.find(j=>j.now), left=jobs.filter(j=>j.end), mins=(Date.now()-Date.parse(run.at))/MIN, stopped=run.state==='stopped';
+ const allDone=jobs.length&&!left.length;
+ $('title').textContent=allDone?'Every film is rendered':stopped?'The renders have stopped':cur?cur.name+' is rendering':'Between two films';
+ if(cur){bar($('top'),cur);$('k1').textContent=(cur.est>cur.done?'about ':'')+cur.est+' of '+cur.total;$('k2').textContent=day(near(cur.end))}
+ $('top').hidden=!cur; if(!cur){$('k1').textContent=jobs.filter(j=>j.state==='done').length+' of '+jobs.length;$('l1').textContent='films finished';$('k2').textContent='–'}else $('l1').textContent='frames in this film';
+ $('k3').textContent=left.length?day(near(left[left.length-1].end)):allDone?'done':'–';
+ const warn=stopped||mins>75; $('seen').className='seen'+(warn&&!allDone?' warn':'');
+ $('seenText').textContent='Last report from the PC: '+day(Date.parse(run.at))+', '+ago(mins)+'. '+(stopped?(run.note||'Rendering has stopped.'):warn&&!allDone?'That is longer than usual (about every 30 minutes). The PC may have lost power, so treat the times as doubtful.':(run.note||''));
+ const ol=$('list');
+ jobs.forEach((j,i)=>{const r=row(j.id);if(ol.children[i]!==r.li)ol.insertBefore(r.li,ol.children[i]||null);
+  r.li.className=j.now?'now':'';r.h.textContent=j.name;r.s.setAttribute('aria-label',j.name);bar(r.s,j);
+  r.n.textContent=(j.est>j.done?'about ':'')+j.est+' of '+j.total;
+  r.w.textContent=j.state==='done'?'Finished':j.state==='hold'?'Not cleared yet':(j.now?'Now, ready ':'Ready ')+day(near(j.end));});
+ for(const [id,r] of rows) if(!jobs.some(j=>j.id===id)){r.li.remove();rows.delete(id)}
+ const asks=Object.values(run.asks||{}).filter(a=>a&&!a.answered).sort((a,b)=>a.order-b.order);
+ $('askBox').hidden=!asks.length; $('asks').replaceChildren(...asks.map(a=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=a.q;li.append(b,' '+(a.why||''));return li}));
+}
+setInterval(draw,20000);
+(async()=>{
+ const slow=setTimeout(()=>{note='The numbers have not loaded yet. Check that you are signed in to Claude, then reload the page.';draw()},12000);
+ try{
+  const db=await claude.use('db');
+  if(!db){clearTimeout(slow);note='Sign in to Claude to see the numbers.';return draw()}
+  db.doc('run/now').onSnapshot(s=>{clearTimeout(slow);if(s.exists)run=s.data();else note='No report from the home PC yet.';draw()},()=>{clearTimeout(slow);note='The numbers could not be read. Reload the page to try again.';draw()});
+ }catch(e){clearTimeout(slow);note='The numbers could not be read. Reload the page to try again.';draw()}
+})();
+}</script></body></html>

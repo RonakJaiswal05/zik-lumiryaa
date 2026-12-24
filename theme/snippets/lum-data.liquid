@@ -67,6 +67,8 @@ LUM.PRODUCTS[{{ k | json }}] = {
 };
   {%- endif -%}
 {%- endfor %}
+{%- assign lit = 'cleanser,serum,spf,night,ritual' | split: ',' -%}
+{% render 'lum-demo', lit: lit %}
 Object.keys(LUM.PRODUCTS).forEach(function(k){ var p = LUM.PRODUCTS[k]; ["benefits","does","badges","concern","faq"].forEach(function(f){ p[f] = p[f] || []; }); });
 LUM.ORDER = Object.keys(LUM.PRODUCTS).sort(function(a, b){ return LUM.PRODUCTS[a].step - LUM.PRODUCTS[b].step; });
 if (!LUM.RITUAL) LUM.RITUAL = { id: 'ritual', name: 'The Ritual', short: 'The Ritual', size: 'All four steps', price: 0, url: {{ routes.all_products_collection_url | json }} };

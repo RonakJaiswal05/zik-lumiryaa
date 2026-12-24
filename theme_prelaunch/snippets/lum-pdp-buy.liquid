@@ -1,0 +1,83 @@
+{%- doc -%}
+  The buying column: name, the two actives, one line, price, quantity, add to bag; when, how much and what it feels like as three
+  small drawings; delivery, cash on delivery and returns in one row, each opening its detail in place; a question by WhatsApp;
+  then the rest of the ritual with an Add for each.
+  @param {product} product
+  @param {variant} v
+  @param {object} handles - the steps on the store, in order
+  @param {product} [ritual] - The Ritual, when it is on the store
+  @param {number} [full] - what the four cost one by one, in paise; 0 unless all four are on the store
+  @param {number} [rate_n]
+  @param {string} [rate_avg] - empty below three reviews
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign free_from = settings.free_ship_from | times: 100
+  assign root = routes.root_url
+  assign refund_url = root | append: '/pages/refund-policy' | replace: '//', '/'
+  assign ship_url = root | append: '/pages/shipping-policy' | replace: '//', '/'
+  assign line = m.benefit_line.value | default: m.tagline.value
+  assign wa = settings.care_phone | remove: ' ' | remove: '-' | remove: '+'
+  case m.key.value
+    when 'cleanser'
+      assign at = 'Morning and night|A small amount|Gel to light milk' | split: '|'
+    when 'serum'
+      assign at = 'Morning and night|Two to three drops|Silky serum' | split: '|'
+    when 'spf'
+      assign at = 'Every morning|Two finger-lengths|Smooth, luminous' | split: '|'
+    when 'night'
+      assign at = 'Night only|Pea-sized amount|Rich cream' | split: '|'
+    else
+      assign at = '' | split: '|'
+  endcase
+-%}
+<div class="p-info">
+  {%- assign name = product.title | split: ' SPF ' -%}<h1 class="p-name">{{ name[0] | escape }}</h1>
+  {%- if m.actives.value != blank -%}<p class="p-act">{{ m.actives.value | escape }}</p>{%- endif -%}
+  {%- if rate_avg != blank -%}<a class="p-rate" href="#reviews">{% render 'lum-pdp-stars', rating: rate_avg %}<span>{{ rate_avg }} out of 5, {{ rate_n }} reviews</span></a>{%- endif -%}
+  {%- if line != blank -%}<p class="p-line">{{ line | escape }}</p>{%- endif -%}
+
+  <div class="p-price"><b>{% render 'lum-inr', n: v.price, cents: true %}</b><span>MRP inclusive of all taxes{% if m.size.value != blank %}<br>{{ m.size.value | escape }}{% endif %}</span></div>
+
+  {%- form 'product', product, class: 'p-form', data-buyform: '' -%}
+    <input type="hidden" name="id" value="{{ v.id }}">
+    <input type="hidden" name="quantity" value="1" data-qin>
+    <div class="qty lg" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="One less">{{ icon_minus }}</button><output data-qv aria-live="polite">1</output><button type="button" data-q="1" aria-label="One more">{{ icon_plus }}</button></div>
+    {%- if v.available -%}
+      <button class="btn" type="submit" data-buy>Add to bag</button>
+    {%- else -%}
+      <button class="btn" type="button" disabled>Sold out</button>
+    {%- endif -%}
+  {%- endform -%}
+
+  {%- if at.size == 3 -%}
+    <ul class="p-at">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true">{% case m.key.value %}{% when 'night' %}<path d="M21.500 19.500A9.500 9.500 0 0 1 12.500 6.500a10 10 0 1 0 13 11.500 9.500 9.500 0 0 1-4 1.500z"/>{% when 'spf' %}<circle cx="16" cy="16" r="5.500"/><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.500 7.500l2.100 2.100M22.400 22.400l2.100 2.100M24.500 7.500l-2.100 2.100M9.600 22.400l-2.100 2.100"/>{% else %}<circle cx="16" cy="16" r="9"/><path class="f" d="M16 7a9 9 0 0 1 0 18z"/>{% endcase %}</svg>{{ at[0] }}</li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true">{% case m.key.value %}{% when 'night' %}<circle class="f" cx="16" cy="16" r="4.500"/><circle cx="16" cy="16" r="10"/>{% when 'serum' %}<path d="M11 7c3 4.600 5.500 7.600 5.500 11a5.500 5.500 0 0 1-11 0C5.500 14.600 8 11.600 11 7z"/><path class="f" d="M22 11c2.400 3.700 4.300 6 4.300 8.700a4.300 4.300 0 0 1-8.600 0c0-2.700 1.900-5 4.300-8.700z"/>{% when 'spf' %}<rect x="4" y="9" width="24" height="5" rx="2.500"/><rect x="4" y="18" width="24" height="5" rx="2.500"/>{% else %}<path d="M5 20c0-4 5-4 8-6 2.200-1.600 5-4.500 8.500-3 3 1.300 2 3.600 4 4.500 2 1 2.500 2 2.500 4 0 4-6 5-12 5S5 24 5 20z"/>{% endcase %}</svg>{{ at[1] }}</li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12c4-4 8 4 12 0s8 4 12 0M4 20c4-4 8 4 12 0s8 4 12 0"/></svg>{{ at[2] }}</li>
+    </ul>
+  {%- endif -%}
+  {%- comment -%} three answers in one row; each opens its detail in place {%- endcomment -%}
+  <div class="p-fx" data-fx>
+    <div class="p-fx-b">
+      <button type="button" aria-expanded="false" aria-controls="fx-1">{% if v.price >= free_from %}Free delivery{% else %}Delivery{% endif %}</button>
+      {%- if cod != blank or pay != blank -%}<button type="button" aria-expanded="false" aria-controls="fx-2">{% if cod != blank %}Cash on delivery{% else %}Ways to pay{% endif %}</button>{%- endif -%}
+      <button type="button" aria-expanded="false" aria-controls="fx-3">{{ settings.returns_days | default: 7 }}-day returns</button>
+    </div>
+    <p id="fx-1" hidden>{% unless v.price >= free_from %}{% render 'lum-inr', n: settings.standard_ship %}, free on orders from {% render 'lum-inr', n: settings.free_ship_from %}. {% endunless %}{% if delivery_days != blank %}{{ delivery_days | escape }}.{% endif %}{% if dispatch != blank %} {{ dispatch | escape }}.{% endif %} <a href="{{ ship_url }}">Delivery details</a></p>
+    {%- if cod != blank or pay != blank -%}<p id="fx-2" hidden>{% if cod != blank %}{{ cod | escape }}. {% endif %}{% if pay != blank %}Ways to pay: {{ pay | escape }}.{% endif %}{% if shop.enabled_payment_types.size > 0 %}<span class="p-pay">{% for type in shop.enabled_payment_types %}{{ type | payment_type_svg_tag }}{% endfor %}</span>{% endif %}</p>{%- endif -%}
+    <p id="fx-3" hidden>Unopened products can be returned within {{ settings.returns_days | default: 7 }} days of delivery. <a href="{{ refund_url }}">Returns policy</a></p>
+    <noscript><style>.p-fx p[hidden],.p-q{display:block}.p-page .p-line3-p{gap:16px}.p-page .p-line3-p p{grid-area:auto;opacity:1;visibility:visible}</style></noscript>
+  </div>
+
+  {%- if wa != blank -%}
+    <a class="p-ask" href="https://wa.me/{{ wa }}?text={{ 'Hello, I have a question about ' | append: product.title | append: '.' | url_encode | replace: '+', '%20' }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1.300-4A8 8 0 1 1 8.700 18.300z"/><path d="M8.800 11h.01M12 11h.01M15.200 11h.01"/></svg><span><b>Ask us on WhatsApp</b>{% if settings.care_hours != blank %}<i>{{ settings.care_hours | escape }}</i>{% endif %}</span></a>
+  {%- endif -%}
+  {% render 'lum-pdp-with', product: product, handles: handles, ritual: ritual, full: full %}
+  {%- comment -%} what the pack prints; "all skin types" is never said online (Claims Register), whatever the metafield holds {%- endcomment -%}
+  {%- capture printed -%}{%- for b in m.badges.value -%}{%- unless b contains 'all skin types' -%}{{ b | escape }}. {% endunless -%}{%- endfor -%}{%- endcapture -%}
+  {%- assign printed = printed | strip -%}
+  {%- if show_badges and printed != blank -%}
+    <p class="p-printed"><b>Printed on the pack:</b> {{ printed }}{% if m.badge_note.value != blank %} {{ m.badge_note.value | escape }}{% endif %}</p>
+  {%- endif -%}
+</div>

@@ -1,0 +1,21 @@
+{%- doc -%}
+  From leaf to lab, in one frame: the plant in each pack turns into its modern partner (the four films of the homepage, 2.6
+  seconds, played once). Wide screens: slices of one picture, the chosen one opens. Phones: a row to swipe. The films of the packs
+  are not used at this size: the small print on them is not the real label.
+  @param {object} urls
+{%- enddoc -%}
+{%- liquid
+  assign rows = 'Neem|2%, with 5% Niacinamide|In the cleanser~~Kumkumadi|4%, with 1% Cica exosomes|In the serum~~Hibiscus|With Tinosorb S and Uvinul A Plus|In Radiance Veil~~Saffron|2%, with 0.3% Retinol|In the night cream' | split: '~~'
+-%}
+<section class="s-films" data-films aria-labelledby="h-films">
+  <h2 class="wrap" id="h-films">From leaf to lab</h2>
+  <ul class="s-reel" role="list" data-reel>
+    {%- for row in rows -%}{%- assign f = row | split: '|' -%}{%- assign i = forloop.index0 -%}{%- assign pic = 'lab_p' | append: forloop.index | append: '.webp' -%}{%- assign vid = 'lab' | append: forloop.index | append: '_f.mp4' %}
+    <li class="s-film{% if i == 0 %} on{% endif %}" data-i="{{ i }}">
+      <img src="{{ pic | asset_url }}" width="1600" height="900" alt="" loading="lazy"><video muted playsinline preload="none" data-src="{{ vid | file_url }}" aria-hidden="true"></video>
+      <button type="button" class="s-film-b" aria-pressed="{% if i == 0 %}true{% else %}false{% endif %}" aria-label="{{ f[0] }}: play the film"></button>
+      <div class="s-film-t"><h3>{{ f[0] }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></h3><p>{{ f[1] }}</p><a href="{{ urls[i] | escape }}">{{ f[2] }}</a></div>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>

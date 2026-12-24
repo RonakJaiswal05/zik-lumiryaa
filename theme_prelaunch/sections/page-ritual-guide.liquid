@@ -1,0 +1,144 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
+    else
+      assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
+  endcase
+-%}
+{%- comment -%}
+  Ritual guide: what to use in the morning and at night, how much of it, and how to begin.
+  Written in steps (cleanse, treat, protect, repair), which are true with no product on sale. A product's name, dose and
+  picture appear beside its step only once that product is on sale, read from the product itself. The advice that belongs to
+  retinol appears together with the product that contains it.
+{%- endcomment -%}
+{%- liquid
+  assign p_cleanser = nil
+  assign p_serum = nil
+  assign p_spf = nil
+  assign p_night = nil
+  assign p_set = nil
+  for p in collections.all.products
+    unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value
+      continue
+    endunless
+    case p.metafields.lumiryaa.key.value
+      when 'cleanser'
+        assign p_cleanser = p
+      when 'serum'
+        assign p_serum = p
+      when 'spf'
+        assign p_spf = p
+      when 'night'
+        assign p_night = p
+      when 'ritual'
+        assign p_set = p
+    endcase
+  endfor
+  assign some = p_cleanser | default: p_serum | default: p_spf | default: p_night
+-%}
+{%- capture wait_url -%}{% render 'lum-purl', h: 'waitlist' %}{%- endcapture -%}
+{%- capture fig_blob -%}<span class="rg-fig" aria-hidden="true"><svg viewBox="0 0 88 64"><ellipse cx="34" cy="34" rx="25" ry="19" fill="currentColor"/></svg></span>{%- endcapture -%}
+{%- capture fig_drops -%}<span class="rg-fig" aria-hidden="true"><svg viewBox="0 0 88 64" fill="currentColor"><path d="M14 14c5 8 9 13.5 9 19a9 9 0 0 1-18 0c0-5.5 4-11 9-19zM42 14c5 8 9 13.5 9 19a9 9 0 0 1-18 0c0-5.5 4-11 9-19z"/><path d="M70 14c5 8 9 13.5 9 19a9 9 0 0 1-18 0c0-5.5 4-11 9-19z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>{%- endcapture -%}
+{%- capture fig_lines -%}<span class="rg-fig" aria-hidden="true"><svg viewBox="0 0 88 64" stroke="currentColor" stroke-width="13" stroke-linecap="round"><path d="M12 22h62M12 46h62"/></svg></span>{%- endcapture -%}
+{%- capture fig_pea -%}<span class="rg-fig" aria-hidden="true"><svg viewBox="0 0 88 64"><circle cx="24" cy="32" r="10" fill="currentColor"/></svg></span>{%- endcapture -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<noscript><style>.lp .acc > div{display:block}</style></noscript>
+<div class="lp">
+  <header class="lp-top tall haspic">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <figure class="lp-pic rg-pic"><img src="{{ 'skin_2.webp' | asset_url }}" alt="" width="1672" height="941" fetchpriority="high"></figure>
+    <div class="wrap">
+      <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p>
+      <h1>{{ section.settings.heading | escape }}</h1>
+      <p class="lp-lead">{{ section.settings.lead | escape }}</p>
+    </div>
+  </header>
+
+  <div class="rg">
+    <section class="rg-half rg-am" aria-labelledby="h-am">
+      <h2 id="h-am">Morning</h2>
+      <p>Clean skin, one treatment, then cover for the day.</p>
+      <ol class="rg-l">
+        <li>{{ fig_blob }}<h3>Cleanse</h3><p class="rg-amt">A small amount</p><p>Massage over damp skin for 30 to 60 seconds, then rinse.</p>{% render 'lum-guide-product', product: p_cleanser %}</li>
+        <li>{{ fig_drops }}<h3>Treat</h3><p class="rg-amt">Two or three drops</p><p>Press into clean skin while it is still slightly damp. Leave it to settle.</p>{% render 'lum-guide-product', product: p_serum %}</li>
+        <li>{{ fig_lines }}<h3>Protect</h3>{% if p_spf %}<p class="rg-amt">Two finger-lengths, for face and neck</p><p>Always last, 15 minutes before you go out. Reapply every two hours outdoors, and after sweating, swimming or towelling.</p>{% else %}<p class="rg-amt">A generous layer, for face and neck</p><p>Always last, before you go out. </p>{% endif %}{% render 'lum-guide-product', product: p_spf %}</li>
+      </ol>
+    </section>
+    <section class="rg-half rg-pm lp-dark" aria-labelledby="h-pm" style="background:var(--shade)">
+      <h2 id="h-pm">Night</h2>
+      <p>The same first two steps. Only the last one changes.</p>
+      <ol class="rg-l">
+        <li>{{ fig_blob }}<h3>Cleanse</h3><p class="rg-amt">A small amount</p><p>Take off the day{% if p_spf %}, and the sunscreen with it{% endif %}. Rinse well.</p>{% render 'lum-guide-product', product: p_cleanser %}</li>
+        <li>{{ fig_drops }}<h3>Treat</h3><p class="rg-amt">Two or three drops</p><p>Pressed into clean skin, as in the morning.</p>{% render 'lum-guide-product', product: p_serum %}</li>
+        <li>{{ fig_pea }}<h3>Repair</h3><p class="rg-amt">About the size of a pea</p><p>The last thing on. Spread over face and neck, and keep clear of the eye area.</p>{% render 'lum-guide-product', product: p_night %}</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="lp-band lp-dark" aria-labelledby="h-start"><div class="wrap lp-two">
+    <div>
+      <h2 id="h-start">Start gently</h2>
+      <p>The night step is the one to take slowly. Give your skin a couple of weeks to get used to it.</p>
+      {%- if p_night -%}
+        <div class="lp-care"><p><b>{{ p_night.metafields.lumiryaa.short_name.value | default: p_night.title | escape }} contains retinol.</b> Use it at night only, and wear sunscreen every morning while you do. Patch test 24 hours before the first use. Not recommended in pregnancy or while breastfeeding; ask your doctor. Mild tingling or dryness can happen at first: use it less often if that lasts, and stop if irritation develops.</p></div>
+      {%- else -%}
+        <div class="lp-care"><p><b>Patch test 24 hours before</b> the first use of anything new. The cautions for each step are printed on its pack, and on its page once it is on sale.</p></div>
+      {%- endif -%}
+    </div>
+    <dl class="rg-wk">
+      <div><dt>Weeks one and two</dt><dd>
+        <div class="rg-n" role="img" aria-label="One way to space it: the night step on Monday, Wednesday and Saturday">{% assign nights = 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' | split: ',' %}{% for d in nights %}<span{% if d == 'Mon' or d == 'Wed' or d == 'Sat' %} class="on"{% endif %}><i></i>{{ d }}</span>{% endfor %}</div>
+        <p>The night step two or three nights a week, spaced out like this. On the other nights, leave it out.</p></dd></div>
+      <div><dt>After that</dt><dd><p style="margin:0">If your skin is comfortable, build up gradually. If it feels dry or tight, go back to the nights that suited it.</p></dd></div>
+      <div><dt>Every morning</dt><dd><p style="margin:0">Protect, whatever you used the night before, and whatever the weather.</p></dd></div>
+    </dl>
+  </div></section>
+
+  <section class="lp-band" aria-labelledby="h-one"><div class="wrap lp-two">
+    <h2 id="h-one">If you would rather begin with one or two</h2>
+    <div>
+      <p class="lp-say">Begin with cleanse and protect. Add treat, then repair, when you are ready.</p>
+      <p>Every step works on its own. Used in order, each one prepares skin for the next, but nothing is lost by taking them up slowly.</p>
+      <div class="lp-acts">
+        {%- if p_set -%}<a class="btn" href="{{ p_set.url }}">See the set</a><a class="lp-link" href="{{ routes.all_products_collection_url }}">Shop single steps</a>
+        {%- elsif some -%}<a class="btn" href="{{ routes.all_products_collection_url }}">Go to the shop</a><a class="lp-link" href="{{ wait_url }}">Hear when the next step arrives</a>
+        {%- else -%}<a class="btn" href="{{ wait_url }}">Join the waitlist</a>{%- endif -%}
+      </div>
+    </div>
+  </div></section>
+
+  <section class="lp-band flush" aria-labelledby="h-ask"><div class="wrap lp-two">
+    <h2 id="h-ask">Questions people ask</h2>
+    <div class="qa">
+      {% render 'lum-acc', title: 'What if my skin reacts?', body: 'Stop using it and rinse with cool water. Then write to us with the batch number from the pack and a photo, and we will help from there. If it does not settle, see a doctor.', para: true %}
+      {% render 'lum-acc', title: 'I have a skin condition. Can I use the ritual?', body: 'That is best discussed with a dermatologist, who can look at your skin. Take the ingredients list with you; it is printed on the pack in full.', para: true %}
+      {%- if p_spf -%}
+      {% render 'lum-acc', title: 'Do I still need a separate moisturiser and sunscreen?', body: 'Protect is a moisturiser and a sunscreen in one step, so most mornings end there. At night, repair is the last thing on.', para: true %}
+      {%- endif -%}
+      {% render 'lum-acc', title: 'What if I skip a step?', body: 'Nothing goes wrong. Pick up at the next step, or start again the next morning. The one worth keeping every day is protect.', para: true %}
+      <p style="margin-top:28px">Something else? <a href="/pages/contact">Write to us</a>, or read <a href="/pages/help">Help and FAQ</a>.</p>
+    </div>
+  </div></section>
+</div>
+
+{% schema %}
+{
+  "name": "Ritual guide",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your ritual, morning and night" },
+    { "type": "textarea", "id": "lead", "label": "Text", "default": "Four steps, always in the same order. This is when to use each one, how much, and how to begin." },
+    { "type": "paragraph", "content": "Product names, doses and pictures appear beside each step by themselves once the product is on sale." }
+  ]
+}
+{% endschema %}

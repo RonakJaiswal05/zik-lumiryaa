@@ -1,0 +1,145 @@
+{%- capture pl_raw -%}{% render 'lum-phase' %}{%- endcapture -%}
+{%- liquid
+  assign pl_parts = pl_raw | strip | split: '|'
+  assign pl_phase = pl_parts[0]
+  assign pl_night = pl_parts[1] | plus: 0
+  assign pl_full = pl_parts[2] | plus: 0
+  case pl_phase
+    when 'full'
+      assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
+    when 'night'
+      assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
+    else
+      assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
+  endcase
+-%}
+{%- comment -%}
+  Our promise: what every pack prints and how to read it, how the brand chooses its words, and the test reports.
+  The label is drawn without its figures until a product is on sale; then it shows that product's own.
+  Test reports are the metaobject lumiryaa_test_report, the same entries the product pages show, quoted as the report states
+  them. With none, the whole band stays out of the page. A report shows only once a product it covers is on sale.
+{%- endcomment -%}
+{%- liquid
+  assign ex = nil
+  assign on_sale = ''
+  for p in collections.all.products
+    unless pl_phase == 'full' or pl_lit contains p.metafields.lumiryaa.key.value
+      continue
+    endunless
+    assign on_sale = on_sale | append: '|' | append: p.id | append: '|'
+    if p.metafields.lumiryaa.key.value != 'ritual' and p.metafields.lumiryaa.actives.value != blank and ex == nil
+      assign ex = p
+    endif
+  endfor
+  assign em = ex.metafields.lumiryaa
+-%}
+{%- capture reports -%}
+  {%- for r in metaobjects.lumiryaa_test_report.values -%}
+    {%- liquid
+      assign names = ''
+      for rp in r.products.value
+        assign rk = '|' | append: rp.id | append: '|'
+        if on_sale contains rk
+          assign names = names | append: ', ' | append: rp.metafields.lumiryaa.short_name.value
+        endif
+      endfor
+      if names == '' or r.name.value == blank or r.result.value == blank
+        continue
+      endif
+    -%}
+    <li><b>{{ r.name.value | escape }}</b><div><p>{{ r.result.value | escape | newline_to_br }}</p><p>{{ names | remove_first: ', ' | escape }}. {{ r.lab.value | escape }}, {{ r.date.value | date: '%-d %B %Y' }}.{% if r.sample.value != blank %} {{ r.sample.value | escape }}.{% endif %}</p></div>{%- if r.report.value != blank -%}<a class="lp-link" href="{{ r.report.value.url | default: r.report.value }}" target="_blank" rel="noopener">Read the report<span class="vh">: {{ r.name.value | escape }} (opens in a new tab)</span></a>{%- endif -%}</li>
+  {%- endfor -%}
+{%- endcapture -%}
+{{ 'lum-pages.css' | asset_url | stylesheet_tag }}
+<div class="lp">
+  <header class="lp-top tall haspic">
+    <img class="lp-wall" src="{{ 'lp_wall.webp' | asset_url }}" alt="" width="1920" height="700">
+    <figure class="lp-pic pr-pic"><img src="{{ 'legacy_ledger.webp' | asset_url }}" alt="" width="1600" height="900" fetchpriority="high"></figure>
+    <div class="wrap">
+      <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {{ page.title | escape }}</p>
+      <h1>{{ section.settings.heading | escape }}</h1>
+      <p class="lp-lead">{{ section.settings.lead | escape }}</p>
+    </div>
+  </header>
+
+  <section class="lp-band" aria-labelledby="h-pack"><div class="wrap lp-two">
+    <figure class="pr-pack">
+      <div class="pr-label">
+        {%- if ex -%}
+          <p class="dose">{% assign ds = em.actives.value | split: ' + ' %}{% for d in ds %}<span>{{ d | escape }}</span>{% endfor %}</p>
+        {%- else -%}
+          <p class="dose"><span><i class="bar" aria-hidden="true"></i>modern active</span><span><i class="bar" aria-hidden="true"></i>Ayurvedic ingredient</span></p>
+        {%- endif -%}
+        <dl>
+          <div><dt>Net quantity</dt><dd>{% if em.size.value != blank %}{{ em.size.value | escape }}{% else %}In g or ml{% endif %}</dd></div>
+          <div><dt>MRP</dt><dd>All taxes included</dd></div>
+          <div><dt>Ingredients</dt><dd>In full</dd></div>
+          <div><dt>Batch and dates</dt><dd>On every unit</dd></div>
+          <div><dt>Marketed by</dt><dd>{{ settings.company_name | escape }}</dd></div>
+        </dl>
+      </div>
+      <figcaption>{% if ex %}What the {{ em.short_name.value | default: ex.title | escape }} pack carries. The two figures are on the front.{% else %}What every pack carries. The two figures go on the front.{% endif %}</figcaption>
+    </figure>
+    <div>
+      <h2 id="h-pack">How to read our packs</h2>
+      <p style="margin:16px 0 32px;color:var(--muted);max-width:52ch;font-size:clamp(16px,1.2vw,18px)">Everything you need to judge a product should be on it. This is what to look for, and what it tells you.</p>
+      <dl class="pr-l">
+        <div><dt>Two percentages, on the front</dt><dd>The modern active first, then the Ayurvedic ingredient. Each figure is how much of it is in the formula, so you can compare it with anything else on your shelf.</dd></div>
+        <div><dt>The full ingredients list</dt><dd>It runs from the most to the least, down to one per cent. Below that, ingredients can be listed in any order. On small packs it may be on the carton, so keep the carton until you have read it.</dd></div>
+        <div><dt>Batch number and dates</dt><dd>The batch number says which making your pack came from. Beside it are the date it was made and how long it stays good. Quote the batch number if you ever write to us about a product.</dd></div>
+        <div><dt>Directions and cautions</dt><dd>How much, how often, and who should leave it alone. If a caution applies to you, believe it over anything you read elsewhere, including here.</dd></div>
+        <div><dt>Price</dt><dd>The MRP includes every tax. The price per gram or millilitre is printed too, so a small pack cannot hide behind a small number.</dd></div>
+        <div><dt>Who made it, and who answers for it</dt><dd>The maker and their licence number, our own address, and a phone number and email that reach us.</dd></div>
+      </dl>
+    </div>
+  </div></section>
+
+  <section class="lp-band lp-dark" aria-labelledby="h-words"><div class="wrap">
+    <h2 id="h-words">If we can’t prove it, we don’t say it</h2>
+    <div class="pr-w">
+      <div><h3>What we say</h3><ul>
+        <li>What a product helps with, and how skin looks and feels with consistent use. A cosmetic can honestly say that much.</li>
+        <li>How much of each main ingredient is inside, as a number.</li>
+        <li>Who should not use a product, on the same page that sells it.</li>
+      </ul></div>
+      <div><h3>What we leave out</h3><ul>
+        <li>A date by which your skin will have changed. Skin keeps its own time.</li>
+        <li>Words that belong to medicine. For a skin condition, the right person is a dermatologist.</li>
+        <li>Comparisons with other brands.</li>
+        <li>Any claim that needs a test, until the report is in our hands.</li>
+      </ul></div>
+    </div>
+  </div></section>
+
+  {%- if reports contains '<li' -%}
+  <section class="lp-band" aria-labelledby="h-rep"><div class="wrap">
+    <h2 id="h-rep">Test reports</h2>
+    <p>{{ section.settings.reports_text | escape }}</p>
+    <ul class="pr-r">{{ reports }}</ul>
+  </div></section>
+  {%- endif -%}
+
+  <section class="lp-band{% if reports contains '<li' %} flush{% endif %}" aria-labelledby="h-askus"><div class="wrap lp-two">
+    <h2 id="h-askus">Ask us about anything on a pack</h2>
+    <div>
+      <p class="lp-say">What goes on your skin should never be a mystery.</p>
+      <p>If a word, a number or an ingredient is not clear, write to us and a person will explain it.</p>
+      <div class="lp-acts"><a class="btn" href="/pages/contact">Write to us</a><a class="lp-link" href="/pages/ingredients">See the ingredients</a></div>
+    </div>
+  </div></section>
+</div>
+
+{% schema %}
+{
+  "name": "Our promise",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Nothing hidden, front or back" },
+    { "type": "textarea", "id": "lead", "label": "Text", "default": "We print the doses on the front, the whole list on the pack, and keep our claims to what we can show you." },
+    { "type": "paragraph", "content": "Test reports are entries in Content > Metaobjects > Test report. The band appears by itself once the first one is Active." },
+    { "type": "text", "id": "reports_text", "label": "Text above the test reports", "default": "Each report as the laboratory gave it to us." }
+  ]
+}
+{% endschema %}

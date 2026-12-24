@@ -8,6 +8,9 @@
 {%- liquid
   assign og_type = 'website'
   assign og_title = page_title
+  if template.name == 'collection' and pl_phase != 'full'
+    assign og_title = 'Shop ' | append: shop.name
+  endif
   if template.name == 'index'
     assign og_title = shop.name | append: ' | ' | append: settings.home_title
   endif
@@ -17,7 +20,10 @@
   elsif settings.share_image
     assign og_img = settings.share_image | image_url: width: 1200
   else
-    assign og_img = 'ritual_wide.webp' | asset_url
+    assign og_img = 'share_open.jpg' | asset_url
+    if pl_phase == 'full'
+      assign og_img = 'share_ritual.jpg' | asset_url
+    endif
   endif
   if template.name == 'product'
     assign og_type = 'product'
@@ -206,7 +212,7 @@
       "inLanguage": "en-IN",
       "publisher": { "@id": {{ org_id | json }} },
       "blogPost": [
-        {%- for a in blog.articles limit: 20 -%}{ "@type": "BlogPosting", "headline": {{ a.title | json }}, "url": {{ request.origin | append: a.url | json }}, "datePublished": {{ a.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }} }{% unless forloop.last %},{% endunless %}{%- endfor -%}
+        {%- assign pl_n = 0 -%}{%- for a in blog.articles limit: 40 -%}{%- assign pl_rv = a.metafields.lumiryaa.reveal.value | default: 'full' -%}{%- unless pl_jr contains pl_rv -%}{%- continue -%}{%- endunless -%}{% if pl_n > 0 %},{% endif %}{ "@type": "BlogPosting", "headline": {{ a.title | json }}, "url": {{ request.origin | append: a.url | json }}, "datePublished": {{ a.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }} }{%- assign pl_n = pl_n | plus: 1 -%}{%- endfor -%}
       ]
     },
     {
@@ -228,7 +234,8 @@
       "image": { "@type": "ImageObject", "url": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}, "caption": {{ article.image.alt | json }} },
       {%- endif %}
       "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
-      "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      {%- assign am = article.updated_at -%}{%- assign am_s = article.updated_at | date: '%s' | plus: 0 -%}{%- assign ap_s = article.published_at | date: '%s' | plus: 0 -%}{%- if ap_s > am_s -%}{%- assign am = article.published_at -%}{%- endif %}
+      "dateModified": {{ am | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
       "inLanguage": "en-IN",
       "author": { "@type": "Organization", "name": {{ article.author | default: shop.name | json }}, "url": {{ site | json }}, "parentOrganization": { "@id": {{ org_id | json }} } },
       "publisher": { "@id": {{ org_id | json }} },

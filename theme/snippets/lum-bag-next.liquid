@@ -1,0 +1,16 @@
+{%- doc -%}
+  One thing that goes with what is already in the bag, or nothing. Never a discount, never a countdown.
+  With the night cream in the bag and no sunscreen, it is the sunscreen; otherwise the first step of the ritual still missing.
+  The bag page prints one of these per product, and shows the one that fits.
+  @param {product} product - A single step that is on sale
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.lumiryaa
+  assign k = m.key.value
+  assign v = product.selected_or_first_available_variant
+-%}
+<div class="cart-next">
+  {%- if product.featured_media -%}{{ product.featured_media.preview_image | image_url: width: 168 | image_tag: alt: '', loading: 'lazy', width: 84, height: 84 }}{%- endif -%}
+  <div><b><a href="{{ product.url }}">{{ m.short_name.value | default: product.title | escape }}</a></b><span data-why="{{ k }}">{% if k == 'spf' %}Wear sunscreen every morning, and always after a night with retinol.{% else %}Step {{ m.step.value }} of the ritual, {{ m.verb.value | downcase }}.{% endif %} {% render 'lum-inr', n: v.price, cents: true %}</span></div>
+  <button class="btn ghost" type="button" data-add="{{ k }}">Add<span class="vh"> {{ m.short_name.value | escape }}</span></button>
+</div>

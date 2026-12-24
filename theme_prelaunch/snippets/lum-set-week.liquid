@@ -1,0 +1,30 @@
+{%- doc -%}
+  Beginning with retinol: seven nights, the jar lit on the ones she picks. The pack asks for two or three nights a week, on
+  alternate nights, so two nights in a row can never both be lit (assets/lum-set.js). Cautions stay one tap away.
+  @param {object} [care] - lumiryaa.care_points of The Ritual
+{%- enddoc -%}
+{%- liquid
+  assign days = 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday' | split: ','
+  assign first = 'Monday,Wednesday,Friday'
+  if care == blank
+    assign care = 'The night cream contains retinol: night only, two or three nights a week to begin.|Wear sunscreen every morning.|Retinol is not recommended during pregnancy or breastfeeding. Ask your doctor.|Patch test each product before first use.' | split: '|'
+  endif
+-%}
+<section class="s-week" data-week aria-labelledby="h-week">
+  <div class="s-week-s">
+    <img class="s-week-w" src="{{ 'set_week.webp' | asset_url }}" width="1920" height="1280" alt="" loading="lazy">
+    <div class="wrap s-week-h">
+      <h2 id="h-week">Begin slowly</h2>
+      <p>The night cream has retinol. Tap two or three nights to start with.</p>
+    </div>
+    <div class="s-nights" role="group" aria-label="Nights with the night cream">
+      {%- for d in days %}
+      <button type="button" class="s-night" data-d="{{ d }}" aria-pressed="{% if first contains d %}true{% else %}false{% endif %}" aria-label="{{ d }}"><i class="s-glow" aria-hidden="true"></i><span class="s-jar" aria-hidden="true"><img src="{{ 'pp_night.webp' | asset_url }}" width="626" height="572" alt="" loading="lazy"><i style="--cut:url({{ 'pp_night.webp' | asset_url }})"></i></span><span class="s-day" aria-hidden="true">{{ d | slice: 0, 3 }}</span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="wrap s-week-f">
+    <p data-weeksay role="status">Monday, Wednesday and Friday. On the other nights, stop at the serum.</p>
+    <details class="s-fold"><summary>Before you start</summary><ul>{% for c in care %}<li>{{ c | escape }}</li>{% endfor %}</ul></details>
+  </div>
+</section>

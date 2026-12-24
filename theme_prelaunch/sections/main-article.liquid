@@ -7,64 +7,199 @@
   case pl_phase
     when 'full'
       assign pl_lit = 'cleanser,serum,spf,night,ritual' | split: ','
+      assign pl_jr = 'brand,night,full'
     when 'night'
       assign pl_lit = 'night' | split: ','
+      assign pl_jr = 'brand,night'
     else
       assign pl_lit = 'none' | split: ','
+      assign pl_jr = 'brand'
   endcase
 -%}
-{%- if pl_phase == 'full' -%}
+{%- assign pl_rv = article.metafields.lumiryaa.reveal.value | default: 'full' -%}
+{%- if pl_jr contains pl_rv -%}
 {%- comment -%}
-  A Journal article, from the prototype's journal-*.html: header, hero image, the article, the product it is about
-  (lumiryaa.product metafield) and three more articles.
+  A Journal article: the headline beside its cover on the maroon wall, then, on warm paper, the short answer, the questions the
+  article answers as links, and the text. After it the product it is about (lumiryaa.product metafield) and three more articles.
+  Short answer: an article that opens with its answer followed by a "Key points" box gets it marked "In short".
+  Questions and answers: a <div class="faq"> in the article with an <h3> per question and its answer below, or, for an
+  article without one, the lumiryaa.faq metafield (a list of [question, answer], as on products). Either way they fold on
+  the page and go out as FAQPage structured data. BlogPosting and BreadcrumbList come from snippets/lum-meta.
 {%- endcomment -%}
 {%- liquid
+  comment
+    Which articles may be shown: lumiryaa.reveal is brand, night or full, and an article without it counts as full.
+    The pre-launch theme narrows this list by date; here every article is open.
+  endcomment
+  assign jr_open = pl_jr
+
   assign p = article.metafields.lumiryaa.product.value
+
+  assign upd = article.updated_at
+  assign pub_s = article.published_at | date: '%s' | plus: 0
+  assign upd_s = article.updated_at | date: '%s' | plus: 0
+  if pub_s > upd_s
+    assign upd = article.published_at
+  endif
+  assign pub_day = article.published_at | date: '%-d %B %Y'
+  assign upd_day = upd | date: '%-d %B %Y'
+
+  assign by = article.author | default: 'Lumiryaa team'
+  assign by_first = by | split: ' ' | first
+  if by_first == 'The'
+    assign by = by | remove_first: 'The '
+  endif
+  if by contains 'team'
+    assign by = by | prepend: 'the '
+  endif
+
+  assign body = article.content | replace: '<table>', '<div class="tw" role="region" aria-label="Table" tabindex="0"><table>' | replace: '</table>', '</table></div>'
+  assign faq_src = article.content | split: 'class="faq"'
+  assign faq_mf = article.metafields.lumiryaa.faq.value
+
+  comment
+    The opening (everything before the first heading) stands alone; the headings become the list of questions
+  endcomment
+  assign parts = body | split: '<h2>'
+  assign opening = parts[0]
+  assign has_short = false
+  if opening contains '<b>Key points</b>'
+    assign has_short = true
+    assign opening = opening | replace_first: '<p>', '<p class="short"><b>In short.</b> '
+  endif
 -%}
-<header class="art-h"><p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ blog.url }}">{{ blog.title | escape }}</a> / {{ article.tags.first | escape }}</p><h1>{{ article.title | escape }}</h1>{% if article.excerpt != blank %}<p class="dek">{{ article.excerpt | strip_html }}</p>{% endif %}{% render 'lum-jmeta', article: article %}</header>
-{%- if article.image -%}<figure class="art-fig">{{ article.image | image_url: width: 2000 | image_tag: widths: '700, 1000, 1400, 2000', sizes: '100vw', alt: article.image.alt, fetchpriority: 'high' }}</figure>{%- endif -%}
-<article class="art">
-{{ article.content }}
+{%- capture rest -%}
+  {%- for part in parts offset: 1 -%}{%- liquid
+    assign inner = part | split: '</h2>' | first
+    assign head = inner | strip_html
+    assign inner_end = inner | append: '</h2>'
+    assign after = part | remove_first: inner_end
+  -%}<h2 id="{{ head | handle }}">{{ inner }}</h2>{{ after }}{%- endfor -%}
+{%- endcapture -%}
+{%- capture faq_html -%}
+  {%- if faq_src.size == 1 and faq_mf.size > 0 -%}
+    <div class="faq"><h2 id="questions">Questions people ask</h2>
+    {%- for q in faq_mf -%}<details><summary><h3>{{ q[0] | escape }}</h3></summary><p>{{ q[1] | escape }}</p></details>{%- endfor -%}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- liquid
+  comment
+    The article's own questions fold too: each h3 and its answer, inside the faq box only
+  endcomment
+  if faq_src.size > 1
+    assign cut = rest | split: '<div class="faq">'
+    assign faq_in = cut[1] | split: '</div>' | first
+    assign faq_new = faq_in | replace: '<h3>', '<details><summary><h3>' | replace: '</h3>', '</h3></summary>' | replace: '</p>', '</p></details>'
+    assign rest = rest | replace: faq_in, faq_new
+  endif
+-%}
+<div class="jr">
+<article>
+  <header class="jr-top art-top{% unless article.image %} no-pic{% endunless %}">
+    <div class="art-h">
+      <p class="crumbs"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ blog.url }}">{{ blog.title | escape }}</a>{% if article.tags.size > 0 %} / <a href="{{ blog.url }}/tagged/{{ article.tags.first | handle }}">{{ article.tags.first | escape }}</a>{% endif %}</p>
+      <h1>{{ article.title | escape }}</h1>
+      {%- if article.excerpt != blank -%}<p class="dek">{{ article.excerpt | strip_html }}</p>{%- endif -%}
+    </div>
+    {%- if article.image -%}<figure class="art-pic">{{ article.image | image_url: width: 1800 | image_tag: widths: '500, 800, 1100, 1400, 1800', sizes: '(min-width: 900px) 58vw, 100vw', alt: article.image.alt, fetchpriority: 'high' }}</figure>{%- endif -%}
+  </header>
+  <div class="wrap art-g">
+    <div class="art art-open{% if has_short %} has-short{% endif %}">{{ opening }}</div>
+    <div class="art-side"><div class="art-stick">
+      {%- if parts.size > 3 -%}
+        <nav class="toc" aria-label="In this article"><ol>
+          {%- for part in parts offset: 1 -%}{%- assign head = part | split: '</h2>' | first | strip_html -%}<li><a href="#{{ head | handle }}">{{ head }}</a></li>{%- endfor -%}
+          {%- if faq_html != blank -%}<li><a href="#questions">Questions people ask</a></li>{%- endif -%}
+        </ol></nav>
+      {%- endif -%}
+      <div class="art-by">
+        <p>Written by {{ by | escape }}</p>
+        <p>Updated <time datetime="{{ upd | date: '%Y-%m-%d' }}">{{ upd_day }}</time></p>
+        {%- if pub_day != upd_day and article.published_at -%}<p>First published <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ pub_day }}</time></p>{%- endif -%}
+        {%- if article.metafields.lumiryaa.read_time.value -%}<p>{{ article.metafields.lumiryaa.read_time.value }} minute read</p>{%- endif -%}
+      </div>
+    </div></div>
+    <div class="art-c">
+      <div class="art">
+        {%- if faq_html != blank -%}
+          {%- assign tail = rest | split: '<p class="fine">' -%}
+          {{ tail[0] }}{{ faq_html }}{% if tail.size > 1 %}<p class="fine">{{ tail[1] }}{% endif %}
+        {%- else -%}
+          {{ rest }}
+        {%- endif -%}
+      </div>
+      {%- if p and p.title != blank -%}
+        {%- liquid
+          assign pm = p.metafields.lumiryaa
+          assign cut = pm.cutout.value | append: '.webp'
+          if pm.key.value == 'ritual'
+            assign cut = 'pp_ritual.webp'
+          endif
+          case cut
+            when 'pp_night.webp'
+              assign cw = 626
+              assign ch = 572
+            when 'pp_ritual.webp'
+              assign cw = 718
+              assign ch = 360
+            when 'pp_sunscreen.webp'
+              assign cw = 471
+              assign ch = 1092
+            else
+              assign cw = 480
+              assign ch = 1146
+          endcase
+        -%}
+        <aside class="art-prod" aria-label="In this article"><img src="{{ cut | asset_url }}" alt="" loading="lazy" width="{{ cw }}" height="{{ ch }}"><div><b>{{ p.title | escape }}</b>{% if pm.actives.value != blank %}<span>{{ pm.actives.value | escape }}</span>{% endif %}<span>{% render 'lum-inr', n: p.selected_or_first_available_variant.price, cents: true %}</span></div><a class="btn" href="{{ p.url }}">See the product<span class="vh">: {{ p.title | escape }}</span></a></aside>
+      {%- endif -%}
+    </div>
+  </div>
 </article>
-{%- if p -%}
-  {%- liquid
-    assign pm = p.metafields.lumiryaa
-    assign cut = pm.cutout.value | append: '.webp'
-    if pm.key.value == 'ritual'
-      assign cut = 'pp_ritual.webp'
-    endif
-    case cut
-      when 'pp_night.webp'
-        assign cw = 931
-        assign ch = 705
-      when 'pp_ritual.webp'
-        assign cw = 718
-        assign ch = 360
-      when 'pp_sunscreen.webp'
-        assign cw = 471
-        assign ch = 1092
-      else
-        assign cw = 480
-        assign ch = 1146
-    endcase
-  -%}
-  <aside class="art-prod" aria-label="In this article"><div class="in"><img src="{{ cut | asset_url }}" alt="" loading="lazy" width="{{ cw }}" height="{{ ch }}"><div><b>{{ p.title | escape }}</b><span>{% if pm.actives.value != blank %}{{ pm.actives.value | escape }} · {% endif %}{% render 'lum-inr', n: p.selected_or_first_available_variant.price, cents: true %}</span></div><a class="btn" href="{{ p.url }}">Shop now</a></div></aside>
-{%- endif -%}
-<div class="wrap"><section class="art-more" aria-labelledby="h-more"><div class="sec-h"><h2 id="h-more">Keep reading</h2><a class="btn ghost" href="{{ blog.url }}">All articles</a></div><div class="jgrid">
+{%- capture more -%}
+  {%- comment -%} the same topic first, then the newest of the others {%- endcomment -%}
   {%- assign shown = 0 -%}
-  {%- for a in blog.articles -%}
-    {%- if a.id != article.id and shown < 3 -%}{% render 'lum-jcard', article: a %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+  {%- for pass in (1..2) -%}
+    {%- for a in blog.articles -%}
+      {%- assign rv = a.metafields.lumiryaa.reveal.value | default: 'full' -%}
+      {%- assign same = 2 -%}{%- if a.tags.first == article.tags.first -%}{%- assign same = 1 -%}{%- endif -%}
+      {%- if a.id != article.id and same == pass and shown < 3 and jr_open contains rv -%}{% render 'lum-jcard', article: a %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+    {%- endfor -%}
   {%- endfor -%}
-</div></section></div>
+{%- endcapture -%}
+{%- if more != blank -%}
+<section class="jr-more" aria-labelledby="h-more"><div class="wrap"><div class="jr-more-h"><h2 id="h-more">Keep reading</h2><a href="{{ blog.url }}">All articles</a></div><div class="jgrid">{{ more }}</div></div></section>
+{%- endif -%}
+</div>
+{%- capture faq_ld -%}
+  {%- if faq_src.size > 1 -%}
+    {%- assign faq_items = faq_src[1] | split: '<h3' -%}
+    {%- for it in faq_items offset: 1 -%}
+      {%- liquid
+        assign qa = it | split: '</h3>'
+        assign qq = qa[0] | prepend: '<h3' | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | strip
+        assign aa = qa[1] | split: '</div>' | first | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | strip
+      -%}
+      {%- if qq != blank and aa != blank -%}{%- unless forloop.first -%},{%- endunless -%}{ "@type": "Question", "name": {{ qq | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ aa | json }} } }{%- endif -%}
+    {%- endfor -%}
+  {%- elsif faq_mf.size > 0 -%}
+    {%- for q in faq_mf -%}{ "@type": "Question", "name": {{ q[0] | strip_html | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ q[1] | strip_html | json }} } }{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if faq_ld != blank -%}
+<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "FAQPage", "@id": {{ request.origin | append: article.url | append: '#faq' | json }}, "isPartOf": { "@id": {{ request.origin | append: article.url | append: '#article' | json }} }, "inLanguage": "en-IN", "mainEntity": [{{ faq_ld }}] }</script>
+{%- endif -%}
+
+<script src="{{ 'lum-journal.js' | asset_url }}" defer></script>
 
 {%- else -%}
-  {% render 'lum-sealed-journal', pl_full: pl_full %}
+  {% render 'lum-sealed-journal', pl_full: pl_full, pl_night: pl_night, pl_rv: pl_rv %}
 {%- endif -%}
 {% schema %}
 {
   "name": "Journal article",
   "settings": [
-    { "type": "paragraph", "content": "Pick the product an article is about in its Lumiryaa product metafield, and set the read time in minutes." }
+    { "type": "paragraph", "content": "Pick the product an article is about in its Lumiryaa product metafield, and set the read time in minutes. Questions and answers come from the article itself, or from its Lumiryaa faq metafield." }
   ]
 }
 {% endschema %}
