@@ -1,4 +1,4 @@
-# LUMIRYAA: handoff (updated 24 Dec 2026, 05:30 IST, home PC)
+# LUMIRYAA: handoff (updated 24 Dec 2026, 08:05 IST, home PC)
 
 Read this first when you continue, on any computer. `HANDOVER.md` is the older Shopify build
 handover (store, themes, scripts); this file is the current state of the work.
@@ -50,12 +50,11 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Execut
 **Order (user, 23 Dec):** desktop films first, then phone, then the two Night Cream films again with the real, filled jar,
 then leaf to lab. Quality stays ultra.
 
-| Film | State at 05:30 on 24 Dec |
+| Film | State at 08:05 on 24 Dec |
 |---|---|
 | Serum, Cleanser, SPF, Night Cream desk | **Finished and checked**, crimson and banner tone: `setup/nightcream_film/out/site/` |
-| Serum, Cleanser, SPF phone | **Finished and checked**, same folder |
-| Night Cream phone, real jar | rendering, ready about 08:10 |
-| Leaf to lab, four pairs | queued, about 13:00 |
+| Serum, Cleanser, SPF, Night Cream phone | **Finished and checked**, same folder. Night Cream in two sizes (`_codexsize` = smaller jar) |
+| Leaf to lab, four pairs | neem rendering, all four ready about 12:45 |
 
 - The user paused the renders from 21:24 to 23:52 on 23 Dec to use the PC. If they ask again: stop `run_queue.ps1` and its
   Blender right after a frame is written; it carries on from there.
@@ -72,7 +71,7 @@ then leaf to lab. Quality stays ultra.
   - `lumiryaa_night_desk.mp4` and `lumiryaa_night_desk_banner.mp4` are the new jar since 24 Dec, 05:30. Any copy taken before that is
     the old dark jar: replace it. The old frames are kept only on the home PC, in `out/dark_jar/`.
 - `setup/nightcream_film/stills/`: first frames as PNG, for posters and the product page. `night_desk_0000/0050/0150.png` are transparent (made with
-  `setup/lab_films/make_stills.py`). Night Cream phone stills come with its film.
+  `setup/lab_films/make_stills.py`). `night_phone_0000.png` is transparent too; `night_phone_banner_large/codexsize_0000.png` show both phone sizes.
 - `setup/lab_films/check_film.sh <product> <framing> <folder>` checks a finished film: format, even motion, steady background,
   loop, and a 7-frame sheet. A small jump exactly on a keyframe is only the encoder; the `c_*.png` frames show the real motion.
 - Night Cream on the phone: the kit standard shows the jar at 0.55 of the width, Codex at 0.37.
